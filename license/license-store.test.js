@@ -279,9 +279,9 @@ describe('license-store', () => {
   });
 
   describe('getLicenseStorePath', () => {
-    test('should return path in AppData/Roaming/GSMShieldAV', () => {
+    test('should return path in AppData/Roaming/AIShieldAV', () => {
       const storePath = _getLicenseStorePath();
-      const expected = path.join(os.homedir(), 'AppData', 'Roaming', 'GSMShieldAV', 'license.enc');
+      const expected = path.join(os.homedir(), 'AppData', 'Roaming', 'AIShieldAV', 'license.enc');
       
       expect(storePath).toBe(expected);
     });

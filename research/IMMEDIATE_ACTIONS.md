@@ -51,15 +51,15 @@ System Properties → System Protection → Configure → Turn on system protect
 
 **Priority 1 - Project Files:**
 ```powershell
-# Backup GSM Shield AV project
+# Backup AI Shield AV project
 $timestamp = Get-Date -Format "yyyy-MM-dd-HHmm"
-$backupPath = "D:\Backups\gsm-shield-backup-$timestamp"  # CHANGE DRIVE IF NEEDED
+$backupPath = "D:\Backups\ai-shield-backup-$timestamp"  # CHANGE DRIVE IF NEEDED
 
 # Create backup directory
 New-Item -Path $backupPath -ItemType Directory -Force
 
 # Copy project (excluding node_modules)
-robocopy "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield" "$backupPath" /E /XD node_modules .git dist /XF *.log
+robocopy "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield" "$backupPath" /E /XD node_modules .git dist /XF *.log
 
 Write-Host "Backup created at: $backupPath" -ForegroundColor Green
 ```
@@ -88,17 +88,17 @@ Get-Service wuauserv | Select-Object Status, StartType
 
 ---
 
-### Action #5: INITIAL SCAN WITH GSM SHIELD (IMMEDIATE)
+### Action #5: INITIAL SCAN WITH AI SHIELD (IMMEDIATE)
 **Why:** Map the infection before attempting cleanup.
 
 ```powershell
 # Navigate to project
-cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
+cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield"
 
 # Start the built installer or dev version
 # If installer is available:
 cd "dist\installer"
-.\GSMShieldAV-Setup.exe
+.\AIShieldAV-Setup.exe
 
 # OR start dev version:
 # npm start
@@ -123,7 +123,7 @@ After scan completes, create infection map:
 
 ```powershell
 # Export scan results to file
-# (Modify based on GSM Shield's output format)
+# (Modify based on AI Shield's output format)
 # Example manual collection:
 
 $infected = @"
@@ -205,7 +205,7 @@ See [EXPIRO_ANALYSIS.md](./EXPIRO_ANALYSIS.md) for research methodology.
     [ ] Re-enable protection
 
 [ ] Phase 6: Prevention
-    [ ] Integrate into GSM Shield
+    [ ] Integrate into AI Shield
     [ ] Implement behavioral monitoring
     [ ] Prevent reinfection
 ```
@@ -303,7 +303,7 @@ Before proceeding with research, verify:
 
 1. **Learn advanced malware analysis**
 2. **Contribute to antivirus research**
-3. **Build better GSM Shield AV**
+3. **Build better AI Shield AV**
 4. **Help others facing same issue**
 5. **Publish research findings**
 6. **Potential for academic paper**

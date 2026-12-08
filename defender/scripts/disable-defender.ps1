@@ -1,9 +1,9 @@
 # disable-defender.ps1
-# Comprehensively disables Windows Defender to allow GSM Shield AV to serve
+# Comprehensively disables Windows Defender to allow AI Shield AV to serve
 # as the primary antivirus on this machine.
 #
 # This script uses multiple layers of disabling to ensure Defender does not
-# interfere with GSM Shield AV's real-time protection:
+# interfere with AI Shield AV's real-time protection:
 #   1. Group Policy registry keys (real-time, behavior, IOAV, cloud protection)
 #   2. MpPreference cmdlets (real-time, behavior, IOAV, cloud protection)
 #   3. Defender service startup type set to Disabled
@@ -53,7 +53,7 @@ function Invoke-AsSystem {
         [Parameter(Mandatory = $true)] [string] $Command
     )
 
-    $taskName = "GSMShield_DisableDefender_$([guid]::NewGuid().ToString('N'))"
+    $taskName = "AIShield_DisableDefender_$([guid]::NewGuid().ToString('N'))"
     $encoded  = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($Command))
 
     $action    = New-ScheduledTaskAction -Execute "powershell.exe" `
@@ -224,7 +224,7 @@ Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\$ServiceName' -N
 }
 
 Write-Host "=========================================="
-Write-Host "  GSM Shield AV - Disable Windows Defender"
+Write-Host "  AI Shield AV - Disable Windows Defender"
 Write-Host "=========================================="
 Write-Host ""
 
@@ -591,7 +591,7 @@ Write-Host ""
 # ==============================================================================
 Write-Host "--- Step 8: Installing Defender-disable watchdog task ---"
 
-$WATCHDOG_TASK = "GSMShield_DefenderWatchdog"
+$WATCHDOG_TASK = "AIShield_DefenderWatchdog"
 try {
     # The enforce script sits next to THIS script (resources\scripts\).
     $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -607,8 +607,8 @@ try {
         # schtasks does not allow /RI (repeat interval) together with /SC ONSTART,
         # so we register TWO tasks that both run enforce-defender-disabled.ps1 as
         # NT AUTHORITY\SYSTEM with highest privileges:
-        #   - GSMShield_DefenderWatchdog       /SC MINUTE /MO 30  (every 30 minutes)
-        #   - GSMShield_DefenderWatchdogBoot   /SC ONSTART        (immediately each boot)
+        #   - AIShield_DefenderWatchdog       /SC MINUTE /MO 30  (every 30 minutes)
+        #   - AIShield_DefenderWatchdogBoot   /SC ONSTART        (immediately each boot)
         $psExe = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
         $tr = '\"' + $psExe + '\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File \"' + $enforcePath + '\"'
 

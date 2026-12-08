@@ -174,7 +174,7 @@ describe('Settings IPC Handlers', () => {
       expect(mockSvcInstall).toHaveBeenCalledTimes(1);
     });
 
-    it('writes service-config.json to AppData/GSMShieldAV/ when value is "1"', async () => {
+    it('writes service-config.json to AppData/AIShieldAV/ when value is "1"', async () => {
       // Point AppData to a temp dir we can inspect
       const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsm-svc-test-'));
       const { app } = require('electron');
@@ -186,7 +186,7 @@ describe('Settings IPC Handlers', () => {
           value: '1',
         });
 
-        const configPath = path.join(tempDir, 'GSMShieldAV', 'service-config.json');
+        const configPath = path.join(tempDir, 'AIShieldAV', 'service-config.json');
         expect(fs.existsSync(configPath)).toBe(true);
 
         const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));

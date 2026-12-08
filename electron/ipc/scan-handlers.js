@@ -128,7 +128,7 @@ function getFullScanExcludeDirs() {
     'Windows',
     '\\$Recycle\\.Bin',
     'ProgramData\\\\Microsoft\\\\Windows Defender',
-    'GSMShieldAV\\\\quarantine',
+    'AIShieldAV\\\\quarantine',
   ];
 }
 

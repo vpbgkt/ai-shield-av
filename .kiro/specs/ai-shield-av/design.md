@@ -1,8 +1,8 @@
-# Design Document — GSM Shield AV
+# Design Document — AI Shield AV
 
 ## Overview
 
-GSM Shield AV is a Windows-only antivirus desktop application built with Electron 28. It serves GSM phone-repair technicians who need real malware protection that will not destroy the low-level USB flashing tools their trade depends on. The application ships with ClamAV binaries and a pre-built hash whitelist of 20+ known GSM tools, provides real-time Chokidar-based file monitoring, replaces Windows Defender as the registered antivirus via WSC, and enforces licensing through Keygen.sh.
+AI Shield AV is a Windows-only antivirus desktop application built with Electron 28. It serves GSM phone-repair technicians who need real malware protection that will not destroy the low-level USB flashing tools their trade depends on. The application ships with ClamAV binaries and a pre-built hash whitelist of 20+ known GSM tools, provides real-time Chokidar-based file monitoring, replaces Windows Defender as the registered antivirus via WSC, and enforces licensing through Keygen.sh.
 
 The product is distributed as a single EXE installer produced by Inno Setup 6. The cloud backend (Node.js + Express + PostgreSQL on Railway.app) serves the centrally verified whitelist and accepts community tool submissions.
 
@@ -22,7 +22,7 @@ The product is distributed as a single EXE installer produced by Inno Setup 6. T
 ### Monorepo Layout
 
 ```
-gsm-shield/
+ai-shield/
 ├── electron/                    # Electron main process
 │   ├── main.js                  # Entry point, BrowserWindow, app lifecycle
 │   ├── ipc/
@@ -376,7 +376,7 @@ Internal logic:
 
 Entry point for the node-windows service. Runs a minimal event loop:
 - Starts `monitor.js` with paths from a JSON config file in AppData.
-- On threat detection: appends a JSON record to `AppData/GSMShieldAV/threat-events.json`.
+- On threat detection: appends a JSON record to `AppData/AIShieldAV/threat-events.json`.
 - Does not communicate with the Electron window directly (file-based IPC).
 
 ### whitelist/hasher.js
@@ -445,7 +445,7 @@ storeLicense({ token, expiresAt, storedAt }) → void
 loadLicense() → { token, expiresAt, storedAt } | null
 clearLicense() → void
 // Encryption: AES-256-GCM with key derived from machine fingerprint + app salt
-// Stored at: AppData/GSMShieldAV/license.enc
+// Stored at: AppData/AIShieldAV/license.enc
 ```
 
 ### defender/ps-runner.js
@@ -461,7 +461,7 @@ runScript(scriptPath, params?) → Promise<{ exitCode, stdout, stderr }>
 
 ## Data Models
 
-### SQLite — Local Database (`AppData/GSMShieldAV/gsm-shield.db`)
+### SQLite — Local Database (`AppData/AIShieldAV/ai-shield.db`)
 
 ```sql
 -- Table 1: whitelist
@@ -469,7 +469,7 @@ CREATE TABLE IF NOT EXISTS whitelist (
   hash       TEXT PRIMARY KEY,          -- SHA-256 hex string (64 chars)
   name       TEXT NOT NULL,             -- Human-readable tool name
   vendor     TEXT NOT NULL DEFAULT '',  -- Vendor / publisher name
-  verified   INTEGER NOT NULL DEFAULT 0, -- 1 = verified by GSM Shield, 0 = user-added
+  verified   INTEGER NOT NULL DEFAULT 0, -- 1 = verified by AI Shield, 0 = user-added
   source     TEXT NOT NULL CHECK(source IN ('bundled', 'user', 'cloud')),
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -645,7 +645,7 @@ Chokidar 'add' or 'change' event fires
         Electron Notification: "Threat detected: <threatName> in <filename>"
         tray-manager.setState('threat')
         mainWindow.webContents.send('threat:detected', payload)
-        Append to AppData/GSMShieldAV/threat-events.json (service mode)
+        Append to AppData/AIShieldAV/threat-events.json (service mode)
 ```
 
 ### 4. License Activation Flow
@@ -714,13 +714,13 @@ first-run.js orchestrator (requires admin privileges from installer UAC)
   │     Write WSC registration keys:
   │       HKLM\SOFTWARE\Microsoft\Security Center\Svc
   │       ProductState = 266240
-  │       DisplayName = "GSM Shield AV"
+  │       DisplayName = "AI Shield AV"
   │     IF failure: log error, continue
   │
   └─► settings.set('first_run_complete', '1')
 
 Uninstall sequence (restore-defender.ps1):
-  ├─ Remove GSM Shield AV WSC registry entries
+  ├─ Remove AI Shield AV WSC registry entries
   ├─ Delete DisableAntiSpyware policy key
   ├─ Set-Service WinDefend -StartupType Automatic
   ├─ Start-Service WinDefend
@@ -907,8 +907,8 @@ electron-builder --win --x64
 
 Key `electron-builder.yml` settings:
 ```yaml
-appId: com.gsmshield.av
-productName: GSM Shield AV
+appId: com.aishield.av
+productName: AI Shield AV
 directories:
   output: dist
 win:
@@ -935,7 +935,7 @@ iscc installer/setup.iss
 ```
 
 - Input: `dist/win-unpacked/`
-- Output: `dist/GSMShieldAV-Setup-<version>.exe`
+- Output: `dist/AIShieldAV-Setup-<version>.exe`
 - Wizard steps: Welcome → License Agreement → Install Folder → Desktop Shortcut → Progress → Complete
 - Sets `PrivilegesRequired=admin`
 - Does NOT run Defender-disable scripts (deferred to first-run in the application)
@@ -943,10 +943,10 @@ iscc installer/setup.iss
 
 ```iss
 [Setup]
-AppName=GSM Shield AV
+AppName=AI Shield AV
 AppVersion={#AppVersion}
 PrivilegesRequired=admin
-DefaultDirName={pf}\GSMShieldAV
+DefaultDirName={pf}\AIShieldAV
 Compression=lzma2/ultra64
 SolidCompression=yes
 
@@ -969,7 +969,7 @@ Filename: "powershell.exe"; \
 
 ### AES-256 License Token Storage
 
-The Keygen.sh validation token is stored in `AppData/GSMShieldAV/license.enc` using AES-256-GCM. The encryption key is derived from `MACHINE_FINGERPRINT + APP_SALT` using `crypto.scryptSync`. A random 12-byte IV is prepended to the ciphertext.
+The Keygen.sh validation token is stored in `AppData/AIShieldAV/license.enc` using AES-256-GCM. The encryption key is derived from `MACHINE_FINGERPRINT + APP_SALT` using `crypto.scryptSync`. A random 12-byte IV is prepended to the ciphertext.
 
 Rationale: prevents trivial copying of a license file to a different machine — the decryption key is bound to the hardware fingerprint of the originating machine.
 
@@ -977,7 +977,7 @@ Rationale: prevents trivial copying of a license file to a different machine —
 // license-store.js key derivation (pseudocode)
 const key = crypto.scryptSync(
   machineFingerprint + APP_SALT,   // APP_SALT is a hardcoded constant, not a secret
-  'gsm-shield-salt',
+  'ai-shield-salt',
   32
 );
 // Encrypt: { iv, authTag, ciphertext } → JSON → base64 → write to .enc file
@@ -1003,7 +1003,7 @@ PowerShell scripts run with `-ExecutionPolicy Bypass -NonInteractive`. The Bypas
 
 ### Quarantine Directory Permissions
 
-The Quarantine_Store directory (`AppData/GSMShieldAV/quarantine/`) is created with restricted ACLs so that only the running application user can read or write files in it. Quarantined files are not executable from their quarantine location.
+The Quarantine_Store directory (`AppData/AIShieldAV/quarantine/`) is created with restricted ACLs so that only the running application user can read or write files in it. Quarantined files are not executable from their quarantine location.
 
 ---
 
@@ -1031,7 +1031,7 @@ On startup, `scanner.js` verifies `clamscan.exe`, `freshclam.exe`, and both `.cv
 ### Database Migration Failures
 
 If `init.js` catches an error during migration:
-- Error is logged to `AppData/GSMShieldAV/error.log` with timestamp, migration ID, and stack trace.
+- Error is logged to `AppData/AIShieldAV/error.log` with timestamp, migration ID, and stack trace.
 - A non-fatal alert dialog is shown to the user.
 - The application continues on the last successfully migrated schema version.
 - No data is deleted or corrupted — migrations are run inside SQLite transactions.
@@ -1262,14 +1262,14 @@ Testing coverage is achieved through two complementary layers:
 Each property test file tags tests with a comment referencing the design property:
 
 ```js
-// Feature: gsm-shield-av, Property 1: Whitelist bypass is universal
+// Feature: ai-shield-av, Property 1: Whitelist bypass is universal
 it.prop([fc.string(), fc.record({hash: fc.hexaString({minLength: 64, maxLength: 64})})])
   ('whitelisted files skip clamscan', ([filePath, entry]) => {
     // ...
   });
 ```
 
-Tag format: `Feature: gsm-shield-av, Property {N}: {property_text}`
+Tag format: `Feature: ai-shield-av, Property {N}: {property_text}`
 
 ### Unit Test Coverage by Subsystem
 

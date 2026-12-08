@@ -15,7 +15,7 @@ const path = require('path');
 const os = require('os');
 
 // Mock Electron modules
-const mockTmpDir = path.join(os.tmpdir(), 'gsm-shield-test');
+const mockTmpDir = path.join(os.tmpdir(), 'ai-shield-test');
 
 jest.mock('electron', () => ({
   app: {

@@ -3,7 +3,7 @@
 /**
  * whitelist/seed-data.js
  *
- * Pre-built GSM tool whitelist entries bundled with GSM Shield AV.
+ * Pre-built GSM tool whitelist entries bundled with AI Shield AV.
  *
  * IMPORTANT — PLACEHOLDER HASHES:
  * The `hash` values below are placeholder zero-hashes. They are intentionally
@@ -19,7 +19,7 @@
  *   hash     {string}  64-char hex SHA-256 (placeholder until manually collected)
  *   name     {string}  Human-readable tool name
  *   vendor   {string}  Vendor / publisher name
- *   verified {number}  1 — pre-built/bundled, treated as verified by GSM Shield
+ *   verified {number}  1 — pre-built/bundled, treated as verified by AI Shield
  *   source   {string}  'bundled' — identifies this as a shipped whitelist entry
  */
 

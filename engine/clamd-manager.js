@@ -49,11 +49,11 @@ function resolveAppDataDir() {
   try {
     const { app } = require('electron');
     if (app && typeof app.getPath === 'function') {
-      return path.join(app.getPath('appData'), 'GSMShieldAV');
+      return path.join(app.getPath('appData'), 'AIShieldAV');
     }
   } catch (_) { /* not in Electron */ }
   const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(appData, 'GSMShieldAV');
+  return path.join(appData, 'AIShieldAV');
 }
 
 function clamdExe() { return path.join(resolveClamavDir(), 'clamd.exe'); }

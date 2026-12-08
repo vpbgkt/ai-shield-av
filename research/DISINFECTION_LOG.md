@@ -225,7 +225,7 @@ if ($cleanHash -eq $curedHash) {
 - [ ] **Milestone 3:** Create functional disinfected file (even if different hash)
 - [ ] **Milestone 4:** Achieve perfect disinfection (matching clean hash)
 - [ ] **Milestone 5:** Automate disinfection for multiple samples
-- [ ] **Milestone 6:** Integrate disinfection into GSM Shield AV
+- [ ] **Milestone 6:** Integrate disinfection into AI Shield AV
 
 ---
 

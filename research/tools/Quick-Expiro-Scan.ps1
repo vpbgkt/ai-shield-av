@@ -6,7 +6,7 @@ param(
 )
 
 Write-Host "===================================================================" -ForegroundColor Cyan
-Write-Host " GSM SHIELD AV — QUICK EXPIRO SCANNER v2" -ForegroundColor Cyan
+Write-Host " AI SHIELD AV — QUICK EXPIRO SCANNER v2" -ForegroundColor Cyan
 Write-Host "===================================================================" -ForegroundColor Cyan
 Write-Host ""
 

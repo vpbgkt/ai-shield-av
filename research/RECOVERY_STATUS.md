@@ -14,7 +14,7 @@
 ```
 Files Quarantined:  1,113 files
 Total Size:         12,434.52 MB (12.4 GB)
-Quarantine Location: C:\GSMShield\Quarantine\
+Quarantine Location: C:\AIShield\Quarantine\
 Detailed Log:       research\logs\full_scan_results_20261018_134820.txt
 ```
 
@@ -71,7 +71,7 @@ If these work ✅ → System is stable, proceed with reinstallation
 
 ### Priority 1: Essential Development Tools (REINSTALL FIRST) 🔴
 
-#### 1.1 Node.js (CRITICAL - Required for GSM Shield AV)
+#### 1.1 Node.js (CRITICAL - Required for AI Shield AV)
 **Status**: ❌ BROKEN - Commands not found  
 **Impact**: HIGH - Cannot run JavaScript/npm projects  
 **Download**: https://nodejs.org/  
@@ -238,7 +238,7 @@ pip --version
 **After all reinstallations are complete, wait 24 hours, then scan again**:
 
 ```powershell
-cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
+cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield"
 .\research\tools\Full-System-Expiro-Scan.ps1 -ScanOnly
 ```
 
@@ -247,7 +247,7 @@ cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
 **If infections reappear**:
 1. Stop all work immediately
 2. Investigate source of reinfection
-3. Verify GSM Shield AV protection is active
+3. Verify AI Shield AV protection is active
 4. May need more aggressive measures
 
 ---
@@ -256,7 +256,7 @@ cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
 
 ### Completed Steps:
 - [x] Test removal (10 files) - Success
-- [x] GSM Shield AV built
+- [x] AI Shield AV built
 - [x] Full system scan (3,433 files)
 - [x] All 1,113 infected files quarantined
 - [x] Quarantine verified (12.4 GB)
@@ -296,7 +296,7 @@ cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
 ### Long-Term Success (This Month):
 - [ ] System stable for 30 days
 - [ ] Regular scans show 0 infections
-- [ ] GSM Shield AV protection active
+- [ ] AI Shield AV protection active
 - [ ] No recurring issues
 
 ---
@@ -315,7 +315,7 @@ Start-Process microsoft-edge:https://nodejs.org
 
 **Check if quarantined by mistake**:
 ```powershell
-Get-ChildItem "C:\GSMShield\Quarantine" -Recurse -Filter "*.exe" | Where-Object {$_.Name -match "Setup|Install"}
+Get-ChildItem "C:\AIShield\Quarantine" -Recurse -Filter "*.exe" | Where-Object {$_.Name -match "Setup|Install"}
 ```
 
 If found: These are old installers that were infected, don't restore them.

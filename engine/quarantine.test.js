@@ -63,9 +63,9 @@ describe('engine/quarantine', () => {
   });
 
   describe('QUARANTINE_DIR', () => {
-    it('should be defined and contain "GSMShieldAV/quarantine"', () => {
+    it('should be defined and contain "AIShieldAV/quarantine"', () => {
       expect(QUARANTINE_DIR).toBeDefined();
-      expect(QUARANTINE_DIR).toContain('GSMShieldAV');
+      expect(QUARANTINE_DIR).toContain('AIShieldAV');
       expect(QUARANTINE_DIR).toContain('quarantine');
     });
   });

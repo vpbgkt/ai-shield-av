@@ -6,15 +6,15 @@ const path = require('path');
 const os = require('os');
 const fs = require('fs');
 
-const appDataPath = path.join(os.homedir(), 'AppData', 'Roaming', 'GSMShieldAV');
-const dbPath = path.join(appDataPath, 'gsm-shield.db');
+const appDataPath = path.join(os.homedir(), 'AppData', 'Roaming', 'AIShieldAV');
+const dbPath = path.join(appDataPath, 'ai-shield.db');
 
-console.log('🛡️ GSM Shield AV - Database Initializer & Protection Enabler\n');
+console.log('🛡️ AI Shield AV - Database Initializer & Protection Enabler\n');
 console.log(`📂 Database path: ${dbPath}\n`);
 
 // Create directory if it doesn't exist
 if (!fs.existsSync(appDataPath)) {
-    console.log('📁 Creating GSMShieldAV directory...');
+    console.log('📁 Creating AIShieldAV directory...');
     fs.mkdirSync(appDataPath, { recursive: true });
 }
 
@@ -137,10 +137,10 @@ try {
     
     console.log('\n✅ SUCCESS! Database initialized and protection enabled!');
     console.log('\n📋 Next Steps:');
-    console.log('   1. Start GSM Shield AV');
+    console.log('   1. Start AI Shield AV');
     console.log('   2. Protection will be automatically active');
     console.log('   3. Proceed with full Expiro removal\n');
-    console.log('⚠️  You can now start GSM Shield AV and protection will be active!\n');
+    console.log('⚠️  You can now start AI Shield AV and protection will be active!\n');
     
 } catch (error) {
     console.error('❌ ERROR:', error.message);

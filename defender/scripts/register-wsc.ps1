@@ -1,5 +1,5 @@
 # register-wsc.ps1
-# Registers GSM Shield AV with Windows Security Center using the
+# Registers AI Shield AV with Windows Security Center using the
 # Security Provider registry-based API.
 #
 # The WMI AntiVirusProduct class (root\SecurityCenter2) is read-only for
@@ -14,12 +14,12 @@
 $ErrorActionPreference = "Stop"
 $exitCode = 0
 
-# -- Fixed, deterministic GUID for GSM Shield AV -----------------------------
+# -- Fixed, deterministic GUID for AI Shield AV -----------------------------
 # Using a constant GUID ensures idempotent registration: re-running this script
 # updates the existing entry instead of creating duplicates.
 $PRODUCT_GUID = "{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}"
 $PRODUCT_KEY_NAME = "Av_$PRODUCT_GUID"
-$PRODUCT_DISPLAY_NAME = "GSM Shield AV"
+$PRODUCT_DISPLAY_NAME = "AI Shield AV"
 
 # Check for elevated (Administrator) privileges
 $currentPrincipal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
@@ -33,28 +33,28 @@ if (-not $isAdmin) {
 
 Write-Host "INFO: Running with Administrator privileges"
 
-# Determine the path to the GSM Shield AV executable.
+# Determine the path to the AI Shield AV executable.
 # Script lives at: <appRoot>\resources\scripts\register-wsc.ps1
-# Exe lives at:    <appRoot>\GSM Shield AV.exe
+# Exe lives at:    <appRoot>\AI Shield AV.exe
 $scriptDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $resourcesDir = Split-Path -Parent $scriptDir
 $appRoot      = Split-Path -Parent $resourcesDir
-$exePath      = Join-Path $appRoot "GSM Shield AV.exe"
+$exePath      = Join-Path $appRoot "AI Shield AV.exe"
 
 if (-not (Test-Path $exePath)) {
     # On 64-bit Windows, {autopf} in Inno Setup resolves to "C:\Program Files" (not x86)
-    $exePath = "C:\Program Files\GSMShieldAV\GSM Shield AV.exe"
+    $exePath = "C:\Program Files\AIShieldAV\AI Shield AV.exe"
 }
 
 Write-Host "INFO: Registering with WSC, exe path: $exePath"
 
 # Check executable path exists
 if (-not (Test-Path $exePath)) {
-    Write-Host "ERROR: GSM Shield AV executable not found at: $exePath"
+    Write-Host "ERROR: AI Shield AV executable not found at: $exePath"
     exit 1
 }
 
-# -- Add Defender exclusion for the GSM Shield AV install folder --------------
+# -- Add Defender exclusion for the AI Shield AV install folder --------------
 # Best-effort: if Defender is still partially active it won't flag our files.
 # This also helps during the transition period before Defender is fully disabled.
 $installDir = Split-Path -Parent $exePath
@@ -100,10 +100,10 @@ try {
             $securityCenterKey.Close()
         }
         
-        # -- Idempotent cleanup: remove any stale GSM Shield AV entries -------
+        # -- Idempotent cleanup: remove any stale AI Shield AV entries -------
         # This prevents duplicate entries if the script is re-run or if the
         # user triggers setup from Settings after a previous partial run.
-        Write-Host "INFO: Checking for existing GSM Shield AV registrations..."
+        Write-Host "INFO: Checking for existing AI Shield AV registrations..."
         $existingSubKeys = $providerKey.GetSubKeyNames()
         foreach ($subKeyName in $existingSubKeys) {
             if ($subKeyName -like "Av_*") {
@@ -198,12 +198,12 @@ if ($exitCode -eq 0) {
     Write-Host "INFO: Verifying WSC registration..."
     
     try {
-        # Query WSC for GSM Shield AV entry
+        # Query WSC for AI Shield AV entry
         $registered = Get-WmiObject -Namespace "root\SecurityCenter2" -Class AntiVirusProduct -ErrorAction SilentlyContinue | 
             Where-Object { $_.displayName -eq $PRODUCT_DISPLAY_NAME }
         
         if ($registered) {
-            Write-Host "VERIFIED: GSM Shield AV appears in SecurityCenter2"
+            Write-Host "VERIFIED: AI Shield AV appears in SecurityCenter2"
             Write-Host "VERIFIED: Product State = $($registered.productState)"
             
             # Check if product state matches expected value (266240)
@@ -219,7 +219,7 @@ if ($exitCode -eq 0) {
         } else {
             # WSC query may not reflect registry changes immediately.
             # Verify the registry keys directly as a fallback.
-            Write-Host "WARNING: GSM Shield AV not found in SecurityCenter2 WMI query"
+            Write-Host "WARNING: AI Shield AV not found in SecurityCenter2 WMI query"
             Write-Host "INFO: Verifying registry keys directly..."
             
             $hklm = [Microsoft.Win32.Registry]::LocalMachine

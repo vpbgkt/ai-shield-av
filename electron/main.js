@@ -381,8 +381,8 @@ app.on('ready', async () => {
     const Database = require('better-sqlite3');
     const dbPath = require('path').join(
       app.getPath('appData'),
-      'GSMShieldAV',
-      'gsm-shield.db'
+      'AIShieldAV',
+      'ai-shield.db'
     );
     const db = new Database(dbPath);
     

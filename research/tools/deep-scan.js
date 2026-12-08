@@ -269,7 +269,7 @@ async function main() {
     }
   }
   
-  console.log('=== GSM Shield AV - Deep Expiro Scanner v3 ===');
+  console.log('=== AI Shield AV - Deep Expiro Scanner v3 ===');
   console.log('Scanning for REAL Expiro.HNW!MTB indicators...\n');
   
   for (const dir of dirs) {

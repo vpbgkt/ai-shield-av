@@ -14,7 +14,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Custom accent colours for GSM Shield AV
+        // Custom accent colours for AI Shield AV
         shield: {
           green: '#22c55e',
           red: '#ef4444',

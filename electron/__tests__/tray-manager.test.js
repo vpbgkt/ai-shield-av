@@ -139,10 +139,10 @@ describe('createTray()', () => {
     );
   });
 
-  test('sets tooltip to "GSM Shield AV"', () => {
+  test('sets tooltip to "AI Shield AV"', () => {
     const win = makeMockWindow();
     trayManager.createTray(win);
-    expect(mockSetToolTip).toHaveBeenCalledWith('GSM Shield AV');
+    expect(mockSetToolTip).toHaveBeenCalledWith('AI Shield AV');
   });
 
   test('sets a context menu immediately', () => {

@@ -80,12 +80,12 @@ Recovering the original bytes requires decrypting the virus body (patched CALL t
 - Error `0x8007007F` = ERROR_PROC_NOT_FOUND (most failed remediations here).
 - Defender **removes service registrations** when it removes an infected service binary, which can leave Windows without COM+ (dllhost), licensing (sppsvc) etc.
 
-## 6. Detection logic decisions for GSM Shield
+## 6. Detection logic decisions for AI Shield
 
 - Primary: structural fingerprint (§2.2). Secondary: legacy v2 heuristics (kept, cannot veto).
 - Integrity: bundled executables must match a SHA-256 manifest before launch.
 - Persistence: service binaries + start-type escalations (baseline) are checked.
-- Not possible without a kernel driver: blocking execution before it happens. GSM Shield detects after write and quarantines; prevention must come from removing infected binaries and from Windows controls (Defender with Tamper Protection, Smart App Control/WDAC).
+- Not possible without a kernel driver: blocking execution before it happens. AI Shield detects after write and quarantines; prevention must come from removing infected binaries and from Windows controls (Defender with Tamper Protection, Smart App Control/WDAC).
 
 ## 7. Open questions
 

@@ -14,7 +14,7 @@ system drive** and get re-introduced. To stop the cycle, those reservoirs must b
 |---|---|---|---|
 | R1 | **OneDrive cloud** (`OneDrive\Desktop\workspace`, `workspace-master`) | cracked GSM tools: `adb.exe`, `fastboot.exe`, `frp.exe`, `FalconFRPTool_V1.0.0.1.exe`, `Tecno Infinix Itel Fastboot Info Read.exe`, `nodemon\bin\windows-kill.exe` | local working-tree copies restored from clean git history or removed by Defender; **cloud copies still infected and will re-sync** |
 | R2 | **GitHub `vpbgkt/workspace`** (private) | 1 infected blob in history only: `node_modules/nodemon/bin/windows-kill.exe` (sha `9aedab5c3c…`). **HEAD is clean** — a fresh clone's working tree has no infected file. | left as-is per user decision 2026-10-23; safe to clone |
-| R3 | **GitHub `vpbgkt/gsm-shield`** | 5 infected ClamAV `.exe` blobs in history only (shas `799b2188…`, `8eb068e2…`, `61a34800…`, `97e16e25…`, `d6f49f9d…`, from commit `88d29a0`). **HEAD is clean** (fixed in `56b089b`/`f9bc90d`/`2c7ce32`). | left as-is per user decision; safe to clone |
+| R3 | **GitHub `vpbgkt/ai-shield`** | 5 infected ClamAV `.exe` blobs in history only (shas `799b2188…`, `8eb068e2…`, `61a34800…`, `97e16e25…`, `d6f49f9d…`, from commit `88d29a0`). **HEAD is clean** (fixed in `56b089b`/`f9bc90d`/`2c7ce32`). | left as-is per user decision; safe to clone |
 | R3b | **GitHub `vpbgkt/Perfect-Download-Manager`** | **no executables at all** across all 6 branches | clean, nothing to do |
 | R4 | **Windows install USB (E:)** | infected setup files + Intel RST driver package | re-create the USB on a clean PC; do not reuse |
 | R5 | **D: archives / backups** | `D:\Trash\update136.tar` (>=282 infected entries), executables in `D:\Trash\21octResetBackup`, old `$RECYCLE.BIN` | delete or keep offline; never extract-and-run |
@@ -51,7 +51,7 @@ of a stored copy, not propagation.
    recycle bin. Check every other device that syncs this OneDrive.
 2. **`vpbgkt/workspace` repo:** remove the infected `windows-kill.exe` from history (e.g. `git filter-repo`),
    or delete/recreate the repo. Do not `git clone` it onto a clean machine until done.
-3. **`vpbgkt/gsm-shield` repo:** decide whether to rewrite history to purge the old infected ClamAV
+3. **`vpbgkt/ai-shield` repo:** decide whether to rewrite history to purge the old infected ClamAV
    blobs; HEAD is already clean.
 4. **Install USB (E:):** re-create on a clean PC.
 5. **D: and backups:** delete `D:\Trash\update136.tar` and old recycle-bin folders; scan backups

@@ -1,4 +1,4 @@
-# GSM Shield changes for Expiro — 2026-10-22
+# AI Shield changes for Expiro — 2026-10-22
 
 Why: the real samples on this machine showed that the v2 Expiro engine detected none of them, that its "surgical" repair reported false success, that quarantined files stayed executable, and that the antivirus itself shipped infected ClamAV binaries. Details: [EXPIRO_INCIDENT_2026-10-22.md](EXPIRO_INCIDENT_2026-10-22.md), [EXPIRO_TECHNICAL_REFERENCE.md](EXPIRO_TECHNICAL_REFERENCE.md). Nothing has been committed.
 
@@ -15,11 +15,11 @@ Why: the real samples on this machine showed that the v2 Expiro engine detected 
 | Build | `scripts/build.js` | Stage 2 refuses to package if the bundled binaries fail verification. |
 | Persistence | `engine/service-integrity.js` (new) | Reads services via `reg.exe query` (read-only); flags infected service executables (critical), disabled/manual→auto escalations against a saved baseline (high), known-disabled services set to Auto (medium), missing binaries (info). |
 | Real-time | `monitor/expiro-monitor.js`, `engine/expiro-prevention.js` | `%LOCALAPPDATA%\Temp` no longer ignored (downloads/installers/uninstaller copies land there); watches `.exe .dll .scr .com .cpl .tmp`. |
-| CLI | `bin/gsmshield.js` | New `services` (with `--save-baseline/--baseline`) and `verify-binaries`; `disinfect --trusted-source=<dir>`; removed "surgical" wording and the legacy backup folder; `status` warns about legacy runnable quarantine folders. |
+| CLI | `bin/aishield.js` | New `services` (with `--save-baseline/--baseline`) and `verify-binaries`; `disinfect --trusted-source=<dir>`; removed "surgical" wording and the legacy backup folder; `status` warns about legacy runnable quarantine folders. |
 | UI text | `renderer/src/store/expiroStore.js` | No more "Surgically disinfected" message; outcomes are "Replaced with a verified clean copy of the same build" or "Quarantined (neutralized) — reinstall". |
 | Research tool | `research/tools/safe-restore-quarantine.js` | Restores only files with an explicit structural "clean" verdict (the v2-only version could restore infected files). |
 | Research tools | `research/tools/validate-structural.js`, `Expiro-StructScan.ps1`, `Collect-ExpiroEvidence.ps1`, `scripts/restore-clamav-binaries.ps1` (new) | Read-only validation/scan/evidence collection; verified ClamAV restore. |
-| Assets | `assets/clamav/*.exe` | **Currently absent from the working tree.** Official ClamAV 1.5.4 executables were written twice (17:57 and 18:33) and re-infected within 1 s and ~2.5 min by the active infector, so the re-infected copies were deleted (hashes in `research/samples/infected/repo-clamav-2026-10-19/REINFECTED_AFTER_RESTORE.csv`; committed infected originals preserved as `*.infected`). After remediation run `scripts/restore-clamav-binaries.ps1`, then `node bin/gsmshield.js verify-binaries`. Until then the repository-assets test fails and GSM Shield refuses to scan (by design). |
+| Assets | `assets/clamav/*.exe` | **Currently absent from the working tree.** Official ClamAV 1.5.4 executables were written twice (17:57 and 18:33) and re-infected within 1 s and ~2.5 min by the active infector, so the re-infected copies were deleted (hashes in `research/samples/infected/repo-clamav-2026-10-19/REINFECTED_AFTER_RESTORE.csv`; committed infected originals preserved as `*.infected`). After remediation run `scripts/restore-clamav-binaries.ps1`, then `node bin/aishield.js verify-binaries`. Until then the repository-assets test fails and AI Shield refuses to scan (by design). |
 
 ## 2. Tests
 
@@ -30,7 +30,7 @@ Final run on Node 24.22.1 (`npm ci --ignore-scripts`):
 | Suite group | Result |
 |---|---|
 | Expiro engine (structural, detector, disinfector, integration, service-integrity, binary-integrity unit tests), quarantine neutralize, scanner, updater, monitor (unit + property), build smoke | **165 passed** |
-| `binary-integrity` › repository assets match manifest | **failed as intended** at that moment: the active infector had re-infected the restored ClamAV files; it passes when the files are clean (see `node bin/gsmshield.js verify-binaries`) |
+| `binary-integrity` › repository assets match manifest | **failed as intended** at that moment: the active infector had re-infected the restored ClamAV files; it passes when the files are clean (see `node bin/aishield.js verify-binaries`) |
 | `engine/quarantine.test.js`, `scanner.property`, whitelist/database suites | not runnable here: better-sqlite3 11.10.0 has no prebuilt binary for Node 24 and no C++ build tools are installed (pre-existing, environmental) |
 | `first-run.preservation`, renderer build smoke, backend routes, Defender WSC/preservation | not runnable here (Electron binary not downloaded with `--ignore-scripts`, npm not on the test PATH, backend deps not installed, scripts need elevation). The renderer build was deliberately not run because `esbuild.exe` in `node_modules` had been infected. |
 
@@ -44,7 +44,7 @@ Real-file validation (read-only, `research/tools/validate-structural.js`, C: and
 
 ## 4. Limitations
 
-- **No pre-execution blocking.** Without a kernel minifilter, GSM Shield detects after a file is written and quarantines it. It cannot stop an already-running infected process or prevent a user from launching an infected file. Windows Defender (with Tamper Protection) or Smart App Control/WDAC must stay enabled for that.
+- **No pre-execution blocking.** Without a kernel minifilter, AI Shield detects after a file is written and quarantines it. It cannot stop an already-running infected process or prevent a user from launching an infected file. Windows Defender (with Tamper Protection) or Smart App Control/WDAC must stay enabled for that.
 - **No disinfection.** Infected files are replaced or quarantined; the virus body is not decrypted.
 - **Unknown variants.** A future Expiro build that keeps the relocation directory and section flags intact would evade the structural layer. ClamAV signatures and Defender remain necessary.
 - **Service checker** needs a saved baseline to detect start-type escalations reliably; without one it only knows a short list of normally-disabled services.

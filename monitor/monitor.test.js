@@ -43,7 +43,7 @@ jest.mock('../engine/scanner', () => ({
 // ── Mock engine/quarantine ────────────────────────────────────────────────────
 jest.mock('../engine/quarantine', () => ({
   quarantineFile: jest.fn().mockResolvedValue(undefined),
-  QUARANTINE_DIR: 'C:\\Users\\Test\\AppData\\Roaming\\GSMShieldAV\\quarantine',
+  QUARANTINE_DIR: 'C:\\Users\\Test\\AppData\\Roaming\\AIShieldAV\\quarantine',
 }));
 
 const chokidar  = require('chokidar');

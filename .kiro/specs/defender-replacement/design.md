@@ -2,20 +2,20 @@
 
 ## Overview
 
-After installing GSM Shield AV, Windows Defender stays the active antivirus and GSM Shield AV never becomes the active real-time scanner. The current first-run flow (`electron/first-run.js` → `defender/ps-runner.js` → `defender/scripts/disable-defender.ps1` + `register-wsc.ps1`) attempts to disable Defender while running as a plain Administrator, with no consent gate and only a warning about Tamper Protection. The critical `WinDefend` service disable (`Start=4`) is rejected with Access Denied because that registry key is owned by TrustedInstaller, and turning off real-time protection through `Set-MpPreference` alone does not survive because Windows re-enables it when no registered AV exists.
+After installing AI Shield AV, Windows Defender stays the active antivirus and AI Shield AV never becomes the active real-time scanner. The current first-run flow (`electron/first-run.js` → `defender/ps-runner.js` → `defender/scripts/disable-defender.ps1` + `register-wsc.ps1`) attempts to disable Defender while running as a plain Administrator, with no consent gate and only a warning about Tamper Protection. The critical `WinDefend` service disable (`Start=4`) is rejected with Access Denied because that registry key is owned by TrustedInstaller, and turning off real-time protection through `Set-MpPreference` alone does not survive because Windows re-enables it when no registered AV exists.
 
-The fix implements the **technician workflow**: with explicit in-app consent and proper elevation (Administrator → SYSTEM/TrustedInstaller via a scheduled task), the flow permanently disables the `WinDefend` service and applies `Set-MpPreference` changes, detects and blocks on Tamper Protection, stops relying on the deprecated `DisableAntiSpyware` policy value, and lets GSM Shield AV's ClamAV-based monitor act as the active real-time scanner. Uninstall must still fully restore Defender, and best-effort WSC provider registration is retained. True Microsoft-certified AV registration (MVI membership, PPL/ELAM signing) remains out of scope.
+The fix implements the **technician workflow**: with explicit in-app consent and proper elevation (Administrator → SYSTEM/TrustedInstaller via a scheduled task), the flow permanently disables the `WinDefend` service and applies `Set-MpPreference` changes, detects and blocks on Tamper Protection, stops relying on the deprecated `DisableAntiSpyware` policy value, and lets AI Shield AV's ClamAV-based monitor act as the active real-time scanner. Uninstall must still fully restore Defender, and best-effort WSC provider registration is retained. True Microsoft-certified AV registration (MVI membership, PPL/ELAM signing) remains out of scope.
 
 The strategy is targeted and minimal: it changes the elevation mechanism and step ordering inside the disable path, adds a consent gate and a Tamper Protection gate to the orchestrator, and removes the deprecated policy write — while leaving the restore path, WSC registration, ps-runner error semantics, and first-run bookkeeping intact.
 
 ## Glossary
 
 - **Bug_Condition (C)**: The condition that triggers the bug — a first-run/setup disable attempt where the user has consented, Tamper Protection is off, but the flow fails to permanently disable Defender (Access Denied on `WinDefend Start=4`, `Set-MpPreference` gets auto-reverted, and/or the deprecated `DisableAntiSpyware` path is used), leaving Defender active.
-- **Property (P)**: The desired behavior for buggy inputs — with consent given and Tamper Protection off, the setup elevates to SYSTEM/TrustedInstaller, permanently disables `WinDefend` (`Start=4`), applies `Set-MpPreference` real-time/behavior/IOAV changes, avoids `DisableAntiSpyware`, and leaves GSM Shield AV as the active real-time scanner across reboots.
+- **Property (P)**: The desired behavior for buggy inputs — with consent given and Tamper Protection off, the setup elevates to SYSTEM/TrustedInstaller, permanently disables `WinDefend` (`Start=4`), applies `Set-MpPreference` real-time/behavior/IOAV changes, avoids `DisableAntiSpyware`, and leaves AI Shield AV as the active real-time scanner across reboots.
 - **Preservation**: Existing behaviors that must remain unchanged — full Defender restore on uninstall, best-effort WSC provider registration, non-throwing ps-runner semantics, first-run bookkeeping (`first_run_complete`, `defender:setup-result`, `defender:runSetup`), and the skip-on-subsequent-launch behavior.
 - **disable-defender.ps1**: The script in `defender/scripts/` that disables Windows Defender features (policies, MpPreference, services, tasks, notifications, tray icon).
 - **restore-defender.ps1**: The script in `defender/scripts/` that reverses `disable-defender.ps1` and removes WSC registration on uninstall.
-- **register-wsc.ps1**: The script in `defender/scripts/` that performs best-effort registry-based WSC provider registration for GSM Shield AV.
+- **register-wsc.ps1**: The script in `defender/scripts/` that performs best-effort registry-based WSC provider registration for AI Shield AV.
 - **ps-runner.js**: The Node module (`defender/ps-runner.js`) that spawns PowerShell with `-ExecutionPolicy Bypass -NonInteractive -File` and resolves `{ exitCode, stdout, stderr }` without ever throwing.
 - **first-run.js**: The orchestrator (`electron/first-run.js`) that gates on `first_run_complete`, runs the setup steps via ps-runner, marks completion, and pushes `defender:setup-result`.
 - **WinDefend service**: The Microsoft Defender Antivirus service whose `Start` registry value under `HKLM:\SYSTEM\CurrentControlSet\Services\WinDefend` is owned by TrustedInstaller and must be `4` (Disabled) for the disable to survive.
@@ -64,7 +64,7 @@ END FUNCTION
 
 **Unchanged Behaviors:**
 - Uninstall via `restore-defender.ps1` must continue to fully restore Windows Defender: re-enable the `WinDefend` service, real-time monitoring, scheduled tasks, notifications, and the tray icon (Requirement 3.1).
-- Setup must continue to perform best-effort WSC provider registration via `register-wsc.ps1` so GSM Shield AV may appear in the Windows Security Center provider list (Requirement 3.2).
+- Setup must continue to perform best-effort WSC provider registration via `register-wsc.ps1` so AI Shield AV may appear in the Windows Security Center provider list (Requirement 3.2).
 - `ps-runner.js` must continue to run without throwing on any error, returning `{ exitCode, stdout, stderr }` and letting the orchestrator log and proceed (Requirement 3.3).
 - First-run completion bookkeeping must continue: mark `first_run_complete = '1'`, push the `defender:setup-result` IPC summary, and support manual re-triggering via `defender:runSetup` (Requirement 3.4).
 - Once the user has agreed and completed first-run setup, subsequent launches must continue to skip the consent dialog and disable steps (Requirement 3.5).
@@ -98,7 +98,7 @@ Based on the bug description and the current implementation, the most likely iss
 
 Property 1: Bug Condition - Defender Permanently Disabled and Replaced
 
-_For any_ setup invocation where the bug condition holds (isBugCondition returns true) — that is, a disable/setup run with consent given and Tamper Protection off — the fixed flow SHALL elevate from Administrator to SYSTEM/TrustedInstaller, take ownership of the `WinDefend` service key and set `Start=4` successfully, apply `Set-MpPreference` real-time/behavior/IOAV changes, complete without writing or depending on the `DisableAntiSpyware` policy value, and leave Windows Defender inactive with GSM Shield AV's ClamAV-based monitor as the active real-time scanner across reboots on both Windows 10 and Windows 11.
+_For any_ setup invocation where the bug condition holds (isBugCondition returns true) — that is, a disable/setup run with consent given and Tamper Protection off — the fixed flow SHALL elevate from Administrator to SYSTEM/TrustedInstaller, take ownership of the `WinDefend` service key and set `Start=4` successfully, apply `Set-MpPreference` real-time/behavior/IOAV changes, complete without writing or depending on the `DisableAntiSpyware` policy value, and leave Windows Defender inactive with AI Shield AV's ClamAV-based monitor as the active real-time scanner across reboots on both Windows 10 and Windows 11.
 
 **Validates: Requirements 2.1, 2.2, 2.5, 2.6**
 
@@ -229,6 +229,6 @@ END FOR
 
 ### Integration Tests
 
-- **VM/manual**: Full first-run on Windows 10 and Windows 11 with Tamper Protection off and consent given — verify `WinDefend Start=4` persists across reboot and GSM Shield AV monitor is the active real-time scanner.
+- **VM/manual**: Full first-run on Windows 10 and Windows 11 with Tamper Protection off and consent given — verify `WinDefend Start=4` persists across reboot and AI Shield AV monitor is the active real-time scanner.
 - **VM/manual**: First-run with Tamper Protection on — verify the disable step is blocked, instructions shown, and retry succeeds after turning Tamper Protection off.
 - **VM/manual**: Uninstall after a successful disable — verify `restore-defender.ps1` fully re-enables Defender (service, real-time, tasks, notifications, tray) and removes WSC registration.

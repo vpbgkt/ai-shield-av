@@ -1,6 +1,6 @@
-appId: com.gsmshield.av
-productName: GSM Shield AV
-copyright: Copyright © 2024 GSM Shield AV
+appId: com.aishield.av
+productName: AI Shield AV
+copyright: Copyright © 2024 AI Shield AV
 
 # Output directory for built artifacts
 directories:

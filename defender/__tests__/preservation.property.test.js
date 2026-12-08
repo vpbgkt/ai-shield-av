@@ -302,7 +302,7 @@ describe('Property 2.4: error logging to error.log (Req 3.6)', () => {
    * **Validates: Requirements 3.6**
    *
    * The appendErrorLog function must continue to:
-   * - Write timestamped error messages to AppData/GSMShieldAV/error.log
+   * - Write timestamped error messages to AppData/AIShieldAV/error.log
    * - Never throw on errors (best-effort logging)
    * - Create directories if they don't exist
    */

@@ -1,4 +1,4 @@
-# GSM Shield AV - Testing Guide
+# AI Shield AV - Testing Guide
 
 ## ✅ Test Status: ALL PASSING (613/613 tests)
 
@@ -197,15 +197,15 @@ While automated tests cover most functionality, the following **critical workflo
 
 **Test 1.2: Windows Defender Replacement**
 - [ ] After first launch, open Windows Security Center
-- [ ] Verify "GSM Shield AV" appears as the registered antivirus
+- [ ] Verify "AI Shield AV" appears as the registered antivirus
 - [ ] Verify Windows Defender real-time protection is disabled
 - [ ] Check registry entries:
   - `HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\DisableAntiSpyware` = 1
   - `HKLM\SOFTWARE\Microsoft\Security Center\Svc\ProductState` = 266240
 
 **Test 1.3: Database Initialization**
-- [ ] Navigate to `%APPDATA%\GSMShieldAV\`
-- [ ] Verify `gsm-shield.db` exists
+- [ ] Navigate to `%APPDATA%\AIShieldAV\`
+- [ ] Verify `ai-shield.db` exists
 - [ ] Verify `quarantine\` directory exists
 - [ ] Check that 20+ pre-built GSM tools are in the whitelist table
 
@@ -328,7 +328,7 @@ While automated tests cover most functionality, the following **critical workflo
 - [ ] Click "Delete Permanently"
 - [ ] Verify file is deleted from disk
 - [ ] Verify entry is removed from quarantine table
-- [ ] Verify file no longer exists in `%APPDATA%\GSMShieldAV\quarantine\`
+- [ ] Verify file no longer exists in `%APPDATA%\AIShieldAV\quarantine\`
 
 ---
 
@@ -379,7 +379,7 @@ While automated tests cover most functionality, the following **critical workflo
 **Test 6.1: Start with Windows**
 - [ ] Enable "Start with Windows" toggle
 - [ ] Restart the computer
-- [ ] Verify GSM Shield AV service starts automatically before login
+- [ ] Verify AI Shield AV service starts automatically before login
 - [ ] Verify tray icon appears after login
 - [ ] Disable toggle → restart → verify service does not start
 
@@ -454,7 +454,7 @@ node scripts/build.js
 ```
 - [ ] Verify Stage 1 completes: `renderer/dist/` contains built files
 - [ ] Verify Stage 2 completes: `dist/win-unpacked/` directory exists
-- [ ] Verify Stage 3 completes: `output/GSMShieldAV-Setup.exe` exists (requires Inno Setup 6)
+- [ ] Verify Stage 3 completes: `output/AIShieldAV-Setup.exe` exists (requires Inno Setup 6)
 
 **Test 8.2: ASAR Integrity**
 - [ ] Navigate to `dist/win-unpacked/resources/`
@@ -479,7 +479,7 @@ Select-String -Path temp-extract\* -Pattern "activ-" -Recurse
 - [ ] Verify `daily.cvd` exists and is >1 MB
 
 **Test 8.5: Installer Execution**
-- [ ] Run `output/GSMShieldAV-Setup.exe` as Administrator
+- [ ] Run `output/AIShieldAV-Setup.exe` as Administrator
 - [ ] Verify installer wizard completes
 - [ ] Verify app launches successfully after installation
 
@@ -490,17 +490,17 @@ Select-String -Path temp-extract\* -Pattern "activ-" -Recurse
 **Test 9.1: Uninstall Cleanup**
 - [ ] Run uninstaller from Control Panel → Programs
 - [ ] Verify Windows Defender is re-enabled
-- [ ] Verify Windows Security Center no longer lists GSM Shield AV
+- [ ] Verify Windows Security Center no longer lists AI Shield AV
 - [ ] Verify `WinDefend` service is running
 - [ ] Verify all registry entries are removed:
   - `HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\DisableAntiSpyware`
-  - `HKLM\SOFTWARE\Microsoft\Security Center\Svc` (GSM Shield entries)
+  - `HKLM\SOFTWARE\Microsoft\Security Center\Svc` (AI Shield entries)
 - [ ] Verify installation directory is deleted
 - [ ] Verify uninstaller prompts to delete AppData folder
 
 **Test 9.2: AppData Retention (optional)**
 - [ ] During uninstall, choose "Keep user data"
-- [ ] Verify `%APPDATA%\GSMShieldAV\` folder remains
+- [ ] Verify `%APPDATA%\AIShieldAV\` folder remains
 - [ ] Reinstall app
 - [ ] Verify whitelist entries are preserved
 - [ ] Verify scan history is preserved

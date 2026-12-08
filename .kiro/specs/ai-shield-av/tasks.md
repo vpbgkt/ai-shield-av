@@ -1,8 +1,8 @@
-# Implementation Plan: GSM Shield AV
+# Implementation Plan: AI Shield AV
 
 ## Overview
 
-Build GSM Shield AV as a Windows-only Electron 28 desktop antivirus purpose-built for GSM repair technicians. The implementation follows the monorepo layout defined in the design: Electron main process, Vite + React 18 renderer, bundled ClamAV engine, SQLite local database, Keygen.sh licensing, node-windows background service, PowerShell Defender replacement, Express cloud backend, and an Inno Setup 6 single-EXE installer.
+Build AI Shield AV as a Windows-only Electron 28 desktop antivirus purpose-built for GSM repair technicians. The implementation follows the monorepo layout defined in the design: Electron main process, Vite + React 18 renderer, bundled ClamAV engine, SQLite local database, Keygen.sh licensing, node-windows background service, PowerShell Defender replacement, Express cloud backend, and an Inno Setup 6 single-EXE installer.
 
 All property-based tests use **fast-check v3.x** with Jest as the runner.
 
@@ -15,7 +15,7 @@ All property-based tests use **fast-check v3.x** with Jest as the runner.
     - Create root `package.json` with `workspaces` pointing to `renderer/`
     - Add `electron`, `vite`, `@vitejs/plugin-react`, `electron-builder@24.x`, `concurrently`, `cross-env` to root devDependencies with exact pinned versions
     - Create `vite.config.js` at root and `renderer/vite.config.js` (base `'./'`, outDir `../../renderer/dist`)
-    - Create `electron-builder.yml` stub (appId `com.gsmshield.av`, win target `dir`, `requestedExecutionLevel: requireAdministrator`, `asarUnpack` for clamav and scripts)
+    - Create `electron-builder.yml` stub (appId `com.aishield.av`, win target `dir`, `requestedExecutionLevel: requireAdministrator`, `asarUnpack` for clamav and scripts)
     - Create `.gitignore` excluding `node_modules`, `dist`, `renderer/dist`
     - _Requirements: 23.1, 23.2_
 
@@ -66,7 +66,7 @@ All property-based tests use **fast-check v3.x** with Jest as the runner.
 - [x] 2. Database layer — SQLite init, schema, migrations, and settings defaults
   - [x] 2.1 Implement `database/init.js` — create all five tables and seed settings defaults
     - Install `better-sqlite3@9.x` (exact pin)
-    - Open or create `AppData/GSMShieldAV/gsm-shield.db`
+    - Open or create `AppData/AIShieldAV/ai-shield.db`
     - Execute `CREATE TABLE IF NOT EXISTS` for all five tables: `whitelist`, `quarantine`, `scan_history`, `settings`, `telemetry` using the SQL schema defined in the design
     - Seed `settings` default rows (`realtime_protection=1`, `auto_quarantine=1`, `start_with_windows=0`, `telemetry_enabled=1`, `last_sync_at=''`, `first_run_complete=0`, `monitored_paths=[]`, `definition_version=''`, `last_definition_update=''`) only if table is empty
     - _Requirements: 1.1, 1.2, 1.5_
@@ -75,7 +75,7 @@ All property-based tests use **fast-check v3.x** with Jest as the runner.
     - Read `PRAGMA user_version` on startup
     - Define a migrations array where each entry has `version: N` and an `up(db)` function
     - Run all migrations with version > current `user_version` inside individual SQLite transactions
-    - On migration error: log to `AppData/GSMShieldAV/error.log`, show non-fatal alert dialog, continue at last good version
+    - On migration error: log to `AppData/AIShieldAV/error.log`, show non-fatal alert dialog, continue at last good version
     - Increment `user_version` after each successful migration transaction
     - _Requirements: 1.3, 1.4_
 
@@ -184,7 +184,7 @@ All property-based tests use **fast-check v3.x** with Jest as the runner.
 
 - [x] 5. Quarantine module — quarantine.js, IPC handlers, quarantine path exclusion
   - [x] 5.1 Implement `engine/quarantine.js` — move, restore, and delete operations
-    - Define `QUARANTINE_DIR = path.join(app.getPath('appData'), 'GSMShieldAV', 'quarantine')`
+    - Define `QUARANTINE_DIR = path.join(app.getPath('appData'), 'AIShieldAV', 'quarantine')`
     - `quarantineFile(filePath, threatName)`: hash file, `fs.rename` to `QUARANTINE_DIR/<uuid>_<basename>`, insert into `quarantine` table
     - `restoreFile(id)`: look up `original_path` and `quarantine_path`; if original directory exists → `fs.rename` back; else throw `OriginalPathMissingError`; `DELETE FROM quarantine WHERE id = ?`
     - `deleteFile(id)`: `fs.unlink` quarantine path, `DELETE FROM quarantine WHERE id = ?`
@@ -264,8 +264,8 @@ All property-based tests use **fast-check v3.x** with Jest as the runner.
     - _Requirements: 20.1, 19.1_
 
   - [x] 8.2 Implement `license/license-store.js` — AES-256-GCM encrypted token storage
-    - Store path: `AppData/GSMShieldAV/license.enc`
-    - Key derivation: `crypto.scryptSync(machineFingerprint + APP_SALT, 'gsm-shield-salt', 32)` where `APP_SALT` is a hardcoded non-secret constant
+    - Store path: `AppData/AIShieldAV/license.enc`
+    - Key derivation: `crypto.scryptSync(machineFingerprint + APP_SALT, 'ai-shield-salt', 32)` where `APP_SALT` is a hardcoded non-secret constant
     - `storeLicense({ token, expiresAt, storedAt })`: encrypt with AES-256-GCM (random 12-byte IV prepended), write base64 JSON to file
     - `loadLicense() → { token, expiresAt, storedAt } | null`: read, decrypt, parse; return null on any error
     - `clearLicense()`: delete the `.enc` file
@@ -310,7 +310,7 @@ All property-based tests use **fast-check v3.x** with Jest as the runner.
 - [x] 10. Windows Defender replacement — PowerShell scripts, ps-runner.js, first-run.js orchestrator
   - [x] 10.1 Write PowerShell scripts for Defender disable and WSC registration
     - `defender/scripts/disable-defender.ps1`: `Set-MpPreference -DisableRealtimeMonitoring $true`, `-DisableBehaviorMonitoring $true`, `-DisableOnAccessProtection $true`
-    - `defender/scripts/register-wsc.ps1`: set `HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\DisableAntiSpyware = 1`, disable Tamper Protection via registry, `Stop-Service WinDefend -Force`, `Set-Service WinDefend -StartupType Disabled`, write WSC registry entries (`ProductState = 266240`, `DisplayName = "GSM Shield AV"`)
+    - `defender/scripts/register-wsc.ps1`: set `HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\DisableAntiSpyware = 1`, disable Tamper Protection via registry, `Stop-Service WinDefend -Force`, `Set-Service WinDefend -StartupType Disabled`, write WSC registry entries (`ProductState = 266240`, `DisplayName = "AI Shield AV"`)
     - `defender/scripts/restore-defender.ps1`: reverse all changes, `Set-Service WinDefend -StartupType Automatic`, `Start-Service WinDefend`, `Set-MpPreference -DisableRealtimeMonitoring $false`
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5_
 
@@ -366,9 +366,9 @@ All property-based tests use **fast-check v3.x** with Jest as the runner.
 - [x] 13. Background service — service-wrapper.js, node-windows registration, threat event log, start-with-Windows toggle
   - [x] 13.1 Implement `monitor/service-wrapper.js` — node-windows service entry point
     - Install `node-windows@1.x` (exact pin)
-    - Service entry point: read monitored paths from `AppData/GSMShieldAV/service-config.json`
+    - Service entry point: read monitored paths from `AppData/AIShieldAV/service-config.json`
     - Start `monitor.js` watcher on those paths
-    - On threat: append JSON record `{ filePath, threatName, timestamp }` to `AppData/GSMShieldAV/threat-events.json`
+    - On threat: append JSON record `{ filePath, threatName, timestamp }` to `AppData/AIShieldAV/threat-events.json`
     - Handle monitor path errors without crashing the service
     - _Requirements: 11.1, 11.3_
 
@@ -482,7 +482,7 @@ All property-based tests use **fast-check v3.x** with Jest as the runner.
 
 - [x] 17. Build pipeline — electron-builder.yml configuration, Inno Setup 6 setup.iss, three-stage build script
   - [x] 17.1 Finalise `electron-builder.yml` for production packaging
-    - Set `appId: com.gsmshield.av`, `productName: GSM Shield AV`
+    - Set `appId: com.aishield.av`, `productName: AI Shield AV`
     - `win.target: dir` (unpacked only — Inno Setup produces the final EXE)
     - `win.requestedExecutionLevel: requireAdministrator`
     - `asarUnpack: ["resources/clamav/**", "resources/scripts/**"]`
@@ -491,7 +491,7 @@ All property-based tests use **fast-check v3.x** with Jest as the runner.
     - _Requirements: 23.2_
 
   - [x] 17.2 Write `installer/setup.iss` — Inno Setup 6 script
-    - `[Setup]` section: `AppName=GSM Shield AV`, `PrivilegesRequired=admin`, `DefaultDirName={pf}\GSMShieldAV`, `Compression=lzma2/ultra64`, `SolidCompression=yes`
+    - `[Setup]` section: `AppName=AI Shield AV`, `PrivilegesRequired=admin`, `DefaultDirName={pf}\AIShieldAV`, `Compression=lzma2/ultra64`, `SolidCompression=yes`
     - `[Files]` section: copy all `dist/win-unpacked/*` recursively to `{app}`
     - `[Icons]` section: optional desktop shortcut
     - Wizard steps: Welcome → License Agreement → Install Folder → Desktop Shortcut option → Progress → Complete

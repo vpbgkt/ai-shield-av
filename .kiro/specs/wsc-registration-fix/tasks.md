@@ -18,7 +18,7 @@ This implementation plan follows the bugfix workflow for fixing the WSC registra
   - **GOAL**: Surface counterexamples that demonstrate the bug exists
   - **Scoped PBT Approach**: For deterministic bugs, scope the property to the concrete failing case(s) to ensure reproducibility
   - Test that running `register-wsc.ps1` (unfixed) with WMI `CreateInstance()` and `Put()` fails to create registry keys under `HKLM\SOFTWARE\Microsoft\Security Center\Provider\Av_{GUID}`
-  - Test that `Get-WmiObject -Class AntiVirusProduct` does NOT return GSM Shield AV after running unfixed script
+  - Test that `Get-WmiObject -Class AntiVirusProduct` does NOT return AI Shield AV after running unfixed script
   - Test that script exits with code 0 (silent failure) despite registration not occurring
   - Test that no registry values exist for `displayName`, `pathToSignedProductExe`, or `productState` after unfixed script runs
   - Run test on UNFIXED code
@@ -26,7 +26,7 @@ This implementation plan follows the bugfix workflow for fixing the WSC registra
   - Document counterexamples found:
     - WMI `Put()` returns null or completes silently
     - Registry keys missing under `HKLM\SOFTWARE\Microsoft\Security Center\Provider\Av_{GUID}`
-    - WSC query does not return GSM Shield AV entry
+    - WSC query does not return AI Shield AV entry
   - Mark task complete when test is written, run, and failure is documented
   - _Requirements: 1.1, 1.4, 1.5_
 
@@ -62,9 +62,9 @@ This implementation plan follows the bugfix workflow for fixing the WSC registra
 
   - [x] 3.2 Implement Security Provider Registry Registration
     - Create registry keys under `HKLM\SOFTWARE\Microsoft\Security Center\Provider\Av_{instanceGuid}` using PowerShell `New-Item`
-    - Set `displayName` (REG_SZ) to "GSM Shield AV" using `Set-ItemProperty`
-    - Set `pathToSignedProductExe` (REG_SZ) to full path of `GSM Shield AV.exe`
-    - Set `pathToSignedReportingExe` (REG_SZ) to full path of `GSM Shield AV.exe`
+    - Set `displayName` (REG_SZ) to "AI Shield AV" using `Set-ItemProperty`
+    - Set `pathToSignedProductExe` (REG_SZ) to full path of `AI Shield AV.exe`
+    - Set `pathToSignedReportingExe` (REG_SZ) to full path of `AI Shield AV.exe`
     - Set `productState` (REG_DWORD) to 266240 (enabled, up-to-date)
     - Generate `{instanceGuid}` using `[guid]::NewGuid().ToString()` for uniqueness
     - _Bug_Condition: isBugCondition(scriptExecution) where NOT registryKeyExists('HKLM\SOFTWARE\Microsoft\Security Center\Provider\Av_{GUID}')_
@@ -84,12 +84,12 @@ This implementation plan follows the bugfix workflow for fixing the WSC registra
 
   - [x] 3.4 Implement Proper Verification Logic
     - After registry key creation, use `Get-WmiObject -Namespace "root\SecurityCenter2" -Class AntiVirusProduct` to verify registration
-    - Filter results for `displayName='GSM Shield AV'`
+    - Filter results for `displayName='AI Shield AV'`
     - Check that `productState=266240` in query results
     - Exit with code 0 only if verification succeeds
     - Exit with code 1 if verification fails (registry keys created but WSC query returns no results)
-    - _Bug_Condition: isBugCondition(scriptExecution) where NOT wscQueryReturnsGSMShieldAV()_
-    - _Expected_Behavior: Verification SHALL confirm GSM Shield AV appears in WSC query results_
+    - _Bug_Condition: isBugCondition(scriptExecution) where NOT wscQueryReturnsAIShieldAV()_
+    - _Expected_Behavior: Verification SHALL confirm AI Shield AV appears in WSC query results_
     - _Preservation: ps-runner stdout/stderr/exitCode capture unchanged_
     - _Requirements: 1.5, 2.4, 3.1_
 
@@ -110,7 +110,7 @@ This implementation plan follows the bugfix workflow for fixing the WSC registra
     - When this test passes, it confirms the expected behavior is satisfied
     - Run bug condition exploration test from step 1 on FIXED code
     - Verify registry keys now exist under `HKLM\SOFTWARE\Microsoft\Security Center\Provider\Av_{GUID}`
-    - Verify `Get-WmiObject -Class AntiVirusProduct` now returns GSM Shield AV with `productState=266240`
+    - Verify `Get-WmiObject -Class AntiVirusProduct` now returns AI Shield AV with `productState=266240`
     - Verify script exits with code 0 after successful registration
     - **EXPECTED OUTCOME**: Test PASSES (confirms bug is fixed)
     - _Requirements: 2.1, 2.4, 2.5_
@@ -132,7 +132,7 @@ This implementation plan follows the bugfix workflow for fixing the WSC registra
   - Run all preservation tests - verify they pass (confirms no regressions)
   - Run any existing unit tests in `defender/__tests__/` directory
   - Verify no Windows Defender malware detection occurs when running fixed script
-  - Verify GSM Shield AV appears in Windows Security Center UI (manual verification)
+  - Verify AI Shield AV appears in Windows Security Center UI (manual verification)
   - Ask the user if questions arise or if manual testing assistance is needed
 
 ## Task Dependency Graph

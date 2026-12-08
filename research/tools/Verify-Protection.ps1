@@ -1,23 +1,23 @@
 #!/usr/bin/env pwsh
-# GSM Shield AV Protection Verification Script
+# AI Shield AV Protection Verification Script
 
 Write-Host "`n========================================"  -ForegroundColor Cyan
-Write-Host "GSM Shield AV Protection Verification" -ForegroundColor Cyan
+Write-Host "AI Shield AV Protection Verification" -ForegroundColor Cyan
 Write-Host "========================================`n" -ForegroundColor Cyan
 
-# Check 1: Is GSM Shield AV running?
-Write-Host "[1/4] Checking GSM Shield AV process..." -ForegroundColor Yellow
-$gsmProcesses = Get-Process | Where-Object {$_.ProcessName -like "*GSM*Shield*" -or $_.ProcessName -like "*GSM Shield AV*"}
+# Check 1: Is AI Shield AV running?
+Write-Host "[1/4] Checking AI Shield AV process..." -ForegroundColor Yellow
+$gsmProcesses = Get-Process | Where-Object {$_.ProcessName -like "*GSM*Shield*" -or $_.ProcessName -like "*AI Shield AV*"}
 
 if ($gsmProcesses) {
     $totalMemory = ($gsmProcesses | Measure-Object -Property WorkingSet64 -Sum).Sum / 1MB
-    Write-Host "  SUCCESS: GSM Shield AV is RUNNING" -ForegroundColor Green
+    Write-Host "  SUCCESS: AI Shield AV is RUNNING" -ForegroundColor Green
     Write-Host "    Processes: $($gsmProcesses.Count)" -ForegroundColor Gray
     Write-Host "    Memory: $([math]::Round($totalMemory, 2)) MB" -ForegroundColor Gray
     Write-Host "    PIDs: $($gsmProcesses.Id -join ', ')" -ForegroundColor Gray
 } else {
-    Write-Host "  FAIL: GSM Shield AV is NOT RUNNING" -ForegroundColor Red
-    Write-Host "    Please start from: dist\win-unpacked\GSM Shield AV.exe" -ForegroundColor Yellow
+    Write-Host "  FAIL: AI Shield AV is NOT RUNNING" -ForegroundColor Red
+    Write-Host "    Please start from: dist\win-unpacked\AI Shield AV.exe" -ForegroundColor Yellow
     exit 1
 }
 
@@ -49,7 +49,7 @@ if ($detectorContent -match "detectionThreshold:\s*60") {
 
 # Check 4: Database status
 Write-Host "`n[4/4] Checking database..." -ForegroundColor Yellow
-$dbPath = Join-Path $env:APPDATA "GSMShieldAV\gsm-shield.db"
+$dbPath = Join-Path $env:APPDATA "AIShieldAV\ai-shield.db"
 
 if (Test-Path $dbPath) {
     $dbSize = (Get-Item $dbPath).Length / 1KB
@@ -65,8 +65,8 @@ Write-Host "`n========================================" -ForegroundColor Cyan
 Write-Host "Protection Status Summary" -ForegroundColor Cyan
 Write-Host "========================================`n" -ForegroundColor Cyan
 
-$quarantineCount = (Get-ChildItem "C:\GSMShield\Quarantine\" -File -ErrorAction SilentlyContinue | Measure-Object).Count
-$quarantineSize = (Get-ChildItem "C:\GSMShield\Quarantine\" -File -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum / 1GB
+$quarantineCount = (Get-ChildItem "C:\AIShield\Quarantine\" -File -ErrorAction SilentlyContinue | Measure-Object).Count
+$quarantineSize = (Get-ChildItem "C:\AIShield\Quarantine\" -File -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum / 1GB
 
 Write-Host "Quarantined Files: $quarantineCount files ($([math]::Round($quarantineSize, 2)) GB)" -ForegroundColor Cyan
 Write-Host "Protection Status: " -NoNewline
@@ -77,7 +77,7 @@ if ($gsmProcesses) {
 }
 
 Write-Host "`nNext Steps:" -ForegroundColor Yellow
-Write-Host "  1. Open GSM Shield AV interface (should be open)" -ForegroundColor Gray
+Write-Host "  1. Open AI Shield AV interface (should be open)" -ForegroundColor Gray
 Write-Host "  2. Enable Expiro Protection in Settings" -ForegroundColor Gray
 Write-Host "  3. Run: .\Full-System-Expiro-Scan.ps1 -ScanOnly" -ForegroundColor Gray
 Write-Host "  4. Download clean Git and Node.js installers via Firefox" -ForegroundColor Gray

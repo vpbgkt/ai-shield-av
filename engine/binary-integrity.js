@@ -7,7 +7,7 @@
  * WHY: on 2026-10-19 the five ClamAV executables in assets/clamav were committed
  * to this repository already infected by Expiro (all DLLs were byte-identical
  * to the official ClamAV 1.5.4 release; only the .exe files had grown by
- * ~1.23 MB). GSM Shield runs with administrator rights and starts clamd.exe at
+ * ~1.23 MB). AI Shield runs with administrator rights and starts clamd.exe at
  * launch, so the antivirus itself became a reinfection vector, and every
  * installer built from the repo shipped the virus. This guard closes that path.
  *

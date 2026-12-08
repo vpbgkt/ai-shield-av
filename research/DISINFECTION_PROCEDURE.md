@@ -32,7 +32,7 @@ Get-CimInstance Win32_Service -Filter "Name='ssh-agent' or Name='PIEServiceNew'"
 ## 2. Collect evidence — [ADMIN] (optional but recommended)
 
 ```powershell
-cd C:\Users\vpbgk\gsm-shield\research\tools
+cd C:\Users\vpbgk\ai-shield\research\tools
 powershell -ExecutionPolicy Bypass -File .\Collect-ExpiroEvidence.ps1 -OutDir D:\expiro-evidence-admin -Sweep -SweepRoots C:\,D:\
 ```
 
@@ -66,7 +66,7 @@ Reasons for A: system binaries and service registrations were deleted, the compo
 1. Boot from the new USB. Delete and recreate **only** the Windows partitions of the system disk. Double-check the disk/partition sizes so D: is not deleted by mistake.
 2. Finish setup with the network disconnected if possible. Set the correct time zone and clock (the old setup ran ~12.5 h fast).
 3. Connect to the network, run Windows Update until no updates remain (this also updates the Defender engine/platform), confirm **Real-time protection** and **Tamper Protection** are On.
-4. Do not install GSM Shield from any installer built since 19 Oct 2026 (they contain infected ClamAV).
+4. Do not install AI Shield from any installer built since 19 Oct 2026 (they contain infected ClamAV).
 
 ### 4.4 Clean D: before using it — [MANUAL]
 1. Windows Security → Scan options → **Custom scan** → D:\, then a **Full scan**, then **Microsoft Defender Offline scan** [REBOOT].
@@ -93,7 +93,7 @@ Get-AuthenticodeSignature C:\Windows\System32\OpenSSH\ssh-agent.exe   # expect V
 4. [ADMIN] [REBOOT] Restore deleted services and COM+/licensing: mount the verified ISO and run `setup.exe` → "Keep personal files and apps" (in-place upgrade). Then `slmgr /dlv` to confirm licensing works.
 5. Intel PIE: reinstall the ASUS/Intel driver package from the vendor, or leave the service disabled.
 6. [ADMIN] Full scan + Defender Offline scan + `Expiro-StructScan.ps1 -Roots C:\,D:\` elevated.
-7. GSM Shield repo: delete `node_modules`, restore `assets/clamav/*.exe` from the official ClamAV 1.5.4 zip, run `node bin/gsmshield.js verify-binaries` and `npm test` (see §7).
+7. AI Shield repo: delete `node_modules`, restore `assets/clamav/*.exe` from the official ClamAV 1.5.4 zip, run `node bin/aishield.js verify-binaries` and `npm test` (see §7).
 
 ## 6. Verification criteria (required before calling the system clean)
 
@@ -104,17 +104,17 @@ All of these must hold. Record results in a new file under `research/logs/`.
 | V1 | `Expiro-StructScan.ps1 -Roots C:\,D:\` **elevated** | `infected=0`, `suspicious=0` (or each suspicious file explained), unreadable folders = 0 or explained |
 | V2 | Defender (updated engine) Full scan **and** Defender Offline scan | no detections |
 | V3 | `Get-MpThreatDetection` | no detection newer than the remediation date |
-| V4 | `node bin/gsmshield.js services` (or Collect-ExpiroEvidence `services.csv`) | every service executable `Valid`; ssh-agent `Disabled`; no `critical/high` findings |
+| V4 | `node bin/aishield.js services` (or Collect-ExpiroEvidence `services.csv`) | every service executable `Valid`; ssh-agent `Disabled`; no `critical/high` findings |
 | V5 | `sfc /scannow` and `DISM /Online /Cleanup-Image /ScanHealth` | no integrity violations / no corruption |
 | V6 | `%APPDATA%\<16 hex>.bin`, event 7040 "to auto start" for non-standard services | none new |
 | V7 | 72 hours of normal use with Defender real-time + Tamper Protection on | no new Expiro detections; V1 still 0 |
 | V8 (optional) | Second-opinion on-demand scanner (e.g. ESET Online Scanner, Kaspersky Virus Removal Tool) | clean |
 
-## 7. GSM Shield repository and distribution — [MANUAL] (outward-facing, your decision)
+## 7. AI Shield repository and distribution — [MANUAL] (outward-facing, your decision)
 
-1. On the clean machine run `powershell -ExecutionPolicy Bypass -File scripts\restore-clamav-binaries.ps1` (downloads the official ClamAV 1.5.4 zip, checks the release digest, writes the five executables, re-checks them after 10 s), then `node bin/gsmshield.js verify-binaries` → all OK. Commit and push the fix together with the engine changes.
+1. On the clean machine run `powershell -ExecutionPolicy Bypass -File scripts\restore-clamav-binaries.ps1` (downloads the official ClamAV 1.5.4 zip, checks the release digest, writes the five executables, re-checks them after 10 s), then `node bin/aishield.js verify-binaries` → all OK. Commit and push the fix together with the engine changes.
 2. `origin/main` currently serves infected ClamAV executables (commits `88d29a0`, `3c6179c`). Consider rewriting history or at least warning anyone who cloned or installed builds made since 19 Oct 2026; GitHub may also flag the repo.
-3. Withdraw any `GSMShieldAV-Setup.exe` built since 19 Oct 2026.
+3. Withdraw any `AIShieldAV-Setup.exe` built since 19 Oct 2026.
 
 ## 8. Credentials — [CLEAN PC] [MANUAL]
 

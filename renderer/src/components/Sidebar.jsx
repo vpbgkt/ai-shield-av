@@ -36,7 +36,7 @@ export default function Sidebar() {
           <ShieldCheck size={18} className="text-white" />
         </div>
         <span className="text-sm font-semibold tracking-wide text-slate-100">
-          GSM Shield AV
+          AI Shield AV
         </span>
       </div>
 

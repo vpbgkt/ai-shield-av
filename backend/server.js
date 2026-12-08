@@ -1,7 +1,7 @@
 /**
  * backend/server.js
  *
- * GSM Shield AV — Express application entry point.
+ * AI Shield AV — Express application entry point.
  *
  * Responsibilities:
  *   - Create and configure the Express app
@@ -29,7 +29,7 @@ const cors    = require('cors');
  * In production, only origins listed in the ALLOWED_ORIGINS environment
  * variable (comma-separated) are permitted.
  *
- * Example: ALLOWED_ORIGINS=https://app.gsmshield.io,https://admin.gsmshield.io
+ * Example: ALLOWED_ORIGINS=https://app.aishield.io,https://admin.aishield.io
  */
 function buildCorsOptions() {
   if (process.env.NODE_ENV !== 'production') {
@@ -126,7 +126,7 @@ const PORT = process.env.PORT || 3000;
 
 if (require.main === module) {
   app.listen(PORT, () => {
-    console.log(`[server] GSM Shield AV backend listening on port ${PORT}`);
+    console.log(`[server] AI Shield AV backend listening on port ${PORT}`);
     console.log(`[server] NODE_ENV=${process.env.NODE_ENV || 'development'}`);
   });
 }

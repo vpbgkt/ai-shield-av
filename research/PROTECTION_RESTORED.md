@@ -1,6 +1,6 @@
 > **SUPERSEDED (2026-10-22).** This document predates the validated analysis. Its detection results and any "clean" conclusions relied on heuristics that score real Expiro infections at 0, and its advice to keep Windows Defender disabled is withdrawn. Read [EXPIRO_INCIDENT_2026-10-22.md](EXPIRO_INCIDENT_2026-10-22.md), [EXPIRO_TECHNICAL_REFERENCE.md](EXPIRO_TECHNICAL_REFERENCE.md) and [DISINFECTION_PROCEDURE.md](DISINFECTION_PROCEDURE.md) first.
 
-# GSM Shield AV Protection Restored
+# AI Shield AV Protection Restored
 
 **Date:** October 18, 2026, 15:00  
 **Status:** ✅ ACTIVE PROTECTION RUNNING
@@ -9,10 +9,10 @@
 
 ## 🛡️ Current Protection Status
 
-### GSM Shield AV
+### AI Shield AV
 - **Status:** ✅ RUNNING (4 processes, 316 MB total)
 - **Process IDs:** 8728, 14804, 26640, 27920
-- **Location:** `dist\win-unpacked\GSM Shield AV.exe`
+- **Location:** `dist\win-unpacked\AI Shield AV.exe`
 - **Expiro Protection:** ⚠️ **NEEDS TO BE ENABLED IN UI**
 
 ### Windows Defender
@@ -43,18 +43,18 @@
 ## 🔧 Critical Issue Resolved
 
 ### Problem
-GSM Shield AV executable was **quarantined by its own removal script** during the full system cleanup. This left the system with:
-- ❌ No GSM Shield AV protection
+AI Shield AV executable was **quarantined by its own removal script** during the full system cleanup. This left the system with:
+- ❌ No AI Shield AV protection
 - ❌ Windows Defender disabled
 - ❌ **ZERO active antivirus protection**
 - ⚠️ Open to continuous reinfection
 
 ### Root Cause
-The `Full-System-Expiro-Scan.ps1` script flagged `dist\win-unpacked\GSM Shield AV.exe` at 65% confidence and quarantined it along with 1,112 other files.
+The `Full-System-Expiro-Scan.ps1` script flagged `dist\win-unpacked\AI Shield AV.exe` at 65% confidence and quarantined it along with 1,112 other files.
 
 ### Solution Applied
-1. ✅ Restored `GSM Shield AV.exe` from quarantine
-2. ✅ Started GSM Shield AV application
+1. ✅ Restored `AI Shield AV.exe` from quarantine
+2. ✅ Started AI Shield AV application
 3. ✅ Raised detection threshold from 50% → 60% to reduce false positives
 4. ⚠️ **PENDING:** Enable Expiro Protection in UI
 
@@ -64,7 +64,7 @@ The `Full-System-Expiro-Scan.ps1` script flagged `dist\win-unpacked\GSM Shield A
 
 ### IMMEDIATE (Do Now)
 1. **Enable Expiro Protection**
-   - Open GSM Shield AV interface (should already be open)
+   - Open AI Shield AV interface (should already be open)
    - Go to Settings or Protection tab
    - Enable "Expiro Protection" toggle
    - Verify real-time monitoring is active
@@ -160,13 +160,13 @@ These are **normal characteristics of modern software**, not malware indicators.
 
 ### Issue #1: Self-Quarantine
 **Problem:** Antivirus quarantined its own executable  
-**Solution:** Add exclusion for GSM Shield installation directory  
+**Solution:** Add exclusion for AI Shield installation directory  
 **Prevention:** Implement whitelist in `Full-System-Expiro-Scan.ps1`:
 ```powershell
 $excludePaths = @(
     "$PSScriptRoot\..\..\dist\",
     "$PSScriptRoot\..\..\node_modules\",
-    "$env:LOCALAPPDATA\GSMShieldAV\"
+    "$env:LOCALAPPDATA\AIShieldAV\"
 )
 ```
 
@@ -190,7 +190,7 @@ $excludePaths = @(
 ## 📝 System State Summary
 
 ### Protected
-- ✅ GSM Shield AV running
+- ✅ AI Shield AV running
 - ✅ Real-time scanning available (needs UI activation)
 - ✅ 1,113 infected files safely quarantined
 
@@ -202,10 +202,10 @@ $excludePaths = @(
 ### Clean
 - ✅ Firefox browser (newly installed)
 - ✅ Windows system files (0% false positive rate verified)
-- ✅ GSM Shield AV codebase (protected by exclusion)
+- ✅ AI Shield AV codebase (protected by exclusion)
 
 ### Quarantined (Can Restore if Needed)
-- 🗃️ 1,113 files in `C:\GSMShield\Quarantine\` (12.4 GB)
+- 🗃️ 1,113 files in `C:\AIShield\Quarantine\` (12.4 GB)
 - 🗃️ Includes: Edge (25 files), VS Code components, Git/Node binaries
 - 🗃️ Reversible: All files can be restored if false positives
 

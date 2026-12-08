@@ -1,6 +1,6 @@
 # License Module
 
-This module handles all licensing functionality for GSM Shield AV, including machine fingerprinting, Keygen.sh API integration, and encrypted license storage.
+This module handles all licensing functionality for AI Shield AV, including machine fingerprinting, Keygen.sh API integration, and encrypted license storage.
 
 ## Components
 
@@ -70,7 +70,7 @@ if (result.success) {
 ### license-store.js
 Handles encrypted storage of license data in AppData.
 
-**Storage location**: `%APPDATA%\GSMShieldAV\license.enc`
+**Storage location**: `%APPDATA%\AIShieldAV\license.enc`
 
 **Encryption**: AES-256-GCM with key derived from machine fingerprint
 

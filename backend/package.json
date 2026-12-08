@@ -1,7 +1,7 @@
 {
-  "name": "gsm-shield-backend",
+  "name": "ai-shield-backend",
   "version": "1.0.0",
-  "description": "GSM Shield AV cloud backend — Express + PostgreSQL on Railway.app",
+  "description": "AI Shield AV cloud backend — Express + PostgreSQL on Railway.app",
   "private": true,
   "main": "server.js",
   "scripts": {

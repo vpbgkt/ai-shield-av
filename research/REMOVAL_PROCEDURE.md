@@ -25,7 +25,7 @@
 
 ### Files Quarantined:
 ```
-C:\GSMShield\Quarantine\Test\
+C:\AIShield\Quarantine\Test\
 ├── rg.exe (5.4 MB)
 ├── rg_1.exe (5.4 MB)
 ├── rg_2.exe (5.4 MB)
@@ -60,8 +60,8 @@ C:\GSMShield\Quarantine\Test\
    - [ ] Important configurations saved
    - **Note**: Don't backup infected executables
 
-2. **Enable GSM Shield AV Protection** ⚠️ CRITICAL
-   - [ ] Build GSM Shield AV: `npm run build:full`
+2. **Enable AI Shield AV Protection** ⚠️ CRITICAL
+   - [ ] Build AI Shield AV: `npm run build:full`
    - [ ] Install the application
    - [ ] Enable Expiro real-time protection
    - [ ] Verify monitoring is active
@@ -87,7 +87,7 @@ C:\GSMShield\Quarantine\Test\
 ```powershell
 # Right-click PowerShell → Run as Administrator
 # Then navigate to project:
-cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
+cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield"
 ```
 
 ### Step 2: Run Full Removal Command
@@ -104,7 +104,7 @@ Scanning: C:\Program Files
   [!] INFECTED: filename.exe
      Confidence: 65%
      Path: C:\Path\To\File.exe
-     [+] Quarantined to: C:\GSMShield\Quarantine\filename.exe
+     [+] Quarantined to: C:\AIShield\Quarantine\filename.exe
 
 Scanning: C:\Program Files (x86)
   ... (continues for all directories)
@@ -122,7 +122,7 @@ Scanning: C:\Program Files (x86)
 Files Scanned: 3433
 Infections Found: 1159
 
-[+] All infected files have been quarantined to: C:\GSMShield\Quarantine\
+[+] All infected files have been quarantined to: C:\AIShield\Quarantine\
 [i] Detailed log saved to: research\logs\full_scan_results_[timestamp].txt
 ```
 
@@ -140,13 +140,13 @@ Infections Found: 1159
 
 2. **Quarantine Verification** ✓
    ```powershell
-   Get-ChildItem "C:\GSMShield\Quarantine" -Recurse | Measure-Object
+   Get-ChildItem "C:\AIShield\Quarantine" -Recurse | Measure-Object
    # Should show ~1,159 files
    ```
 
 3. **Quarantine Log** ✓
    ```powershell
-   Get-Content "C:\GSMShield\Quarantine\quarantine_log.txt" | Select-Object -Last 20
+   Get-Content "C:\AIShield\Quarantine\quarantine_log.txt" | Select-Object -Last 20
    # Review last 20 entries
    ```
 
@@ -183,7 +183,7 @@ Infections Found: 1159
 ```powershell
 # 1. Download Git installer
 # 2. Verify file signature
-# 3. Scan with GSM Shield AV (once enabled)
+# 3. Scan with AI Shield AV (once enabled)
 # 4. Install with default settings
 # 5. Test: git --version
 ```
@@ -269,27 +269,27 @@ Review quarantined files list and reinstall as needed:
 
 ## 🛡️ PHASE 6: ENABLE PROTECTION & MONITORING
 
-### Critical: Enable GSM Shield AV BEFORE Reinstalling
+### Critical: Enable AI Shield AV BEFORE Reinstalling
 
 **Why**: Prevent reinfection of newly installed applications
 
 ### Steps:
 
-1. **Build GSM Shield AV**
+1. **Build AI Shield AV**
    ```bash
-   cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
+   cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield"
    npm run build:full
    ```
 
 2. **Install Application**
    ```powershell
-   # Locate: dist/installer/GSMShieldAV-Setup.exe
+   # Locate: dist/installer/AIShieldAV-Setup.exe
    # Run installer
    # Follow installation wizard
    ```
 
 3. **Enable Expiro Protection**
-   - Launch GSM Shield AV
+   - Launch AI Shield AV
    - Navigate to Settings → Protection
    - Enable "Expiro Real-Time Protection"
    - Add monitored paths:
@@ -301,7 +301,7 @@ Review quarantined files list and reinstall as needed:
 4. **Verify Protection Active**
    ```powershell
    # Check process is running
-   Get-Process | Where-Object {$_.Name -match "GSMShield"}
+   Get-Process | Where-Object {$_.Name -match "AIShield"}
    ```
 
 ---
@@ -363,7 +363,7 @@ Review quarantined files list and reinstall as needed:
 
 **Solution**:
 1. Stop all work immediately
-2. Verify GSM Shield AV is running
+2. Verify AI Shield AV is running
 3. Check protection is enabled
 4. Investigate infection source
 5. Consider full system scan
@@ -400,7 +400,7 @@ If false positives occur:
    ```powershell
    # Copy files back from quarantine
    # This reverses the removal
-   Copy-Item "C:\GSMShield\Quarantine\*" -Destination [original paths] -Recurse
+   Copy-Item "C:\AIShield\Quarantine\*" -Destination [original paths] -Recurse
    ```
 
 3. **System Restore** (last resort)
@@ -417,7 +417,7 @@ If false positives occur:
 2. Create Windows installation media
 3. Format system drive
 4. Fresh Windows install
-5. Install GSM Shield AV FIRST
+5. Install AI Shield AV FIRST
 6. Then reinstall applications with monitoring
 
 ---
@@ -429,7 +429,7 @@ If false positives occur:
 - ✅ All 1,159 files quarantined (or removed with admin rights)
 - ✅ Quarantine log shows all actions
 - ✅ System boots and runs normally
-- ✅ GSM Shield AV protection enabled
+- ✅ AI Shield AV protection enabled
 - ✅ Critical applications reinstalled
 - ✅ Re-scan shows 0 infections
 - ✅ No new infections after 1 week
@@ -463,13 +463,13 @@ If false positives occur:
 
 ### Full Removal Command (Administrator):
 ```powershell
-cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
+cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield"
 .\research\tools\Full-System-Expiro-Scan.ps1 -RemoveInfections
 ```
 
 ### Check Quarantine:
 ```powershell
-Get-ChildItem "C:\GSMShield\Quarantine" -Recurse
+Get-ChildItem "C:\AIShield\Quarantine" -Recurse
 ```
 
 ### Verify Clean State:
@@ -485,6 +485,6 @@ npm run build:full
 
 ---
 
-*Generated by GSM Shield AV Research Team*  
+*Generated by AI Shield AV Research Team*  
 *Last Updated: October 3, 2026*  
 *Test Phase Complete - Ready for Full Removal*

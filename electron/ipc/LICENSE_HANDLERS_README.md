@@ -66,7 +66,7 @@ The license IPC handlers module (`electron/ipc/license-handlers.js`) provides th
 **Description**: Activates a license key with Keygen.sh by:
 1. Getting the machine fingerprint
 2. Calling Keygen.sh activation API with key and fingerprint
-3. Storing the encrypted license token in `AppData/GSMShieldAV/license.enc`
+3. Storing the encrypted license token in `AppData/AIShieldAV/license.enc`
 4. Clearing all feature gates immediately (no restart required)
 5. Pushing `license:updated` event to renderer
 

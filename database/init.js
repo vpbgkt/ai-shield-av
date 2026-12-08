@@ -3,7 +3,7 @@
 /**
  * database/init.js
  *
- * Opens (or creates) the GSM Shield AV SQLite database, creates all five
+ * Opens (or creates) the AI Shield AV SQLite database, creates all five
  * tables via CREATE TABLE IF NOT EXISTS, seeds the settings table with
  * default key-value rows on first run, seeds the pre-built GSM tool
  * whitelist entries on first run, and applies any pending schema migrations
@@ -34,7 +34,7 @@ function resolveAppDataDir() {
     // Running inside Electron main process
     const { app } = require('electron');
     if (app && typeof app.getPath === 'function') {
-      return path.join(app.getPath('appData'), 'GSMShieldAV');
+      return path.join(app.getPath('appData'), 'AIShieldAV');
     }
   } catch (_) {
     // Not running in Electron — fall through to OS-based fallback
@@ -44,7 +44,7 @@ function resolveAppDataDir() {
   const appData =
     process.env.APPDATA ||
     path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(appData, 'GSMShieldAV');
+  return path.join(appData, 'AIShieldAV');
 }
 
 /**
@@ -169,7 +169,7 @@ function resolveErrorLogPath() {
 }
 
 /**
- * Append a timestamped error message to `AppData/GSMShieldAV/error.log`.
+ * Append a timestamped error message to `AppData/AIShieldAV/error.log`.
  *
  * @param {string} message
  */
@@ -240,7 +240,7 @@ function runMigrations(db) {
       const msg =
         `Migration to version ${migration.version} failed: ${err && err.message ? err.message : String(err)}`;
       appendErrorLog(msg);
-      showErrorDialog('GSM Shield AV — Database Migration Error', msg);
+      showErrorDialog('AI Shield AV — Database Migration Error', msg);
       // Stop at the last good version; do not attempt subsequent migrations.
       break;
     }
@@ -314,8 +314,8 @@ function seedWhitelistDefaults(db) {
 /**
  * Initialise the database.
  *
- * - Ensures the AppData/GSMShieldAV directory exists.
- * - Opens (or creates) `gsm-shield.db`.
+ * - Ensures the AppData/AIShieldAV directory exists.
+ * - Opens (or creates) `ai-shield.db`.
  * - Creates all five tables via idempotent DDL.
  * - Seeds settings defaults if the settings table is empty.
  * - Stores the connection in the module-level singleton for `getDb()`.
@@ -333,7 +333,7 @@ function initDatabase() {
   // Ensure directory exists (recursive so intermediate dirs are created too)
   fs.mkdirSync(dbDir, { recursive: true });
 
-  const dbPath = path.join(dbDir, 'gsm-shield.db');
+  const dbPath = path.join(dbDir, 'ai-shield.db');
 
   const db = new Database(dbPath, {
     // verbose: console.log,  // uncomment for SQL debug logging
@@ -365,7 +365,7 @@ function initDatabase() {
 /**
  * Ensure the quarantine storage directory exists on disk.
  * Called after the database is initialised so the path is guaranteed to
- * be inside the same AppData/GSMShieldAV folder as the database file.
+ * be inside the same AppData/AIShieldAV folder as the database file.
  */
 function ensureQuarantineDir() {
   const quarantineDir = path.join(resolveAppDataDir(), 'quarantine');

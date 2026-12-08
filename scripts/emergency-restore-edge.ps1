@@ -17,7 +17,7 @@ Write-Host ""
 Write-Host "Press Enter to proceed or Ctrl+C to cancel..." -ForegroundColor Yellow
 Read-Host
 
-$quarantine = "C:\GSMShield\Quarantine"
+$quarantine = "C:\AIShield\Quarantine"
 $edgeDir = "C:\Program Files (x86)\Microsoft\Edge\Application"
 
 # Find Edge files

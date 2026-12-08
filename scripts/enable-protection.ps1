@@ -1,8 +1,8 @@
 # Enable Expiro Protection via SQL
 
-$dbPath = "$env:APPDATA\GSMShieldAV\gsm-shield.db"
+$dbPath = "$env:APPDATA\AIShieldAV\ai-shield.db"
 
-Write-Host "GSM Shield AV - Protection Enabler" -ForegroundColor Cyan
+Write-Host "AI Shield AV - Protection Enabler" -ForegroundColor Cyan
 Write-Host ""
 
 if (!(Test-Path $dbPath)) {

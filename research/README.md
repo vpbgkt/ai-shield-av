@@ -9,13 +9,13 @@
 | [AFTER_RESET_CHECKLIST.md](AFTER_RESET_CHECKLIST.md) | **Start here after a clean Windows reinstall** — reservoirs to purge first, verified download hashes, no-dependency verification |
 | [DISINFECTION_PROCEDURE.md](DISINFECTION_PROCEDURE.md) | Safe step-by-step remediation (admin/reboot steps marked) and verification criteria |
 | [INVESTIGATION_CHECKLIST.md](INVESTIGATION_CHECKLIST.md) | Evidence-first checklist, with what is done and what still needs admin |
-| [AV_CHANGES_2026-10-22.md](AV_CHANGES_2026-10-22.md) | GSM Shield code changes, tests, false-positive risks, limitations |
+| [AV_CHANGES_2026-10-22.md](AV_CHANGES_2026-10-22.md) | AI Shield code changes, tests, false-positive risks, limitations |
 | [logs/2026-10-22/](logs/2026-10-22/) | Raw evidence (Defender history, services, scans, process timeline) |
 | [tools/Expiro-StructScan.ps1](tools/Expiro-StructScan.ps1), [tools/Collect-ExpiroEvidence.ps1](tools/Collect-ExpiroEvidence.ps1), [tools/validate-structural.js](tools/validate-structural.js) | Read-only scanner and evidence collector |
 
 Key facts for agents continuing this work:
 - `C:\Program Files\Git` on this machine is infected. **Do not run Git Bash, git.exe or the Bash tool** until Git is reinstalled on a verified-clean system. Use `powershell.exe` (verify its signature first).
-- Repository `assets/clamav/*.exe` must match `assets/clamav/clamav-binaries.sha256.json` (`node bin/gsmshield.js verify-binaries`). They were committed infected in `88d29a0`.
+- Repository `assets/clamav/*.exe` must match `assets/clamav/clamav-binaries.sha256.json` (`node bin/aishield.js verify-binaries`). They were committed infected in `88d29a0`.
 - Remediation is replacement/quarantine only; in-place "repair" of Expiro is not supported by design.
 - Do not claim the system is clean until every check in DISINFECTION_PROCEDURE §6 passes.
 
@@ -30,14 +30,14 @@ Key facts for agents continuing this work:
 
 ## 🎯 PRIMARY GOAL
 
-**Implement a perfect antivirus solution against Win32/Expiro.EK!MTB in GSM Shield AV**
+**Implement a perfect antivirus solution against Win32/Expiro.EK!MTB in AI Shield AV**
 
 ### Goal Breakdown:
 1. **Detect** - Identify Expiro infections without false positives
 2. **Analyze** - Reverse-engineer the infection mechanism
 3. **Disinfect** - Restore infected files to original clean state
 4. **Prevent** - Block future Expiro infections in real-time
-5. **Integrate** - Deploy as core feature in GSM Shield AV
+5. **Integrate** - Deploy as core feature in AI Shield AV
 
 ### Success Criteria:
 - ✅ 100% detection rate for Expiro variants
@@ -54,7 +54,7 @@ Key facts for agents continuing this work:
 **Current Phase:** Phase 11 - FORENSIC VERIFICATION & MEMORY HUNTING COMPLETE 🟢  
 **Status:** System Verified Clean (v2 Engine + Memory Hunter + PE v3 Deep Scan)  
 **Last Updated:** 2026-10-19 (Monday) — Deep Scan & Memory Hunt Complete  
-**Latest Findings Report:** [LATEST_FINDINGS_OCT2026.md](file:///c:/Users/CLOUD%20ENGINEER/Desktop/premium-vibe/gsm-shield/research/LATEST_FINDINGS_OCT2026.md)  
+**Latest Findings Report:** [LATEST_FINDINGS_OCT2026.md](file:///c:/Users/CLOUD%20ENGINEER/Desktop/premium-vibe/ai-shield/research/LATEST_FINDINGS_OCT2026.md)  
 **Next Milestone:** Complete UI integration for Expiro real-time monitoring panel  
 
 ### Overall Progress: 95% (v2 ENGINE DEPLOYED!)
@@ -104,7 +104,7 @@ Status:             CLEAN
 
 ### Key Achievements:
 - ✅ **441 Expiro infections detected** by Windows Defender (historical)
-- ✅ **1,159 NEW Expiro infections found** by GSM Shield AV (October 3, 2026) 🔴
+- ✅ **1,159 NEW Expiro infections found** by AI Shield AV (October 3, 2026) 🔴
 - ✅ **3,433 files scanned** in full system scan
 - ✅ **216 unique infected files** documented and analyzed (historical)
 - ✅ **Detection system built** with 6-layer heuristic analysis
@@ -112,7 +112,7 @@ Status:             CLEAN
 - ✅ **0% false positive rate** on 2,274 clean files (66.2% of scan)
 - ✅ **Prevention system deployed** with real-time monitoring
 - ✅ **Disinfection engine created** with safe removal
-- ✅ **Complete integration** with GSM Shield AV
+- ✅ **Complete integration** with AI Shield AV
 - ✅ **IPC interface ready** for UI integration
 - ✅ **Test framework implemented**
 - ✅ **All backend tests PASSED** (0% false positives, 943 files/sec)
@@ -138,9 +138,9 @@ Status:             CLEAN
 - ✅ Sample storage directories (infected/clean/disinfected)
 - ✅ Analysis directories (static/dynamic/reports)
 - ✅ Backup and logging directories
-- ✅ GSM Shield AV Windows installer built (325 MB)
+- ✅ AI Shield AV Windows installer built (325 MB)
 
-### GSM Shield AV (Real-Time Protection Fixed)
+### AI Shield AV (Real-Time Protection Fixed)
 - ✅ Monitor loads actual monitored paths from database
 - ✅ Monitor instance properly stored and accessible
 - ✅ IPC notifications working (setMainWindow called)
@@ -159,7 +159,7 @@ Status:             CLEAN
   - expiro_detector.py (Python version with pefile)
   - Expiro-Detector.ps1 (PowerShell comprehensive version)
   - Quick-Expiro-Scan.ps1 (PowerShell simple scanner)
-  - **expiro-detector.js** (Node.js module for GSM Shield AV)
+  - **expiro-detector.js** (Node.js module for AI Shield AV)
 - ✅ System scan completed - **441 Expiro infections found!**
 - ✅ Infected file inventory created (216 unique files)
 - ✅ Infection analysis complete:
@@ -236,7 +236,7 @@ Set-Service wuauserv -StartupType Disabled
 ### Step 2: System-Wide Infection Scan (Next)
 **Deliverable:** Complete list of all infected files  
 **Actions Required:**
-1. Install/run GSM Shield AV: `dist\installer\GSMShieldAV-Setup.exe`
+1. Install/run AI Shield AV: `dist\installer\AIShieldAV-Setup.exe`
 2. Configure scan settings:
    - Enable "Scan for threats"
    - Disable "Auto-quarantine" (we need to study them first)
@@ -294,7 +294,7 @@ Set-Service wuauserv -StartupType Disabled
 **Tasks:**
 - [X] Create documentation framework
 - [X] Build directory structure  
-- [X] Fix GSM Shield AV real-time protection
+- [X] Fix AI Shield AV real-time protection
 - [ ] Disable Windows Defender
 - [ ] Create restore point
 - [ ] Backup critical data
@@ -306,7 +306,7 @@ Set-Service wuauserv -StartupType Disabled
 ### Phase 2: Sample Collection (Next - 0% Complete)
 **Goal:** Gather infected files and clean references for analysis  
 **Tasks:**
-- [ ] Run GSM Shield full system scan
+- [ ] Run AI Shield full system scan
 - [ ] Map all infected file locations
 - [ ] Collect 10-15 representative samples
 - [ ] Obtain clean reference files
@@ -376,7 +376,7 @@ Set-Service wuauserv -StartupType Disabled
 ---
 
 ### Phase 7: AV Integration (Future)
-**Goal:** Integrate Expiro detection/prevention into GSM Shield AV  
+**Goal:** Integrate Expiro detection/prevention into AI Shield AV  
 **Tasks:**
 - [ ] Implement Expiro signature detection
 - [ ] Add real-time PE modification monitoring
@@ -385,7 +385,7 @@ Set-Service wuauserv -StartupType Disabled
 - [ ] Add automatic disinfection option
 - [ ] Update virus definition database
 
-**Deliverable:** GSM Shield AV with Expiro protection  
+**Deliverable:** AI Shield AV with Expiro protection  
 **Exit Criteria:** Real-time detection and disinfection working
 
 ---
@@ -488,8 +488,8 @@ When reporting status to user:
 - **VirusTotal** - Multi-engine online scanning
 - **Hybrid Analysis** - Automated sandbox
 
-### GSM Shield AV:
-- **Location:** `dist/installer/GSMShieldAV-Setup.exe`
+### AI Shield AV:
+- **Location:** `dist/installer/AIShieldAV-Setup.exe`
 - **Size:** 325.49 MB
 - **Engine:** ClamAV + custom real-time monitoring
 - **Status:** Built and ready for use
@@ -569,7 +569,7 @@ research/
 **Changes:**
 - ✅ Created complete documentation framework (8 documents)
 - ✅ Built research directory structure
-- ✅ Fixed GSM Shield AV real-time protection
+- ✅ Fixed AI Shield AV real-time protection
 - ✅ Built Windows installer (325 MB)
 - ✅ Updated README.md to AI-agent-friendly format
 
@@ -641,9 +641,9 @@ By completing this research, participants will gain:
 - **Backup Status:** Pending user action
 - **Restore Point:** Pending creation
 
-**GSM Shield AV:**
+**AI Shield AV:**
 - **Version:** 1.0.0
-- **Installer:** dist/installer/GSMShieldAV-Setup.exe (325.49 MB)
+- **Installer:** dist/installer/AIShieldAV-Setup.exe (325.49 MB)
 - **Real-Time Protection:** Fixed and functional
 - **ClamAV Engine:** Integrated with signature database
 - **Status:** Ready for use as scanning tool
@@ -772,14 +772,14 @@ Upon successful completion, consider publishing:
 ## 🏆 PROJECT GOALS SUMMARY
 
 **Primary Goal:**
-> Implement a perfect antivirus solution against Win32/Expiro.EK!MTB in GSM Shield AV
+> Implement a perfect antivirus solution against Win32/Expiro.EK!MTB in AI Shield AV
 
 **Components:**
 1. ✅ **Detection** - Identify all Expiro variants accurately
 2. ✅ **Analysis** - Understand infection mechanism completely
 3. ✅ **Disinfection** - Restore infected files without corruption
 4. ✅ **Prevention** - Block future infections in real-time
-5. ✅ **Integration** - Deploy as GSM Shield AV core feature
+5. ✅ **Integration** - Deploy as AI Shield AV core feature
 6. ✅ **Documentation** - Complete research documentation
 7. ✅ **Contribution** - Share findings with security community
 
@@ -798,7 +798,7 @@ Upon successful completion, consider publishing:
 **README Version:** 2.0 (AI-Agent Optimized)  
 **Last Updated:** 2026-10-03 00:45 UTC  
 **Maintained By:** CLOUD ENGINEER  
-**Project:** GSM Shield AV - Expiro Research Initiative
+**Project:** AI Shield AV - Expiro Research Initiative
 
 ---
 
@@ -832,7 +832,7 @@ research/
 │   └── [To be developed]
 │
 ├── logs/                        ← System scan logs
-│   └── [GSM Shield scan results]
+│   └── [AI Shield scan results]
 │
 └── backups/                     ← Original file backups
     └── [Critical file copies]
@@ -854,10 +854,10 @@ Set-MpPreference -DisableRealtimeMonitoring $true
 Checkpoint-Computer -Description "Pre-Expiro-Research" -RestorePointType "MODIFY_SETTINGS"
 ```
 
-**Scan with GSM Shield:**
+**Scan with AI Shield:**
 ```powershell
-cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield\dist\installer"
-.\GSMShieldAV-Setup.exe
+cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield\dist\installer"
+.\AIShieldAV-Setup.exe
 ```
 
 **Emergency Restore:**
@@ -906,7 +906,7 @@ By completing this research, you will learn:
 - [ ] **Milestone 3:** Infection mechanism fully understood
 - [ ] **Milestone 4:** Disinfection tool successfully repairs test file
 - [ ] **Milestone 5:** All system files successfully disinfected
-- [ ] **Milestone 6:** Prevention integrated into GSM Shield AV
+- [ ] **Milestone 6:** Prevention integrated into AI Shield AV
 - [ ] **Milestone 7:** Research published for community benefit
 
 ### System Health Indicators
@@ -973,7 +973,7 @@ Reinfection Risk:  HIGH       →    LOW
 
 ### Attribution
 If this research leads to published findings:
-- Credit GSM Shield AV project
+- Credit AI Shield AV project
 - Share disinfection tool open-source
 - Educate the community
 - Improve antivirus technology
@@ -1001,7 +1001,7 @@ If this research leads to published findings:
 - System still functional
 - User has development expertise
 - Real-time learning opportunity
-- GSM Shield AV can be testing platform
+- AI Shield AV can be testing platform
 
 ---
 
@@ -1039,7 +1039,7 @@ If this research leads to published findings:
 **Secondary Goals:**
 1. Build comprehensive malware analysis skills
 2. Develop reusable disinfection tool
-3. Enhance GSM Shield AV with prevention
+3. Enhance AI Shield AV with prevention
 4. Contribute to security research community
 5. Document journey for educational purposes
 
@@ -1095,7 +1095,7 @@ Before proceeding with active research:
 **Project Status:** ACTIVE  
 **Last Updated:** 2026-10-03 00:35 UTC  
 **Lead Researcher:** CLOUD ENGINEER  
-**Project:** GSM Shield AV Expiro Research Initiative
+**Project:** AI Shield AV Expiro Research Initiative
 
 
 ---
@@ -1114,7 +1114,7 @@ Before proceeding with active research:
 ```
 Files Quarantined:  1,113 files
 Total Size:         12,434.52 MB (12.4 GB)
-Quarantine Location: C:\GSMShield\Quarantine\
+Quarantine Location: C:\AIShield\Quarantine\
 Detailed Log:       research\logs\full_scan_results_20261018_134820.txt
 Status:             ✅ SUCCESS
 ```
@@ -1146,7 +1146,7 @@ Status:             ✅ SUCCESS
 ### ⏳ Phase 9C: Application Recovery - IN PROGRESS
 
 **Priority 1: Critical Development Tools** (URGENT)
-- [ ] Node.js - Required for GSM Shield AV and development
+- [ ] Node.js - Required for AI Shield AV and development
 - [ ] Git for Windows - Version control system
 - [ ] Python - If used for development
 
@@ -1178,7 +1178,7 @@ Status:             ✅ SUCCESS
    - Option B: Full cleanup of all 1,159 files
    - Option C: Targeted cleanup by priority
 
-2. ⏳ **Enable GSM Shield AV Real-Time Protection**
+2. ⏳ **Enable AI Shield AV Real-Time Protection**
    - MUST be done BEFORE any removal
    - Prevents reinfection during cleanup
    - Blocks file-to-file spread
@@ -1214,7 +1214,7 @@ Status:             ✅ SUCCESS
    - Choose removal approach (A, B, or C)
 
 2. **Enable Protection FIRST**
-   - Install/build GSM Shield AV
+   - Install/build AI Shield AV
    - Enable Expiro real-time protection
    - Verify monitoring active
    - **CRITICAL**: Must be done before quarantine
@@ -1327,7 +1327,7 @@ node research/testing/test-performance.js   # Performance benchmark
 - 🎯 Next phase: UI Development (NOW: Removal & Recovery)
 
 ### 2026-10-18 (Integration Phase Complete)
-- ✅ All Expiro modules integrated into GSM Shield AV
+- ✅ All Expiro modules integrated into AI Shield AV
 - ✅ IPC handlers created for UI communication
 - ✅ Real-time monitoring with Chokidar
 - ✅ Event system for threat notifications

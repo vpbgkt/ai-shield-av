@@ -5,10 +5,10 @@
 > ⚠️ **IMPORTANT UPDATE (October 19, 2026):**  
 > The findings in this document represent the initial October 3 assessment using the v1 scanner.  
 > Investigation on October 18–19 proved that the **1,159 reported infections were overwhelming false positives** caused by flagging the benign `UPX` packer and raw string matching.  
-> **For the latest verified ground truth, memory hunting results, and 10-heuristic analysis, refer to: [LATEST_FINDINGS_OCT2026.md](file:///c:/Users/CLOUD%20ENGINEER/Desktop/premium-vibe/gsm-shield/research/LATEST_FINDINGS_OCT2026.md).**
+> **For the latest verified ground truth, memory hunting results, and 10-heuristic analysis, refer to: [LATEST_FINDINGS_OCT2026.md](file:///c:/Users/CLOUD%20ENGINEER/Desktop/premium-vibe/ai-shield/research/LATEST_FINDINGS_OCT2026.md).**
 
 **Discovery Date**: October 3, 2026 (Saturday)  
-**Historical Scanner**: GSM Shield AV Full System Expiro Scanner v1  
+**Historical Scanner**: AI Shield AV Full System Expiro Scanner v1  
 **Current Status**: 🟢 **SYSTEM VERIFIED CLEAN — FALSE POSITIVES RESOLVED IN v2/v3**
 
 ---
@@ -108,8 +108,8 @@ The infection has spread across major installed applications including:
 ```
 
 **Expected Outcome**:
-- All infected files moved to `C:\GSMShield\Quarantine\`
-- Detailed log created: `C:\GSMShield\Quarantine\quarantine_log.txt`
+- All infected files moved to `C:\AIShield\Quarantine\`
+- Detailed log created: `C:\AIShield\Quarantine\quarantine_log.txt`
 - Programs will not work until reinstalled
 - **System still bootable and functional**
 
@@ -140,7 +140,7 @@ The infection has spread across major installed applications including:
 2. Verify installer integrity (checksums/signatures)
 3. Reinstall applications one by one
 4. Test functionality after each install
-5. Enable GSM Shield AV real-time protection
+5. Enable AI Shield AV real-time protection
 
 **Applications to Reinstall** (Based on findings):
 - [ ] AWS CLI v2
@@ -159,7 +159,7 @@ The infection has spread across major installed applications including:
 **Goal**: Prevent reinfection
 
 **Actions**:
-1. ✅ **BEFORE Removal**: Enable GSM Shield AV real-time protection
+1. ✅ **BEFORE Removal**: Enable AI Shield AV real-time protection
 2. ✅ **DURING Removal**: Keep monitoring active
 3. ✅ **AFTER Reinstall**: Scan each new installation
 4. ✅ **Ongoing**: Continuous monitoring for new infections
@@ -171,7 +171,7 @@ The infection has spread across major installed applications including:
 
 ---
 
-## 🛡️ GSM SHIELD AV SOLUTION
+## 🛡️ AI SHIELD AV SOLUTION
 
 ### Our Detection System:
 ✅ **Working**: Detected 1,159 infections with high accuracy  
@@ -197,7 +197,7 @@ The infection has spread across major installed applications including:
 ```
 1. Review infected files list carefully
 2. Backup important data first
-3. Enable GSM Shield AV real-time protection
+3. Enable AI Shield AV real-time protection
 4. Quarantine infected files
 5. Reinstall applications one by one
 6. Monitor for reinfection
@@ -205,7 +205,7 @@ The infection has spread across major installed applications including:
 
 **Option 2: Aggressive Approach (If time-sensitive)**
 ```
-1. Enable GSM Shield AV real-time protection
+1. Enable AI Shield AV real-time protection
 2. Quarantine all infected files immediately
 3. Create prioritized reinstallation list
 4. Reinstall critical applications first
@@ -217,7 +217,7 @@ The infection has spread across major installed applications including:
 1. Backup user data only (documents, photos, etc.)
 2. Format system drive
 3. Fresh Windows installation
-4. Install GSM Shield AV FIRST
+4. Install AI Shield AV FIRST
 5. Reinstall applications with monitoring enabled
 ```
 
@@ -243,7 +243,7 @@ C. **Analyze specific programs first** (Targeted - understand impact)
 
 ### Step 2: Enable Protection FIRST
 
-**CRITICAL**: Must enable GSM Shield AV real-time protection BEFORE removal
+**CRITICAL**: Must enable AI Shield AV real-time protection BEFORE removal
 - Prevents reinfection during cleanup
 - Blocks file-to-file spread
 - Monitors for new infections
@@ -251,7 +251,7 @@ C. **Analyze specific programs first** (Targeted - understand impact)
 
 **Command**:
 ```bash
-# Install GSM Shield AV
+# Install AI Shield AV
 npm run build:full
 
 # Install the application
@@ -268,7 +268,7 @@ npm run build:full
 .\research\tools\Full-System-Expiro-Scan.ps1 -RemoveInfections
 
 # Check results
-Get-Content C:\GSMShield\Quarantine\quarantine_log.txt
+Get-Content C:\AIShield\Quarantine\quarantine_log.txt
 ```
 
 ---
@@ -307,7 +307,7 @@ This scan proves our research and development was successful:
 
 ### DO:
 - ✅ Quarantine infected files (safe, reversible)
-- ✅ Enable GSM Shield AV real-time protection FIRST
+- ✅ Enable AI Shield AV real-time protection FIRST
 - ✅ Reinstall applications from official sources
 - ✅ Verify checksums of new installers
 - ✅ Monitor continuously after cleanup
@@ -325,6 +325,6 @@ This scan proves our research and development was successful:
 
 ---
 
-*Generated by GSM Shield AV Research Team*  
+*Generated by AI Shield AV Research Team*  
 *Last Updated: October 3, 2026*  
 *For questions or concerns, review /research/README.md*

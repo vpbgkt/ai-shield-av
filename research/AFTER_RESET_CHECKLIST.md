@@ -80,10 +80,10 @@ Verify a download in PowerShell: `Get-FileHash <file> -Algorithm SHA256`. It mus
 
 - Restore this project's bundled ClamAV from the verified zip any time with
   `powershell -ExecutionPolicy Bypass -File scripts\restore-clamav-binaries.ps1`, then
-  `node bin\gsmshield.js verify-binaries`.
-- The three GitHub repos (`gsm-shield`, `Perfect-Download-Manager`, `workspace`) are **safe to clone**:
+  `node bin\aishield.js verify-binaries`.
+- The three GitHub repos (`ai-shield`, `Perfect-Download-Manager`, `workspace`) are **safe to clone**:
   their current HEAD has no infected executables (confirmed 2026-10-23). Do not check out old commits
-  of `gsm-shield` or `workspace`, which still hold dormant infected blobs in history.
+  of `ai-shield` or `workspace`, which still hold dormant infected blobs in history.
 
 ## Hard rules to stay clean
 - Never run cracked/unofficial GSM tools (FRP bypass, flashers). They were the likely original source.

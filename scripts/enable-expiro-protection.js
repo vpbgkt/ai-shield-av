@@ -7,15 +7,15 @@ const os = require('os');
 const fs = require('fs');
 
 // Locate the database
-const appDataPath = path.join(os.homedir(), 'AppData', 'Roaming', 'gsm-shield-av');
+const appDataPath = path.join(os.homedir(), 'AppData', 'Roaming', 'ai-shield-av');
 const dbPath = path.join(appDataPath, 'database.db');
 
-console.log('🛡️ GSM Shield AV - Expiro Protection Enabler\n');
+console.log('🛡️ AI Shield AV - Expiro Protection Enabler\n');
 
 if (!fs.existsSync(dbPath)) {
-    console.log('❌ Database not found. GSM Shield AV may not have been initialized yet.');
+    console.log('❌ Database not found. AI Shield AV may not have been initialized yet.');
     console.log(`   Expected location: ${dbPath}`);
-    console.log('   Please launch GSM Shield AV first, then run this script.\n');
+    console.log('   Please launch AI Shield AV first, then run this script.\n');
     process.exit(1);
 }
 
@@ -75,13 +75,13 @@ try {
     
     console.log('\n✅ SUCCESS! Expiro protection has been enabled!');
     console.log('\n📋 Next Steps:');
-    console.log('   1. Restart GSM Shield AV to apply changes');
+    console.log('   1. Restart AI Shield AV to apply changes');
     console.log('   2. Verify protection is active in the UI');
     console.log('   3. Proceed with Expiro removal');
-    console.log('\n⚠️  IMPORTANT: Restart GSM Shield AV now for changes to take effect!\n');
+    console.log('\n⚠️  IMPORTANT: Restart AI Shield AV now for changes to take effect!\n');
     
 } catch (error) {
     console.error('❌ ERROR:', error.message);
-    console.error('\nFailed to enable protection. Please enable manually in the GSM Shield AV UI.');
+    console.error('\nFailed to enable protection. Please enable manually in the AI Shield AV UI.');
     process.exit(1);
 }

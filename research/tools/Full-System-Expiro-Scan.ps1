@@ -1,5 +1,5 @@
 # Full System Expiro Scanner with Safe Removal (v2)
-# GSM Shield AV - October 18, 2026
+# AI Shield AV - October 18, 2026
 # WARNING: This will scan all drives for Expiro infections
 #
 # v2 Changes:
@@ -16,7 +16,7 @@ param(
 )
 
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host " GSM SHIELD AV - FULL SYSTEM EXPIRO SCANNER v2" -ForegroundColor Cyan
+Write-Host " AI SHIELD AV - FULL SYSTEM EXPIRO SCANNER v2" -ForegroundColor Cyan
 Write-Host "=====================================================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -29,7 +29,7 @@ if ($RemoveInfections) {
 }
 
 # Create quarantine directory
-$quarantineDir = "C:\GSMShield\Quarantine"
+$quarantineDir = "C:\AIShield\Quarantine"
 if ($RemoveInfections -and !(Test-Path $quarantineDir)) {
     New-Item -ItemType Directory -Path $quarantineDir -Force | Out-Null
     Write-Host "Created quarantine directory: $quarantineDir" -ForegroundColor Green

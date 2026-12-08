@@ -89,7 +89,7 @@ Repair infected Windows components after remediation (elevated; uses Windows Upd
 
 `<QuarantineDir>\<sha256-16>_<name>.gsmq` = the 8 bytes `GSMQ\x01\0\0\0` followed by the file content
 XOR `0xA5`. The stored file has no `MZ` header and a non-executable extension, so it cannot run even
-if renamed. `-Mode Undo` reverses it. This matches GSM Shield's `engine/quarantine.js`.
+if renamed. `-Mode Undo` reverses it. This matches AI Shield's `engine/quarantine.js`.
 
 ## Limitations
 
@@ -104,5 +104,5 @@ if renamed. `-Mode Undo` reverses it. This matches GSM Shield's `engine/quaranti
 
 ## License / sharing
 
-Intended for open-source release alongside the GSM Shield project. It ships no malware samples; the
+Intended for open-source release alongside the AI Shield project. It ships no malware samples; the
 research folder keeps infected samples out of version control (`.gitignore: research/samples/`).

@@ -298,7 +298,7 @@ export default function Settings() {
           id="toggle-startwithwindows"
           icon={<Activity className="w-4 h-4" />}
           label="Start with Windows"
-          description="Launch GSM Shield automatically when you log in to Windows."
+          description="Launch AI Shield automatically when you log in to Windows."
           checked={startWithWindows}
           onChange={(val) => handleToggle('start_with_windows', val)}
         />
@@ -464,7 +464,7 @@ export default function Settings() {
           id="toggle-telemetry"
           icon={<Activity className="w-4 h-4" />}
           label="Send Telemetry"
-          description="Share anonymous usage data to help improve GSM Shield. No personal files or paths are ever shared."
+          description="Share anonymous usage data to help improve AI Shield. No personal files or paths are ever shared."
           checked={telemetryEnabled}
           onChange={(val) => handleToggle('telemetry_enabled', val)}
         />

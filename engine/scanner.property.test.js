@@ -55,7 +55,7 @@ describe('scanner property-based tests', () => {
 
     // Initialize test database
     // Use a unique temporary path for each test
-    const tempDir = path.join(os.tmpdir(), `gsm-shield-test-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    const tempDir = path.join(os.tmpdir(), `ai-shield-test-${Date.now()}-${Math.random().toString(36).slice(2)}`);
     fs.mkdirSync(tempDir, { recursive: true });
     testDbPath = tempDir;
     process.env.APPDATA = tempDir;

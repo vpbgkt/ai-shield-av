@@ -1,7 +1,7 @@
 {
-  "name": "gsm-shield-av",
+  "name": "ai-shield-av",
   "version": "1.0.0",
-  "description": "GSM Shield AV — Windows antivirus purpose-built for GSM phone repair technicians",
+  "description": "AI Shield AV — Windows antivirus purpose-built for GSM phone repair technicians",
   "private": true,
   "workspaces": [
     "renderer"
@@ -20,11 +20,11 @@
     "build:stage2": "node scripts/build.js --stage2",
     "build:stage3": "node scripts/build.js --stage3",
     "start": "electron .",
-    "cli": "node bin/gsmshield.js",
+    "cli": "node bin/aishield.js",
     "test": "jest --runInBand"
   },
   "bin": {
-    "gsmshield": "./bin/gsmshield.js"
+    "aishield": "./bin/aishield.js"
   },
   "dependencies": {
     "better-sqlite3": "11.10.0",

@@ -1,5 +1,5 @@
 ; ============================================================
-; GSM Shield AV — Inno Setup 6 Installer Script
+; AI Shield AV — Inno Setup 6 Installer Script
 ; Requirements: 22.1, 22.2, 22.3, 22.4, 22.5
 ;
 ; Build pipeline (Stage 3):
@@ -14,12 +14,12 @@
 ; electron/first-run.js if the install-time registration fails.
 ; ============================================================
 
-#define AppName      "GSM Shield AV"
+#define AppName      "AI Shield AV"
 #define AppVersion   "1.0.0"
-#define AppPublisher "GSM Shield"
-#define AppURL       "https://gsmshield.io"
-#define AppExeName   "GSM Shield AV.exe"
-#define ServiceName  "GSMShieldAVService"
+#define AppPublisher "AI Shield"
+#define AppURL       "https://aishield.io"
+#define AppExeName   "AI Shield AV.exe"
+#define ServiceName  "AIShieldAVService"
 
 ; ============================================================
 [Setup]
@@ -41,14 +41,14 @@ ArchitecturesInstallIn64BitMode=x64
 ArchitecturesAllowed=x64
 
 ; ---- Directories ----
-DefaultDirName={autopf}\GSMShieldAV
+DefaultDirName={autopf}\AIShieldAV
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 AllowNoIcons=yes
 
 ; ---- Output ----
 OutputDir=..\dist\installer
-OutputBaseFilename=GSMShieldAV-Setup
+OutputBaseFilename=AIShieldAV-Setup
 SetupIconFile=..\assets\icons\tray-green.ico
 
 ; ---- Compression ----
@@ -70,7 +70,7 @@ CreateUninstallRegKey=yes
 ; ---- Registry uninstaller entry (Req 22.5) ----
 ; Written automatically by Inno Setup for the [UninstallDelete] and
 ; [Registry] sections below. The canonical uninstall key path is:
-;   HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\GSMShieldAV
+;   HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShieldAV
 AppId={{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}}
 
 ; ---- Misc ----
@@ -122,18 +122,18 @@ Name: "{autodesktop}\{#AppName}";    FileName: "{app}\{#AppExeName}"; \
 ; Add application entry to Windows uninstaller list (Req 22.5)
 ; (Inno Setup also writes its own key; this mirrors the explicit path
 ;  specified in the requirements for custom metadata.)
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\GSMShieldAV"; \
+Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShieldAV"; \
     ValueType: string; ValueName: "DisplayName";          ValueData: "{#AppName}"; \
     Flags: uninsdeletekey
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\GSMShieldAV"; \
+Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShieldAV"; \
     ValueType: string; ValueName: "DisplayVersion";       ValueData: "{#AppVersion}"
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\GSMShieldAV"; \
+Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShieldAV"; \
     ValueType: string; ValueName: "Publisher";            ValueData: "{#AppPublisher}"
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\GSMShieldAV"; \
+Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShieldAV"; \
     ValueType: string; ValueName: "URLInfoAbout";         ValueData: "{#AppURL}"
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\GSMShieldAV"; \
+Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShieldAV"; \
     ValueType: string; ValueName: "InstallLocation";      ValueData: "{app}"
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\GSMShieldAV"; \
+Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShieldAV"; \
     ValueType: string; ValueName: "UninstallString";      ValueData: "{uninstallexe}"
 
 ; Auto-start with Windows in system tray (Req 11.1, 12.1)
@@ -147,7 +147,7 @@ Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
 ; ============================================================
 ;
 ; Run disable-defender.ps1 and register-wsc.ps1 at the end of
-; installation so that GSM Shield AV replaces Microsoft Defender
+; installation so that AI Shield AV replaces Microsoft Defender
 ; immediately, without requiring the user to open the app first.
 ; Both scripts are installed to {app}\resources\scripts\ by
 ; electron-builder's extraFiles configuration.
@@ -155,23 +155,23 @@ Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
 ; disable-defender.ps1 is best-effort (Tamper Protection may block it).
 ; register-wsc.ps1 creates registry keys under
 ; HKLM\SOFTWARE\Microsoft\Security Center\Provider\Av_{GUID} which
-; causes Windows to recognize GSM Shield AV as the active antivirus.
+; causes Windows to recognize AI Shield AV as the active antivirus.
 ; ============================================================
 
 [Run]
 ; Step 1 - Attempt to disable Defender real-time monitoring (best-effort)
-; The script logs its own output to ProgramData\GSMShieldAV\defender-watchdog.log
-; and the first-run module logs to AppData\GSMShieldAV\error.log.
+; The script logs its own output to ProgramData\AIShieldAV\defender-watchdog.log
+; and the first-run module logs to AppData\AIShieldAV\error.log.
 Filename: "powershell.exe"; \
     Parameters: "-ExecutionPolicy Bypass -NonInteractive -File ""{app}\resources\scripts\disable-defender.ps1"""; \
     Flags: runhidden waituntilterminated; StatusMsg: "Configuring Windows Defender..."
 
-; Step 2 - Register GSM Shield AV with Windows Security Center (best-effort)
+; Step 2 - Register AI Shield AV with Windows Security Center (best-effort)
 Filename: "powershell.exe"; \
     Parameters: "-ExecutionPolicy Bypass -NonInteractive -File ""{app}\resources\scripts\register-wsc.ps1"""; \
-    Flags: runhidden waituntilterminated; StatusMsg: "Registering GSM Shield AV with Windows Security Center..."
+    Flags: runhidden waituntilterminated; StatusMsg: "Registering AI Shield AV with Windows Security Center..."
 
-; Step 3 - Launch GSM Shield AV to activate real-time protection immediately
+; Step 3 - Launch AI Shield AV to activate real-time protection immediately
 Filename: "{app}\{#AppExeName}"; \
     Description: "Launch {#AppName}"; \
     Flags: nowait postinstall skipifsilent
@@ -216,7 +216,7 @@ var
 begin
   if CurUninstallStep = usPostUninstall then
   begin
-    AppDataDir := ExpandConstant('{localappdata}\GSMShieldAV');
+    AppDataDir := ExpandConstant('{localappdata}\AIShieldAV');
 
     // Only prompt if the AppData directory actually exists
     if DirExists(AppDataDir) then

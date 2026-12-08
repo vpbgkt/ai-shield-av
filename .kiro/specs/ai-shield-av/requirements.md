@@ -2,15 +2,15 @@
 
 ## Introduction
 
-GSM Shield AV is a Windows-only antivirus application purpose-built for the GSM phone repair and flashing market. Technicians in this market regularly use low-level USB flashing tools (Odin, SP Flash Tool, Miracle Box, UFI Box, and many others) that general-purpose antivirus engines — including Windows Defender — flag and delete as threats, because those tools interact with USB drivers and device memory in ways that resemble malware.
+AI Shield AV is a Windows-only antivirus application purpose-built for the GSM phone repair and flashing market. Technicians in this market regularly use low-level USB flashing tools (Odin, SP Flash Tool, Miracle Box, UFI Box, and many others) that general-purpose antivirus engines — including Windows Defender — flag and delete as threats, because those tools interact with USB drivers and device memory in ways that resemble malware.
 
-GSM Shield AV solves this by shipping with deep knowledge of the GSM tool ecosystem. It maintains a pre-built and user-extensible whitelist of known-safe GSM tools, performs SHA-256 hash-based trust checks before any scan, and replaces Windows Defender as the registered antivirus on the machine via the Windows Security Center API. Real-time file-system monitoring is implemented in user space via Chokidar. Scanning is powered by bundled ClamAV binaries. Licensing is enforced through Keygen.sh. The product is distributed as a single EXE installer produced by Inno Setup 6.
+AI Shield AV solves this by shipping with deep knowledge of the GSM tool ecosystem. It maintains a pre-built and user-extensible whitelist of known-safe GSM tools, performs SHA-256 hash-based trust checks before any scan, and replaces Windows Defender as the registered antivirus on the machine via the Windows Security Center API. Real-time file-system monitoring is implemented in user space via Chokidar. Scanning is powered by bundled ClamAV binaries. Licensing is enforced through Keygen.sh. The product is distributed as a single EXE installer produced by Inno Setup 6.
 
 ---
 
 ## Glossary
 
-- **Application**: The GSM Shield AV Electron desktop process (renderer + main process combined).
+- **Application**: The AI Shield AV Electron desktop process (renderer + main process combined).
 - **Scanner**: The module responsible for invoking ClamAV `clamscan.exe` and parsing its output.
 - **Monitor**: The Chokidar-based real-time file-system watcher.
 - **Whitelist**: The combined set of pre-built GSM tool hashes and user-added entries stored in SQLite.
@@ -329,7 +329,7 @@ GSM Shield AV solves this by shipping with deep knowledge of the GSM tool ecosys
 1. WHEN the Application runs its first-run setup sequence with administrator privileges, THE Application SHALL execute PowerShell scripts with `ExecutionPolicy Bypass` and `-NonInteractive` flags to disable Defender real-time monitoring, behavior monitoring, and on-access scanning via `Set-MpPreference`.
 2. WHEN the first-run setup sequence runs, THE Application SHALL apply Group Policy registry keys (`DisableAntiSpyware` = 1 under the appropriate HKLM path) and disable Tamper Protection via the registry.
 3. WHEN the first-run setup sequence runs, THE Application SHALL stop and disable the `WinDefend` Windows service.
-4. WHEN the first-run setup sequence runs, THE Application SHALL register itself with WSC by writing the required registry entries (including `ProductState` = 266240) so that WSC reports GSM Shield AV as the active antivirus.
+4. WHEN the first-run setup sequence runs, THE Application SHALL register itself with WSC by writing the required registry entries (including `ProductState` = 266240) so that WSC reports AI Shield AV as the active antivirus.
 5. WHEN the Installer's uninstall sequence runs, THE Application SHALL reverse all registry changes, re-enable the `WinDefend` service, and restore Defender to its default operational state.
 6. IF any PowerShell step in the first-run setup sequence fails, THEN THE Application SHALL log the failure with the exact error output and continue the remaining steps rather than aborting the entire sequence.
 

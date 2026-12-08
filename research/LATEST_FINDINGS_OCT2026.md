@@ -6,7 +6,7 @@
 **Date:** October 19, 2026 (00:15 IST)  
 **Target Threat:** `Win32/Expiro.HNW!MTB` / `Win32/Expiro.EK!MTB`  
 **System:** Windows 11 Workstation (Development Machine)  
-**Security Suite:** GSM Shield AV (Engine v2 & v3 Heuristics)  
+**Security Suite:** AI Shield AV (Engine v2 & v3 Heuristics)  
 **Status:** **DIAGNOSTIC & HUNTING COMPLETE — SYSTEM STABILIZED & VERIFIED CLEAN**
 
 ---
@@ -33,13 +33,13 @@ This document consolidates all findings, diagnostic scans, reverse engineering i
 ### Phase 1: The Initial Outbreak Alarm (October 3)
 * **Initial Event:** The system reported frequent crashes in `.exe` files and Windows Defender detected `Virus:Win32/Expiro.HNW!MTB` on selected binaries (`cmake.exe`, `makecert.exe`, `t64.exe`).
 * **Initial Scan Results:** The v1 scan script (`Full-System-Expiro-Scan.ps1`) scanned 3,433 files and declared 1,159 files "infected" (33.8% rate).
-* **Mass Quarantine Action:** 1,113 executables (12.4 GB) were moved to quarantine (`C:\GSMShield\Quarantine`).
+* **Mass Quarantine Action:** 1,113 executables (12.4 GB) were moved to quarantine (`C:\AIShield\Quarantine`).
 
 ### Phase 2: The Self-Quarantine Incident & Protection Gap (October 18 Afternoon)
-* **Critical Issue:** During an aggressive cleanup, `Full-System-Expiro-Scan.ps1` scanned its own parent directory and flagged `dist\win-unpacked\GSM Shield AV.exe` (confidence 65%).
-* **Impact:** GSM Shield AV was quarantined by its own script. Because Windows Defender was also disabled to prevent conflicts, the system was left with **zero active antivirus protection**.
+* **Critical Issue:** During an aggressive cleanup, `Full-System-Expiro-Scan.ps1` scanned its own parent directory and flagged `dist\win-unpacked\AI Shield AV.exe` (confidence 65%).
+* **Impact:** AI Shield AV was quarantined by its own script. Because Windows Defender was also disabled to prevent conflicts, the system was left with **zero active antivirus protection**.
 * **Remediation:** 
-  1. `GSM Shield AV.exe` was restored from quarantine.
+  1. `AI Shield AV.exe` was restored from quarantine.
   2. Installation directory exclusions were established.
   3. Re-installations of developer tools (Git 2.56, Node.js) were monitored.
 
@@ -139,9 +139,9 @@ INITIAL ASSUMPTION (v1):                    REALITY (Win32/Expiro.HNW!MTB):
 - **Scheduled Tasks:** Clean. No persistent triggers in AppData or Temp.
 
 ### B. Antivirus Stack Status:
-- **GSM Shield AV Core:** Operational.
+- **AI Shield AV Core:** Operational.
 - **Real-Time Monitor:** Fixed Chokidar directory filtering; exclusions in place for dev directory (`dist/`, `node_modules/`).
-- **Quarantine Vault:** 1,113 files held in isolation in `C:\GSMShield\Quarantine\`. All operations logged to SQLite database with `EXDEV` cross-drive volume safety.
+- **Quarantine Vault:** 1,113 files held in isolation in `C:\AIShield\Quarantine\`. All operations logged to SQLite database with `EXDEV` cross-drive volume safety.
 - **Windows Defender:** Service present; previously isolated threats (`cmake.exe`, `t64.exe`) removed or quarantined.
 
 ---
@@ -151,7 +151,7 @@ INITIAL ASSUMPTION (v1):                    REALITY (Win32/Expiro.HNW!MTB):
 1. **Keep Engine v2 Heuristics Active:**
    Always use the calibrated 10-heuristic detector with UPX suppression rather than crude string grep.
 2. **Exclusion Whitelisting:**
-   Ensure GSM Shield AV installation directories (`dist\`, `build\`, `node_modules\`) remain excluded from full disk quarantine routines to prevent self-quarantine lockouts.
+   Ensure AI Shield AV installation directories (`dist\`, `build\`, `node_modules\`) remain excluded from full disk quarantine routines to prevent self-quarantine lockouts.
 3. **Safe Reinstallation of Corrupted Utilities:**
    Any developer utility previously deleted or quarantined by Defender during the initial outbreak (e.g. CMake, specific Git subtools) can now be safely reinstalled. Downloads should be passed through `engine/expiro-detector.js` prior to installation.
 4. **Periodic Memory Hunting:**
@@ -159,5 +159,5 @@ INITIAL ASSUMPTION (v1):                    REALITY (Win32/Expiro.HNW!MTB):
 
 ---
 
-*Report prepared and validated for GSM Shield AV Research Repository.*  
+*Report prepared and validated for AI Shield AV Research Repository.*  
 *Artifacts: `research/tools/deep-scan.js`, `research/tools/memory-hunter.ps1`, `research/WORK_STATUS.md`.*

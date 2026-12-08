@@ -140,9 +140,9 @@ class ExpiroMonitor {
             lower.includes('\\node_modules') ||
             lower.includes('\\.git') ||
             lower.includes('\\inetcache') ||
-            lower.includes('\\gsmshield\\quarantine') ||
-            lower.includes('\\gsmshieldav\\quarantine') ||
-            lower.includes('\\gsmshield\\backups')) {
+            lower.includes('\\aishield\\quarantine') ||
+            lower.includes('\\aishieldav\\quarantine') ||
+            lower.includes('\\aishield\\backups')) {
           return true;
         }
         // Always allow eligible directories so chokidar can descend into them

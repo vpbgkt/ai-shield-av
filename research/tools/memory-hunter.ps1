@@ -3,7 +3,7 @@
 # We need to find WHICH process is doing the infecting
 
 Write-Host "================================================================" -ForegroundColor Red
-Write-Host " GSM SHIELD AV - EXPIRO MEMORY HUNTER" -ForegroundColor Red
+Write-Host " AI SHIELD AV - EXPIRO MEMORY HUNTER" -ForegroundColor Red
 Write-Host "================================================================" -ForegroundColor Red
 Write-Host ""
 

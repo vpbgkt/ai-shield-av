@@ -11,7 +11,7 @@
 ## 📦 Sample Collection Protocol
 
 ### Collection Guidelines
-1. **Identification:** Use GSM Shield AV or ClamAV to identify infected files
+1. **Identification:** Use AI Shield AV or ClamAV to identify infected files
 2. **Isolation:** Copy infected files to quarantine/research directory
 3. **Documentation:** Record file hash, size, location, and infection timestamp
 4. **Backup:** Keep original location path for restoration after disinfection

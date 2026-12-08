@@ -135,7 +135,7 @@ describe('package.json build scripts', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 7. electron-builder.yml exists and contains appId: com.gsmshield.av
+// 7. electron-builder.yml exists and contains appId: com.aishield.av
 // ---------------------------------------------------------------------------
 describe('electron-builder.yml', () => {
   const ymlPath = path.join(ROOT_DIR, 'electron-builder.yml');
@@ -144,9 +144,9 @@ describe('electron-builder.yml', () => {
     expect(fs.existsSync(ymlPath)).toBe(true);
   });
 
-  test('contains appId: com.gsmshield.av', () => {
+  test('contains appId: com.aishield.av', () => {
     const content = fs.readFileSync(ymlPath, 'utf8');
-    expect(content).toMatch(/appId:\s*com\.gsmshield\.av/);
+    expect(content).toMatch(/appId:\s*com\.aishield\.av/);
   });
 });
 

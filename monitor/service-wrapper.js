@@ -7,13 +7,13 @@
  *
  * Responsibilities:
  *  - Reads watch paths and realtime-protection flag from
- *    AppData/GSMShieldAV/service-config.json.
+ *    AppData/AIShieldAV/service-config.json.
  *  - If the config file is absent, or realtimeProtection is false, exits cleanly.
  *  - Starts monitor/monitor.js (or a stub if the module is not yet present).
  *  - On threat detection: appends a JSON record to
- *    AppData/GSMShieldAV/threat-events.json  (file-based IPC with the Electron
+ *    AppData/AIShieldAV/threat-events.json  (file-based IPC with the Electron
  *    window — no direct IPC channel is used here).
- *  - On path error from the monitor: logs to AppData/GSMShieldAV/service.log.
+ *  - On path error from the monitor: logs to AppData/AIShieldAV/service.log.
  *  - Handles unhandled promise rejections and uncaught exceptions by logging
  *    and continuing (service keeps running).
  *
@@ -27,7 +27,7 @@ const os   = require('os');
 // ─── Paths ────────────────────────────────────────────────────────────────────
 
 /**
- * Resolve the AppData/GSMShieldAV directory without depending on Electron.
+ * Resolve the AppData/AIShieldAV directory without depending on Electron.
  * Uses process.env.APPDATA when available (Windows service environment), falls
  * back to the OS home-based roaming path, and checks ProgramData.
  */
@@ -35,11 +35,11 @@ function resolveAppDataDir() {
   const base =
     process.env.APPDATA ||
     path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(base, 'GSMShieldAV');
+  return path.join(base, 'AIShieldAV');
 }
 
 const APP_DATA_DIR     = resolveAppDataDir();
-const PROGRAM_DATA_DIR = path.join(process.env.ProgramData || 'C:\\ProgramData', 'GSMShieldAV');
+const PROGRAM_DATA_DIR = path.join(process.env.ProgramData || 'C:\\ProgramData', 'AIShieldAV');
 const CONFIG_PATH      = path.join(APP_DATA_DIR, 'service-config.json');
 const PROGRAM_CONFIG_PATH = path.join(PROGRAM_DATA_DIR, 'service-config.json');
 const THREAT_LOG_PATH  = path.join(APP_DATA_DIR, 'threat-events.json');
@@ -213,7 +213,7 @@ function loadMonitor() {
  *  6. Keep the process alive indefinitely via setInterval.
  */
 function main() {
-  log('GSM Shield AV service-wrapper starting.');
+  log('AI Shield AV service-wrapper starting.');
 
   const config = readConfig();
 

@@ -10,7 +10,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-// Never touch the real %APPDATA%\GSMShieldAV\quarantine of the machine running the tests.
+// Never touch the real %APPDATA%\AIShieldAV\quarantine of the machine running the tests.
 process.env.APPDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'qneutral-appdata-'));
 
 const mockRows = new Map();

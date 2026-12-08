@@ -2,21 +2,21 @@
 'use strict';
 
 /**
- * bin/gsmshield.js — GSM Shield AV Official Command-Line Interface (CLI)
+ * bin/aishield.js — AI Shield AV Official Command-Line Interface (CLI)
  *
  * Scan for Expiro, quarantine (neutralized) infected files, check services and
  * bundled binaries. Expiro cannot be repaired in place: infected files are
  * quarantined or replaced with a verified same-build clean copy.
  *
  * Commands:
- *   gsmshield scan <path>
- *   gsmshield disinfect <path> [--dry-run] [--trusted-source=<dir>]
- *   gsmshield clean-system
- *   gsmshield services [--save-baseline=<file>] [--baseline=<file>]
- *   gsmshield verify-binaries
- *   gsmshield memory-hunt
- *   gsmshield restore-clean
- *   gsmshield status
+ *   aishield scan <path>
+ *   aishield disinfect <path> [--dry-run] [--trusted-source=<dir>]
+ *   aishield clean-system
+ *   aishield services [--save-baseline=<file>] [--baseline=<file>]
+ *   aishield verify-binaries
+ *   aishield memory-hunt
+ *   aishield restore-clean
+ *   aishield status
  */
 
 const fs = require('fs');
@@ -43,14 +43,14 @@ const command = args[0] ? args[0].toLowerCase() : 'help';
 
 function printHeader() {
   console.log('=====================================================================');
-  console.log(' GSM SHIELD AV — CLI THREAT DEFENSE & DISINFECTION SYSTEM');
+  console.log(' AI SHIELD AV — CLI THREAT DEFENSE & DISINFECTION SYSTEM');
   console.log(' Expiro engine v3: structural layout detection + legacy heuristics');
   console.log('=====================================================================\n');
 }
 
 function printUsage() {
   printHeader();
-  console.log('Usage: node bin/gsmshield.js <command> [options]\n');
+  console.log('Usage: node bin/aishield.js <command> [options]\n');
   console.log('Commands:');
   console.log('  scan <target>             Scan a file or directory for the Expiro infection layout');
   console.log('  disinfect <target>        Quarantine infected files (or restore a verified clean copy)');
@@ -117,7 +117,7 @@ async function cmdScan() {
   const target = args[1];
   if (!target) {
     console.error('Error: Please specify a file or directory to scan.');
-    console.log('Example: node bin/gsmshield.js scan "C:\\Program Files\\Git"');
+    console.log('Example: node bin/aishield.js scan "C:\\Program Files\\Git"');
     process.exit(1);
   }
 
@@ -155,7 +155,7 @@ async function cmdScan() {
 
   if (infected.length > 0) {
     console.log('\nTo disinfect these files without damaging programs, run:');
-    console.log(`node bin/gsmshield.js disinfect "${target}"`);
+    console.log(`node bin/aishield.js disinfect "${target}"`);
   }
 }
 
@@ -294,13 +294,13 @@ async function cmdRestoreClean() {
 
 async function cmdStatus() {
   printHeader();
-  console.log('GSM SHIELD AV SUBSYSTEM STATUS:');
+  console.log('AI SHIELD AV SUBSYSTEM STATUS:');
   console.log('  Expiro engine:          v3 (structural layout + legacy heuristics)');
   console.log(`  Detection Threshold:    ${EXPIRO_SIGNATURES.detectionThreshold}% (legacy layer)`);
   const qDir = getQuarantine().QUARANTINE_DIR;
   const qCount = fs.existsSync(qDir) ? fs.readdirSync(qDir).length : 0;
   console.log(`  Quarantine:             ${qCount} file(s) in ${qDir}`);
-  for (const legacy of ['C:\\GSMShield\\Quarantine', 'C:\\GSMShield\\Backups']) {
+  for (const legacy of ['C:\\AIShield\\Quarantine', 'C:\\AIShield\\Backups']) {
     if (fs.existsSync(legacy)) {
       console.log(`  WARNING: legacy folder ${legacy} holds ${fs.readdirSync(legacy).length} entr(y/ies) stored as runnable files. Do not execute; review and delete.`);
     }
@@ -339,7 +339,7 @@ async function cmdVerifyBinaries() {
   const dir = path.join(__dirname, '..', 'assets', 'clamav');
   const { ok, results } = verifyManifestDirectory(dir);
   for (const r of results) console.log(`  ${r.ok ? 'OK  ' : 'FAIL'} ${r.file} — ${r.reason}`);
-  console.log(ok ? '\nAll bundled ClamAV executables match the known-good manifest.' : '\nVerification FAILED. Do not build or run GSM Shield until fixed.');
+  console.log(ok ? '\nAll bundled ClamAV executables match the known-good manifest.' : '\nVerification FAILED. Do not build or run AI Shield until fixed.');
   if (!ok) process.exitCode = 2;
 }
 

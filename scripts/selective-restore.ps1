@@ -9,10 +9,10 @@ param(
     [switch]$ListOnly = $false
 )
 
-$quarantineDir = "C:\GSMShield\Quarantine"
+$quarantineDir = "C:\AIShield\Quarantine"
 
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host " GSM SHIELD AV - SELECTIVE FILE RESTORATION" -ForegroundColor Cyan
+Write-Host " AI SHIELD AV - SELECTIVE FILE RESTORATION" -ForegroundColor Cyan
 Write-Host "=====================================================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "[!!!] WARNING: Restoring infected files is DANGEROUS" -ForegroundColor Red

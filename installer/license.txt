@@ -1,15 +1,15 @@
-GSM SHIELD AV — END USER LICENSE AGREEMENT
+AI SHIELD AV — END USER LICENSE AGREEMENT
 ==========================================
 
 IMPORTANT: READ THIS LICENSE AGREEMENT CAREFULLY BEFORE INSTALLING OR USING
-GSM SHIELD AV.
+AI SHIELD AV.
 
-By installing, copying, or otherwise using GSM Shield AV ("the Software"),
+By installing, copying, or otherwise using AI Shield AV ("the Software"),
 you agree to be bound by the terms of this License Agreement. If you do not
 agree to these terms, do not install or use the Software.
 
 1. GRANT OF LICENSE
-   GSM Shield grants you a personal, non-exclusive, non-transferable license
+   AI Shield grants you a personal, non-exclusive, non-transferable license
    to install and use the Software on a single Windows computer for your
    personal or commercial use in connection with GSM phone repair activities.
 
@@ -22,9 +22,9 @@ agree to these terms, do not install or use the Software.
    (d) remove or alter any proprietary notices or labels on the Software.
 
 3. INTELLECTUAL PROPERTY
-   The Software and all copies thereof are proprietary to GSM Shield and title
-   thereto remains in GSM Shield. All rights in the Software not specifically
-   granted in this Agreement are reserved to GSM Shield.
+   The Software and all copies thereof are proprietary to AI Shield and title
+   thereto remains in AI Shield. All rights in the Software not specifically
+   granted in this Agreement are reserved to AI Shield.
 
 4. DISCLAIMER OF WARRANTIES
    THE SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -32,7 +32,7 @@ agree to these terms, do not install or use the Software.
    FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
 
 5. LIMITATION OF LIABILITY
-   IN NO EVENT SHALL GSM SHIELD BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
+   IN NO EVENT SHALL AI SHIELD BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
    SPECIAL, OR CONSEQUENTIAL DAMAGES ARISING OUT OF OR IN CONNECTION WITH THE
    USE OR INABILITY TO USE THE SOFTWARE.
 
@@ -44,4 +44,4 @@ agree to these terms, do not install or use the Software.
    This Agreement shall be governed by and construed in accordance with
    applicable law.
 
-Copyright © 2024 GSM Shield. All rights reserved.
+Copyright © 2024 AI Shield. All rights reserved.

@@ -33,7 +33,7 @@
   with DISM/SFC (Windows).
 
   Quarantine format: <QuarantineDir>\<sha256-16>_<name>.gsmq = "GSMQ\x01\0\0\0" + content XOR 0xA5
-  (compatible with GSM Shield engine/quarantine.js). A .gsmq file is not a PE image and cannot run.
+  (compatible with AI Shield engine/quarantine.js). A .gsmq file is not a PE image and cannot run.
 
 .EXAMPLE
   .\Expiro-Remover.ps1                                   # read-only scan of all fixed drives

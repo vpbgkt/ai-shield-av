@@ -40,7 +40,7 @@ function resolveQuarantineDir() {
     // Running inside Electron main process
     const { app } = require('electron');
     if (app && typeof app.getPath === 'function') {
-      return path.join(app.getPath('appData'), 'GSMShieldAV', 'quarantine');
+      return path.join(app.getPath('appData'), 'AIShieldAV', 'quarantine');
     }
   } catch (_) {
     // Not running in Electron — fall through to OS-based fallback
@@ -50,7 +50,7 @@ function resolveQuarantineDir() {
   const appData =
     process.env.APPDATA ||
     path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(appData, 'GSMShieldAV', 'quarantine');
+  return path.join(appData, 'AIShieldAV', 'quarantine');
 }
 
 /** The quarantine directory path. */

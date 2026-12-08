@@ -47,14 +47,14 @@ const KNOWN_SETTINGS_KEYS = [
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 /**
- * Resolve the AppData/GSMShieldAV directory.
+ * Resolve the AppData/AIShieldAV directory.
  * Mirrors the logic in database/init.js so paths are consistent.
  */
 function resolveAppDataDir() {
   try {
     const { app } = require('electron');
     if (app && typeof app.getPath === 'function') {
-      return path.join(app.getPath('appData'), 'GSMShieldAV');
+      return path.join(app.getPath('appData'), 'AIShieldAV');
     }
   } catch (_) {
     // Not running inside Electron (e.g. unit tests)
@@ -62,7 +62,7 @@ function resolveAppDataDir() {
   const appData =
     process.env.APPDATA ||
     path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(appData, 'GSMShieldAV');
+  return path.join(appData, 'AIShieldAV');
 }
 
 /**
@@ -142,7 +142,7 @@ function registerWindowsService(db) {
     };
     
     const appDataDir = resolveAppDataDir();
-    const programDataDir = path.join(process.env.ProgramData || 'C:\\ProgramData', 'GSMShieldAV');
+    const programDataDir = path.join(process.env.ProgramData || 'C:\\ProgramData', 'AIShieldAV');
     
     // Ensure directory exists (with better error handling)
     try {
@@ -193,8 +193,8 @@ function registerWindowsService(db) {
     }
 
     const svc = new Service({
-      name: 'GSM Shield AV Monitor',
-      description: 'GSM Shield AV real-time file-system protection service',
+      name: 'AI Shield AV Monitor',
+      description: 'AI Shield AV real-time file-system protection service',
       script: scriptPath,
     });
 
@@ -240,7 +240,7 @@ function unregisterWindowsService() {
     }
 
     const svc = new Service({
-      name: 'GSM Shield AV Monitor',
+      name: 'AI Shield AV Monitor',
       script: scriptPath,
     });
 

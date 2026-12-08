@@ -1,7 +1,7 @@
 /**
  * engine/expiro-detector.js
  * 
- * Expiro File Infector Detection Module for GSM Shield AV
+ * Expiro File Infector Detection Module for AI Shield AV
  * Implements detection and prevention for Win32/Expiro.EK!MTB
  * 
  * Based on research from 441 real Expiro infections detected on production system

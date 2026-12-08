@@ -1,4 +1,4 @@
-# ClamAV Binaries Setup Guide for GSM Shield AV
+# ClamAV Binaries Setup Guide for AI Shield AV
 
 ## Where to Get ClamAV for Windows
 
@@ -118,11 +118,11 @@ Invoke-WebRequest -Uri "http://database.clamav.net/bytecode.cvd" -OutFile "bytec
 
 ## Step 5: Copy Files to Your Project
 
-Now copy the required files to your GSM Shield AV project:
+Now copy the required files to your AI Shield AV project:
 
 ```powershell
 # Define your project path
-$projectPath = "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
+$projectPath = "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield"
 $clamavAssets = "$projectPath\assets\clamav"
 
 # Create the assets/clamav directory if it doesn't exist
@@ -147,7 +147,7 @@ Copy-Item -Path "bytecode.cvd" -Destination $clamavAssets -Force
 
 ```powershell
 # Navigate to your project's clamav assets folder
-cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield\assets\clamav"
+cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield\assets\clamav"
 
 # List all files
 Get-ChildItem | Format-Table Name, Length
@@ -169,10 +169,10 @@ Here's a complete script that does everything:
 
 ```powershell
 # ============================================================
-# ClamAV Setup Script for GSM Shield AV
+# ClamAV Setup Script for AI Shield AV
 # ============================================================
 
-$projectPath = "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
+$projectPath = "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield"
 $tempDir = "$env:USERPROFILE\Downloads\clamav-temp"
 $clamavAssets = "$projectPath\assets\clamav"
 
@@ -309,7 +309,7 @@ Source: C:\Users\[YourName]\Desktop\clamav-[version]\
   → daily.cvd
   → bytecode.cvd
 
-Destination: C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield\assets\clamav\
+Destination: C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield\assets\clamav\
 ```
 
 ---
@@ -333,7 +333,7 @@ Destination: C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield\assets\clam
 After copying files, test that ClamAV works:
 
 ```powershell
-cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield\assets\clamav"
+cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield\assets\clamav"
 
 # Test scanner
 .\clamscan.exe --version
@@ -395,7 +395,7 @@ If the official ClamAV site is down, try:
 Once you have copied all files to `assets/clamav/`, rebuild your installer:
 
 ```powershell
-cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
+cd "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield"
 node scripts/build.js
 ```
 

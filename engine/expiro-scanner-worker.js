@@ -73,9 +73,9 @@ async function discoverFiles(rootDir, maxDepth) {
         const lowerPath = fullPath.toLowerCase();
 
         // Skip quarantine & backup directories
-        if (lowerPath.includes('\\gsmshield\\quarantine') ||
-            lowerPath.includes('\\gsmshieldav\\quarantine') ||
-            lowerPath.includes('\\gsmshield\\backups')) {
+        if (lowerPath.includes('\\aishield\\quarantine') ||
+            lowerPath.includes('\\aishieldav\\quarantine') ||
+            lowerPath.includes('\\aishield\\backups')) {
           continue;
         }
 

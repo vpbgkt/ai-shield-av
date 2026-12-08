@@ -1,5 +1,5 @@
 /**
- * Emergency script to enable real-time protection in GSM Shield AV database
+ * Emergency script to enable real-time protection in AI Shield AV database
  */
 
 const Database = require('better-sqlite3');
@@ -8,11 +8,11 @@ const os = require('os');
 
 const dbPath = path.join(
   process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'),
-  'GSMShieldAV',
-  'gsm-shield.db'
+  'AIShieldAV',
+  'ai-shield.db'
 );
 
-console.log(`\n=== GSM Shield AV Protection Settings ===\n`);
+console.log(`\n=== AI Shield AV Protection Settings ===\n`);
 console.log(`Database: ${dbPath}\n`);
 
 try {
@@ -71,21 +71,21 @@ try {
   
   if (changed) {
     console.log(`\n✓ Protection settings updated!`);
-    console.log(`\nNext step: Restart GSM Shield AV for changes to take effect`);
-    console.log(`  1. Close GSM Shield AV`);
-    console.log(`  2. Run: Start-Process "dist\\win-unpacked\\GSM Shield AV.exe"`);
+    console.log(`\nNext step: Restart AI Shield AV for changes to take effect`);
+    console.log(`  1. Close AI Shield AV`);
+    console.log(`  2. Run: Start-Process "dist\\win-unpacked\\AI Shield AV.exe"`);
   } else {
     console.log(`\n✓ Protection is already enabled!`);
     console.log(`\nIf protection isn't working:`);
-    console.log(`  1. Make sure GSM Shield AV is running`);
+    console.log(`  1. Make sure AI Shield AV is running`);
     console.log(`  2. Restart the application`);
   }
   
 } catch (error) {
   console.error(`\n✗ Error: ${error.message}`);
   if (error.message.includes('SQLITE_CANTOPEN')) {
-    console.error(`\nDatabase file not found. GSM Shield AV may not have been started yet.`);
-    console.error(`Start GSM Shield AV first, then run this script.`);
+    console.error(`\nDatabase file not found. AI Shield AV may not have been started yet.`);
+    console.error(`Start AI Shield AV first, then run this script.`);
   }
   process.exit(1);
 }

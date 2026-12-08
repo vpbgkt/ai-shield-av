@@ -35,7 +35,7 @@ export default function TitleBar() {
       <div className="flex items-center gap-2 pl-4">
         <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
         <span className="text-xs font-semibold tracking-wider text-slate-300 uppercase">
-          GSM Shield AV
+          AI Shield AV
         </span>
       </div>
 

@@ -1,7 +1,7 @@
 # enforce-defender-disabled.ps1
 # Lightweight watchdog: ensures Windows Defender stays disabled.
 #
-# Designed to be run repeatedly by a scheduled task ("GSMShield_DefenderWatchdog")
+# Designed to be run repeatedly by a scheduled task ("AIShield_DefenderWatchdog")
 # that runs as NT AUTHORITY\SYSTEM at startup and on a recurring interval. Windows
 # Update and Defender platform updates can silently reset the WinDefend service
 # start type back to Automatic; this script detects that and re-applies Start=4.
@@ -22,7 +22,7 @@
 
 $ErrorActionPreference = "Continue"
 
-$logDir = Join-Path $env:ProgramData 'GSMShieldAV'
+$logDir = Join-Path $env:ProgramData 'AIShieldAV'
 try { if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Force -Path $logDir | Out-Null } } catch { }
 $logFile = Join-Path $logDir 'defender-watchdog.log'
 function WLog($m) {

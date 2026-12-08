@@ -51,7 +51,7 @@ describe('Bug Condition Exploration: WSC Registration via WMI API Fails', () => 
   }
   
   /**
-   * Helper: Create PowerShell script to query WSC for GSM Shield AV
+   * Helper: Create PowerShell script to query WSC for AI Shield AV
    */
   function createWscQueryScript() {
     const tempDir = path.join(require('os').tmpdir(), `wsc-test-${Date.now()}`);
@@ -61,11 +61,11 @@ describe('Bug Condition Exploration: WSC Registration via WMI API Fails', () => 
     const scriptContent = `
       try {
         $products = Get-WmiObject -Namespace "root\\SecurityCenter2" -Class AntiVirusProduct -ErrorAction SilentlyContinue
-        $gsmShield = $products | Where-Object { $_.displayName -eq "GSM Shield AV" }
+        $aiShield = $products | Where-Object { $_.displayName -eq "AI Shield AV" }
         
-        if ($gsmShield) {
+        if ($aiShield) {
           Write-Output "FOUND"
-          Write-Output "ProductState: $($gsmShield.productState)"
+          Write-Output "ProductState: $($aiShield.productState)"
         } else {
           Write-Output "NOT_FOUND"
         }
@@ -104,7 +104,7 @@ describe('Bug Condition Exploration: WSC Registration via WMI API Fails', () => 
      * with WMI CreateInstance() and Put() fails to create registry keys under
      * HKLM\SOFTWARE\Microsoft\Security Center\Provider\Av_{GUID}
      */
-    it('should fail to register GSM Shield AV with Windows Security Center (unfixed code)', async () => {
+    it('should fail to register AI Shield AV with Windows Security Center (unfixed code)', async () => {
       // Requirement 1.1: Script attempts WMI registration and fails
       const result = await runScript(SCRIPT_PATH);
       
@@ -122,7 +122,7 @@ describe('Bug Condition Exploration: WSC Registration via WMI API Fails', () => 
       const indicatesWmiFailure = 
         result.stdout.includes('Access denied') ||
         result.stdout.includes('Failed to register with WSC via WMI') ||
-        result.stdout.includes('WARNING: GSM Shield AV not found in SecurityCenter2');
+        result.stdout.includes('WARNING: AI Shield AV not found in SecurityCenter2');
       
       console.log(`WMI Failure Detected: ${indicatesWmiFailure}`);
       
@@ -154,7 +154,7 @@ describe('Bug Condition Exploration: WSC Registration via WMI API Fails', () => 
         cleanup(regTempDir);
       }
       
-      // Requirement 1.5: Check that GSM Shield AV does NOT appear in WSC query
+      // Requirement 1.5: Check that AI Shield AV does NOT appear in WSC query
       const { scriptPath: wscQueryScript, tempDir: wscTempDir } = createWscQueryScript();
       
       try {
@@ -164,13 +164,13 @@ describe('Bug Condition Exploration: WSC Registration via WMI API Fails', () => 
         console.log(`WSC Query Result: ${wscQueryResult.stdout}`);
         
         // CRITICAL: This assertion documents the actual bug behavior
-        // GSM Shield AV should NOT be found in WSC because registration didn't work
+        // AI Shield AV should NOT be found in WSC because registration didn't work
         expect(wscQueryResult.stdout).toContain('NOT_FOUND');
         
         // After fix, the query should return FOUND instead of NOT_FOUND
         // This confirms the bug: registration failed
-        const gsmShieldNotRegistered = wscQueryResult.stdout.includes('NOT_FOUND');
-        expect(gsmShieldNotRegistered).toBe(true);
+        const aiShieldNotRegistered = wscQueryResult.stdout.includes('NOT_FOUND');
+        expect(aiShieldNotRegistered).toBe(true);
       } finally {
         cleanup(wscTempDir);
       }
@@ -180,7 +180,7 @@ describe('Bug Condition Exploration: WSC Registration via WMI API Fails', () => 
       console.log('Counterexamples found:');
       console.log('  1. WMI Put() throws "Access denied" exception');
       console.log('  2. Registry keys missing under HKLM\\SOFTWARE\\Microsoft\\Security Center\\Provider\\Av_{GUID}');
-      console.log('  3. WSC query does not return GSM Shield AV entry');
+      console.log('  3. WSC query does not return AI Shield AV entry');
       console.log('ROOT CAUSE: WMI AntiVirusProduct class is read-only for third-party apps');
       console.log('FIX REQUIRED: Use registry-based Security Provider registration instead');
       console.log('=====================================\n');
@@ -280,7 +280,7 @@ describe('Bug Condition Exploration: WSC Registration via WMI API Fails', () => 
           },
           {
             id: 3,
-            description: 'WSC query does not return GSM Shield AV entry',
+            description: 'WSC query does not return AI Shield AV entry',
             evidence: 'Verified via Get-WmiObject query (see test output above)'
           }
         ],

@@ -1,7 +1,7 @@
 /**
  * backend/__tests__/routes.edge.test.js
  *
- * Edge-case integration tests for the GSM Shield AV Express backend.
+ * Edge-case integration tests for the AI Shield AV Express backend.
  * Uses supertest to drive HTTP requests and mocks the DB pool so no
  * real PostgreSQL connection is required.
  *

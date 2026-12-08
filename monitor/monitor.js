@@ -51,7 +51,7 @@ const QUARANTINE_DIR = (() => {
   try {
     const { app } = require('electron');
     if (app && typeof app.getPath === 'function') {
-      return path.join(app.getPath('appData'), 'GSMShieldAV', 'quarantine');
+      return path.join(app.getPath('appData'), 'AIShieldAV', 'quarantine');
     }
   } catch (_) {
     // Not running inside Electron (e.g. tests) — fall through
@@ -59,7 +59,7 @@ const QUARANTINE_DIR = (() => {
   const appData =
     process.env.APPDATA ||
     path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(appData, 'GSMShieldAV', 'quarantine');
+  return path.join(appData, 'AIShieldAV', 'quarantine');
 })();
 
 // ─── IPC helper ───────────────────────────────────────────────────────────────
@@ -203,7 +203,7 @@ async function processFile(filePath, onThreat, onError) {
       try {
         const { Notification } = require('electron');
         new Notification({
-          title: 'GSM Shield AV',
+          title: 'AI Shield AV',
           body: `Threat detected: ${threatName}`,
         }).show();
       } catch (_) {
@@ -288,9 +288,9 @@ function startMonitor(watchPaths, { onThreat, onError } = {}) {
              lower.includes('\\.git') ||
              lower.includes('\\appdata\\local\\temp') ||
              lower.includes('\\inetcache') ||
-             lower.includes('\\gsmshield\\quarantine') ||
-             lower.includes('\\gsmshieldav\\quarantine') ||
-             lower.includes('\\gsmshield\\backups');
+             lower.includes('\\aishield\\quarantine') ||
+             lower.includes('\\aishieldav\\quarantine') ||
+             lower.includes('\\aishield\\backups');
     },
   });
 

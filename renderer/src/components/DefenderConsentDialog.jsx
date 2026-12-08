@@ -202,14 +202,14 @@ export default function DefenderConsentDialog() {
 
             <div id="defender-dialog-body" className="px-6 py-5 space-y-4">
               <p className="text-sm text-slate-300 leading-relaxed">
-                To make GSM Shield your active real-time protection, Windows
+                To make AI Shield your active real-time protection, Windows
                 Defender's real-time scanning and the Defender antivirus service
                 will be disabled on this PC.
               </p>
               <ul className="text-sm text-slate-400 space-y-1.5 list-disc pl-5">
                 <li>No disable step runs until you click Agree.</li>
                 <li>
-                  Windows Defender is fully restored if you uninstall GSM Shield.
+                  Windows Defender is fully restored if you uninstall AI Shield.
                 </li>
                 <li>
                   You can re-run setup later from Settings if you decline now.

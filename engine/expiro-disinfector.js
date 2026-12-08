@@ -1,7 +1,7 @@
 /**
  * engine/expiro-disinfector.js
  *
- * Expiro remediation for GSM Shield AV.
+ * Expiro remediation for AI Shield AV.
  *
  * POLICY (v3, 2026-10-22)
  * -----------------------
@@ -198,7 +198,7 @@ class ExpiroDisinfector {
         action: 'system_protected',
         filePath,
         isCritical: true,
-        error: 'Protected Windows component cannot be modified by GSM Shield.',
+        error: 'Protected Windows component cannot be modified by AI Shield.',
         recommendation: 'From an elevated prompt run "DISM /Online /Cleanup-Image /RestoreHealth" and then "sfc /scannow". ' +
           'If the component store copy is also infected, use a repair install from verified Microsoft media. See research/DISINFECTION_PROCEDURE.md.',
         timestamp: new Date().toISOString(),

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This plan follows the exploratory bugfix workflow for the `defender-replacement` bug: Windows Defender is never effectively disabled after installing GSM Shield AV. Tests are written BEFORE the fix — a **Property 1: Bug Condition** exploration test (must FAIL on unfixed code) and **Property 2: Preservation** tests (must PASS on unfixed code) — then the fix is applied across `disable-defender.ps1`, `electron/first-run.js`, and the renderer, and both test sets are re-run to confirm the bug is fixed with no regressions.
+This plan follows the exploratory bugfix workflow for the `defender-replacement` bug: Windows Defender is never effectively disabled after installing AI Shield AV. Tests are written BEFORE the fix — a **Property 1: Bug Condition** exploration test (must FAIL on unfixed code) and **Property 2: Preservation** tests (must PASS on unfixed code) — then the fix is applied across `disable-defender.ps1`, `electron/first-run.js`, and the renderer, and both test sets are re-run to confirm the bug is fixed with no regressions.
 
 ## Tasks
 
@@ -59,7 +59,7 @@ This plan follows the exploratory bugfix workflow for the `defender-replacement`
     - Keep the `Set-MpPreference` real-time/behavior/IOAV changes (Step 2) AND ensure the permanent service disable succeeds so the disable survives auto-re-enable across reboots.
     - Fix exit semantics: return `0` only when `WinDefend Start=4` is verified and Tamper Protection was off; return the tamper-blocked code when gated; return non-zero when the critical service disable could not be verified.
     - _Bug_Condition: isBugCondition(input) — disablesWinDefendAsPlainAdmin(input) OR reliesOnSetMpPreferenceOnly(input) → resultLeavesDefenderActive_
-    - _Expected_Behavior: expectedBehavior — elevate to SYSTEM/TrustedInstaller, `Start=4` verified, MpPreference applied, Defender inactive + GSM Shield active across reboots_
+    - _Expected_Behavior: expectedBehavior — elevate to SYSTEM/TrustedInstaller, `Start=4` verified, MpPreference applied, Defender inactive + AI Shield active across reboots_
     - _Preservation: Property 3 — restore, WSC, ps-runner, first-run bookkeeping unchanged_
     - _Requirements: 2.1, 2.2, 2.6_
 

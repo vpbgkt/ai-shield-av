@@ -130,7 +130,7 @@ Set-Service wuauserv -StartupType Disabled
 **Goal:** Map all infected files without deletion
 
 **Tools Needed:**
-1. ✅ **GSM Shield AV** - Our scanner with ClamAV
+1. ✅ **AI Shield AV** - Our scanner with ClamAV
 2. ⬜ **PE Analysis Tool** - Custom tool to detect Expiro signatures
 3. ⬜ **File Integrity Monitor** - Baseline vs current state
 4. ⬜ **Memory Scanner** - Detect in-memory viral code
@@ -304,7 +304,7 @@ positives). Both fixed.
 **Observation:** Initial documentation created. Comprehensive scan performed.
 
 **Action Items:**
-1. ✅ Run GSM Shield full system scan — 1,159 infections found
+1. ✅ Run AI Shield full system scan — 1,159 infections found
 2. ✅ Disable Windows Defender to prevent file deletion
 3. ✅ Collect samples of infected files
 4. ✅ Begin static analysis

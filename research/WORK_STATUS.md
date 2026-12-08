@@ -1,9 +1,9 @@
 > **SUPERSEDED (2026-10-22).** This document predates the validated analysis. Its detection results and any "clean" conclusions relied on heuristics that score real Expiro infections at 0, and its advice to keep Windows Defender disabled is withdrawn. Read [EXPIRO_INCIDENT_2026-10-22.md](EXPIRO_INCIDENT_2026-10-22.md), [EXPIRO_TECHNICAL_REFERENCE.md](EXPIRO_TECHNICAL_REFERENCE.md) and [DISINFECTION_PROCEDURE.md](DISINFECTION_PROCEDURE.md) first.
 
-# GSM Shield AV - Expiro Protection: Work Status Log
+# AI Shield AV - Expiro Protection: Work Status Log
 
 **Last Updated**: October 18, 2026 - 23:05 IST  
-**Author**: GSM Shield AV Development Team  
+**Author**: AI Shield AV Development Team  
 **Status**: GREEN - v2 ENGINE DEPLOYED + FULL SCAN COMPLETE
 
 ---
@@ -108,7 +108,7 @@ to only flag files with genuine Expiro indicators (suspicious sections like
 ## 🏗️ Architecture (Current)
 
 ```
-GSM Shield AV — Expiro Protection Stack
+AI Shield AV — Expiro Protection Stack
 ═══════════════════════════════════════
 
 ┌─────────────────────────────────────┐
@@ -190,8 +190,8 @@ GSM Shield AV — Expiro Protection Stack
 - [x] Verified production UI build with Vite: compiled successfully in 3.36s with zero errors
 - [x] Developed `research/tools/safe-restore-quarantine.js` (audits quarantine with v2 engine)
 - [x] Executed live quarantine restoration: 947 files verified clean (81.6%), 648 restored, 297 already present, 158 true threats safely locked in quarantine
-- [x] Implemented PE Surgical Disinfection in `engine/expiro-disinfector.js` with automated pre-disinfection backups (`C:\GSMShield\Backups`)
-- [x] Built and deployed official GSM Shield CLI tool (`bin/gsmshield.js` / `npm run cli`) with scan, disinfect, clean-system, and memory-hunt commands
+- [x] Implemented PE Surgical Disinfection in `engine/expiro-disinfector.js` with automated pre-disinfection backups (`C:\AIShield\Backups`)
+- [x] Built and deployed official AI Shield CLI tool (`bin/aishield.js` / `npm run cli`) with scan, disinfect, clean-system, and memory-hunt commands
 - [x] Validated live surgical disinfection on infected binaries: safely restored OEP and trimmed overlays, reducing threat scores to clean levels without program corruption
 
 ### Short-term (Priority 2)

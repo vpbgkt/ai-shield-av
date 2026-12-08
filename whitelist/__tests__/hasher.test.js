@@ -133,7 +133,7 @@ describe('hashFile', () => {
   // -------------------------------------------------------------------------
 
   test('rejects with "File not found" for a non-existent path', async () => {
-    const missing = path.join(os.tmpdir(), 'this-file-does-not-exist-gsm-shield-av.bin');
+    const missing = path.join(os.tmpdir(), 'this-file-does-not-exist-ai-shield-av.bin');
     await expect(hashFile(missing)).rejects.toThrow(`File not found: ${missing}`);
   });
 

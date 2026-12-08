@@ -1,7 +1,7 @@
 /**
  * backend/__tests__/routes.property.test.js
  *
- * Property-based tests for GSM Shield AV backend routes.
+ * Property-based tests for AI Shield AV backend routes.
  *
  * Property 17 — Validates: Requirements 24.1
  *   Any GET /whitelist without a valid `Authorization: Bearer test-key` → 401.

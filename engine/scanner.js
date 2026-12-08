@@ -145,7 +145,7 @@ async function scan(targetPath, { onProgress, onThreat, signal, excludeDirs } = 
         cancelled: false,
         error: true,
         integrityFailure: true,
-        errorMessage: `Scanner binary failed integrity check: ${integrity.reason}. Reinstall GSM Shield from a verified build.`
+        errorMessage: `Scanner binary failed integrity check: ${integrity.reason}. Reinstall AI Shield from a verified build.`
       });
       return;
     }

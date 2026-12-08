@@ -3,7 +3,7 @@
 /**
  * electron/first-run.js
  *
- * First-run setup orchestrator for GSM Shield AV.
+ * First-run setup orchestrator for AI Shield AV.
  *
  * Responsibilities:
  *   1. Check the `first_run_complete` setting - if already done, return early.
@@ -27,14 +27,14 @@ const os = require('os');
 // ─── Paths ────────────────────────────────────────────────────────────────────
 
 /**
- * Resolve the AppData/GSMShieldAV directory, matching database/init.js logic.
+ * Resolve the AppData/AIShieldAV directory, matching database/init.js logic.
  * @returns {string}
  */
 function resolveAppDataDir() {
   try {
     const { app } = require('electron');
     if (app && typeof app.getPath === 'function') {
-      return path.join(app.getPath('appData'), 'GSMShieldAV');
+      return path.join(app.getPath('appData'), 'AIShieldAV');
     }
   } catch (_) {
     // Not running inside Electron (e.g. tests)
@@ -42,7 +42,7 @@ function resolveAppDataDir() {
   const appData =
     process.env.APPDATA ||
     path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(appData, 'GSMShieldAV');
+  return path.join(appData, 'AIShieldAV');
 }
 
 /**
@@ -86,7 +86,7 @@ const TAMPER_SETTINGS_PATH =
 // ─── Logging ──────────────────────────────────────────────────────────────────
 
 /**
- * Append a timestamped error line to AppData/GSMShieldAV/error.log.
+ * Append a timestamped error line to AppData/AIShieldAV/error.log.
  * Never throws.
  *
  * @param {string} message
@@ -326,7 +326,7 @@ async function runFirstRunSetup(mainWindow) {
     );
   }
 
-  // ── Step 2: Register GSM Shield AV with WSC (Requirements 21.2-21.4) ──────
+  // ── Step 2: Register AI Shield AV with WSC (Requirements 21.2-21.4) ──────
   steps.push(
     await runStep(SCRIPT_REGISTER_WSC, 'register-wsc')
   );

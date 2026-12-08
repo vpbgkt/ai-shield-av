@@ -1,5 +1,5 @@
 /**
- * scripts/build.js — Three-stage build orchestrator for GSM Shield AV
+ * scripts/build.js — Three-stage build orchestrator for AI Shield AV
  *
  * Stages:
  *   Stage 1 (Req 23.1): Build React renderer with Vite
@@ -12,7 +12,7 @@
  *
  *   Stage 3 (Req 23.3): Compile installer with Inno Setup 6
  *                        iscc installer/setup.iss
- *                        Output: dist/installer/GSMShieldAV-Setup.exe
+ *                        Output: dist/installer/AIShieldAV-Setup.exe
  *
  * CLI flags:
  *   --stage1   Run Stage 1 only
@@ -164,7 +164,7 @@ function stage2() {
 function stage3() {
   printHeader('Stage 3 — Compile installer (Inno Setup 6)');
 
-  const outputExe = path.join(ROOT_DIR, 'dist', 'installer', 'GSMShieldAV-Setup.exe');
+  const outputExe = path.join(ROOT_DIR, 'dist', 'installer', 'AIShieldAV-Setup.exe');
   const isccCmd = getIsccCmd();
 
   if (!isccCmd) {
@@ -187,7 +187,7 @@ function stage3() {
 
   if (fs.existsSync(outputExe)) {
     const stat = fs.statSync(outputExe);
-    console.log(`\n[Stage 3 DONE] GSM Shield AV Installer ready at:\n  ${outputExe} (${(stat.size / 1024 / 1024).toFixed(2)} MB)\n`);
+    console.log(`\n[Stage 3 DONE] AI Shield AV Installer ready at:\n  ${outputExe} (${(stat.size / 1024 / 1024).toFixed(2)} MB)\n`);
   }
 }
 
@@ -210,7 +210,7 @@ function main() {
   const runStage3 = args.includes('--stage3');
   const runAll = !runStage1 && !runStage2 && !runStage3;
 
-  console.log('GSM Shield AV — Build Pipeline');
+  console.log('AI Shield AV — Build Pipeline');
   console.log(`Working directory: ${ROOT_DIR}`);
 
   if (runAll) {

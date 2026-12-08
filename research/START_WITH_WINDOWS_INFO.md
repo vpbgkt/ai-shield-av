@@ -24,7 +24,7 @@ Windows services cannot be installed without administrator rights, which causes 
 **No, this is NOT critical for your infection situation!**
 
 ### What You Have NOW (Working):
-- ✅ **Real-time protection** (active while GSM Shield AV is running)
+- ✅ **Real-time protection** (active while AI Shield AV is running)
 - ✅ **Expiro detection** (6-layer heuristics)
 - ✅ **Auto-quarantine** (automatic threat removal)
 - ✅ **File system monitoring** (C:\Users, C:\Program Files)
@@ -34,14 +34,14 @@ Windows services cannot be installed without administrator rights, which causes 
 - 🔄 Protection starts automatically at Windows startup
 - 🔄 Service runs with SYSTEM privileges (more comprehensive protection)
 
-**For now:** Keep GSM Shield AV running (minimized is fine), and you have full protection!
+**For now:** Keep AI Shield AV running (minimized is fine), and you have full protection!
 
 ## Workaround Options
 
 ### Option 1: Run as Administrator (Recommended)
 
-1. **Close GSM Shield AV** completely
-2. **Right-click** on `dist\win-unpacked\GSM Shield AV.exe`
+1. **Close AI Shield AV** completely
+2. **Right-click** on `dist\win-unpacked\AI Shield AV.exe`
 3. Select **"Run as administrator"**
 4. Open Settings → System
 5. Try toggling "Start with Windows" again
@@ -50,23 +50,23 @@ This should allow the Windows service to be installed.
 
 ### Option 2: Add to Startup Folder (Simple Alternative)
 
-Instead of a Windows service, add GSM Shield AV to your user startup:
+Instead of a Windows service, add AI Shield AV to your user startup:
 
 ```powershell
 # Create shortcut in Startup folder
 $WshShell = New-Object -ComObject WScript.Shell
-$Shortcut = $WshShell.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\GSM Shield AV.lnk")
-$Shortcut.TargetPath = "$PWD\dist\win-unpacked\GSM Shield AV.exe"
+$Shortcut = $WshShell.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\AI Shield AV.lnk")
+$Shortcut.TargetPath = "$PWD\dist\win-unpacked\AI Shield AV.exe"
 $Shortcut.WorkingDirectory = "$PWD\dist\win-unpacked"
 $Shortcut.Save()
 ```
 
-This makes GSM Shield AV start when you log in (similar effect, doesn't require admin).
+This makes AI Shield AV start when you log in (similar effect, doesn't require admin).
 
 ### Option 3: Ignore for Now (Easiest)
 
 Since you have active protection RIGHT NOW:
-- Keep GSM Shield AV running (just minimize it)
+- Keep AI Shield AV running (just minimize it)
 - Focus on cleaning the remaining infections
 - Deal with "Start with Windows" after the system is fully clean
 
@@ -78,8 +78,8 @@ The code tries to create a Windows service using `node-windows`:
 
 ```javascript
 const svc = new Service({
-  name: 'GSM Shield AV Monitor',
-  description: 'GSM Shield AV real-time file-system protection service',
+  name: 'AI Shield AV Monitor',
+  description: 'AI Shield AV real-time file-system protection service',
   script: path.join(__dirname, '..', '..', 'monitor', 'service-wrapper.js'),
 });
 svc.install(); // <-- Fails without admin rights
@@ -94,11 +94,11 @@ I've improved error handling so:
 - ✅ The setting still gets saved (even though service registration fails)
 - ✅ The UI doesn't crash or show an error dialog
 
-**After restarting GSM Shield AV** (which you just did), the error should be **gone** or at least less intrusive.
+**After restarting AI Shield AV** (which you just did), the error should be **gone** or at least less intrusive.
 
 ## Testing the Fix
 
-1. **Open GSM Shield AV** (should be running already)
+1. **Open AI Shield AV** (should be running already)
 2. Go to **Settings → System**
 3. Try toggling **"Start with Windows"**
 
@@ -121,7 +121,7 @@ I've improved error handling so:
 **Priority 3: Enable Auto-Start** (Optional, after cleanup)
 - Try running as administrator
 - OR use startup folder workaround
-- OR just keep GSM Shield AV running
+- OR just keep AI Shield AV running
 
 ## Summary
 

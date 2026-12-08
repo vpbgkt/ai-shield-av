@@ -29,7 +29,7 @@ const MAX_USER_ENTRIES_UNLICENSED = 10;
  * In production, this should be configured via environment variable.
  * Requirement 5.1: POST to backend /submissions endpoint.
  */
-const BACKEND_URL = process.env.BACKEND_URL || 'https://gsm-shield-backend.example.com';
+const BACKEND_URL = process.env.BACKEND_URL || 'https://ai-shield-backend.example.com';
 const SUBMISSIONS_ENDPOINT = '/submissions';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

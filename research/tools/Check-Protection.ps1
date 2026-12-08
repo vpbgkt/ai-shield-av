@@ -1,14 +1,14 @@
 #!/usr/bin/env pwsh
-# Check and enable GSM Shield AV protection settings by reading SQLite database
+# Check and enable AI Shield AV protection settings by reading SQLite database
 
-$dbPath = Join-Path $env:APPDATA "GSMShieldAV\gsm-shield.db"
+$dbPath = Join-Path $env:APPDATA "AIShieldAV\ai-shield.db"
 
-Write-Host "`n=== GSM Shield AV Protection Check ===" -ForegroundColor Cyan
+Write-Host "`n=== AI Shield AV Protection Check ===" -ForegroundColor Cyan
 Write-Host "Database: $dbPath`n" -ForegroundColor Gray
 
 if (-not (Test-Path $dbPath)) {
     Write-Host "ERROR: Database not found" -ForegroundColor Red
-    Write-Host "GSM Shield AV may not have been started yet.`n" -ForegroundColor Yellow
+    Write-Host "AI Shield AV may not have been started yet.`n" -ForegroundColor Yellow
     exit 1
 }
 
@@ -52,7 +52,7 @@ if ($content -match "monitored_paths") {
 }
 
 Write-Host "`nRecommendation:" -ForegroundColor Cyan
-Write-Host "  1. Open GSM Shield AV interface" -ForegroundColor Gray
+Write-Host "  1. Open AI Shield AV interface" -ForegroundColor Gray
 Write-Host "  2. Go to Settings page" -ForegroundColor Gray
 Write-Host "  3. Toggle 'Real-Time Protection' to ON (blue)" -ForegroundColor Gray
 Write-Host "  4. Toggle 'Auto-Quarantine' to ON (blue)" -ForegroundColor Gray

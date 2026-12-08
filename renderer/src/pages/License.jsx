@@ -8,7 +8,7 @@
  *  - Activation form: license key input + Activate button (19.2)
  *  - Activation feedback: success/failure messages via IPC (19.3, 19.4)
  *  - Deactivate link: removes machine from license (19.5)
- *  - Purchase link: opens https://gsmshield.app/pricing in browser (19.6)
+ *  - Purchase link: opens https://aishield.app/pricing in browser (19.6)
  *  - Feature gates: shows which features are locked when inactive (19.1)
  */
 
@@ -341,7 +341,7 @@ export default function License() {
             </p>
           </div>
           <button
-            onClick={() => openExternal('https://gsmshield.app/pricing')}
+            onClick={() => openExternal('https://aishield.app/pricing')}
             className="shrink-0 flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 transition-colors py-2 px-4 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             Get a License

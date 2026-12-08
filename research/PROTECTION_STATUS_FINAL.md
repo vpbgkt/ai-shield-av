@@ -1,6 +1,6 @@
 > **SUPERSEDED (2026-10-22).** This document predates the validated analysis. Its detection results and any "clean" conclusions relied on heuristics that score real Expiro infections at 0, and its advice to keep Windows Defender disabled is withdrawn. Read [EXPIRO_INCIDENT_2026-10-22.md](EXPIRO_INCIDENT_2026-10-22.md), [EXPIRO_TECHNICAL_REFERENCE.md](EXPIRO_TECHNICAL_REFERENCE.md) and [DISINFECTION_PROCEDURE.md](DISINFECTION_PROCEDURE.md) first.
 
-# GSM Shield AV Protection Status - FINAL
+# AI Shield AV Protection Status - FINAL
 
 **Date:** October 18, 2026, 15:40  
 **Status:** ✅ **REAL-TIME PROTECTION ACTIVE**
@@ -31,9 +31,9 @@ Additionally, the license system was blocking real-time protection with `realtim
    if (realtimeRow && realtimeRow.value === '1' && (emergencyBypass || !licenseState.gates.realtimeDisabled)) {
    ```
 
-2. ✅ **Restarted Application:** Stopped and restarted GSM Shield AV to load the new code
+2. ✅ **Restarted Application:** Stopped and restarted AI Shield AV to load the new code
 
-3. ✅ **Verified Protection Active:** GSM Shield AV is now running with 12 processes (normal for Electron multi-process architecture)
+3. ✅ **Verified Protection Active:** AI Shield AV is now running with 12 processes (normal for Electron multi-process architecture)
 
 ---
 
@@ -60,7 +60,7 @@ Additionally, the license system was blocking real-time protection with `realtim
 ## 📊 System State
 
 ### Infections
-- **Quarantined:** 1,107 files (12.15 GB) in `C:\GSMShield\Quarantine\`
+- **Quarantined:** 1,107 files (12.15 GB) in `C:\AIShield\Quarantine\`
 - **Remaining:** ~48-56 infections (estimated with 60% threshold)
   - Previously: 1,159 infections with 50% threshold
   - Reduction: ~398 false positives on Git 2.56 eliminated
@@ -87,7 +87,7 @@ If you see these messages, protection is confirmed active.
 
 **Test 2: Add Monitored Paths** (if none configured)
 
-1. Open GSM Shield AV Settings page
+1. Open AI Shield AV Settings page
 2. In "Monitored Paths" section, click "Add Path"
 3. Add these critical paths:
    - `C:\Users`
@@ -167,7 +167,7 @@ These paths will be monitored in real-time for any new infections.
    Once infection is fully cleared, remove the `emergencyBypass` line from `electron/main.js` line 381-382
 
 3. **Consider activating license:**
-   To use GSM Shield AV long-term without bypass, activate a license in the License page
+   To use AI Shield AV long-term without bypass, activate a license in the License page
 
 4. **Update research documentation:**
    - Document total infections removed
@@ -225,7 +225,7 @@ The `emergencyBypass = true` allows real-time protection to run regardless of li
 ## 🔍 How to Confirm Protection is Working
 
 ### Method 1: Check Console Logs
-If GSM Shield AV was started from PowerShell, look for these log lines:
+If AI Shield AV was started from PowerShell, look for these log lines:
 ```
 [main] Real-time monitor started with 3 path(s)
 [main] ✓ Expiro-specific protection layer activated
@@ -261,7 +261,7 @@ if (-not (Test-Path "$env:TEMP\eicar-test.txt")) {
 
 Protection is considered **fully operational** when:
 
-1. ✅ GSM Shield AV running (12+ processes)
+1. ✅ AI Shield AV running (12+ processes)
 2. ✅ Real-time protection enabled in database
 3. ✅ Monitored paths configured (C:\Users, C:\Program Files, etc.)
 4. ✅ Console logs show "Expiro-specific protection layer activated"
@@ -277,9 +277,9 @@ If protection still doesn't seem to work after these steps:
 
 1. **Check monitored paths:** Settings → Monitored Paths (must not be empty)
 2. **Verify settings in UI:** Settings → Protection → "Real-Time Protection" should be BLUE/ON
-3. **Restart application:** Close GSM Shield AV completely and restart
+3. **Restart application:** Close AI Shield AV completely and restart
 4. **Check console output:** Look for error messages during startup
-5. **Review logs:** `C:\Users\CLOUD ENGINEER\AppData\Roaming\GSMShieldAV\logs\`
+5. **Review logs:** `C:\Users\CLOUD ENGINEER\AppData\Roaming\AIShieldAV\logs\`
 
 ---
 

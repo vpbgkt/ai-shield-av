@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    GSM Shield AV - Expiro File Infector Detector (PowerShell Edition)
+    AI Shield AV - Expiro File Infector Detector (PowerShell Edition)
 
 .DESCRIPTION
     Scans directories for Win32/Expiro.EK!MTB infections using heuristic analysis.
@@ -34,7 +34,7 @@ param(
 
 # Banner
 Write-Host "=" * 70 -ForegroundColor Cyan
-Write-Host "GSM SHIELD AV - EXPIRO DETECTOR v1.0 (PowerShell)" -ForegroundColor Cyan
+Write-Host "AI SHIELD AV - EXPIRO DETECTOR v1.0 (PowerShell)" -ForegroundColor Cyan
 Write-Host "=" * 70 -ForegroundColor Cyan
 Write-Host ""
 
@@ -319,7 +319,7 @@ function Save-Report {
     
     $reportLines = @()
     $reportLines += "================================================================================"
-    $reportLines += "GSM SHIELD AV - EXPIRO DETECTION REPORT"
+    $reportLines += "AI SHIELD AV - EXPIRO DETECTION REPORT"
     $reportLines += "================================================================================"
     $reportLines += ""
     $reportLines += "Scan Date: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"

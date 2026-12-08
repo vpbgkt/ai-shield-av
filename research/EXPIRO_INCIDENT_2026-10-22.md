@@ -18,7 +18,7 @@ evidence in [logs/2026-10-22/](logs/2026-10-22/).
 1. **Why the reinstall did not help.** Infected executables were brought back onto the fresh install. The strongest evidence points at the **Windows installation USB (E:)**: it carried an infected Intel Rapid Storage Technology driver folder (`E:\RST_V19.1.0.1001_PV\RstMwService.exe`) and infected setup programs (`\sources\setuperror.exe`, `\sources\diagtrackrunner.exe`, `\boot\memtest.exe`). The first infected process Defender saw on the new system was `RstMwService.exe` from exactly that driver package, running as a SYSTEM service.
 2. **How it persisted.** Expiro infected Windows **service executables** and switched them from manual/disabled to **automatic** start (event 7040), so they ran as SYSTEM at every boot and infected everything else. `ssh-agent` and `Intel PIE Service` are still infected and still set to start automatically.
 3. **Why it is still spreading now.** `C:\Program Files\Git` is infected. VS Code's Git integration, Claude Code and (since 18:26) GitHub Desktop run `git.exe` every few seconds; each run executes Expiro as the current user, which infects new user-writable executables within seconds. This was observed directly (process log + infected test files).
-4. **The antivirus project was itself a carrier.** The five ClamAV executables committed to this repository on 19 Oct (commit `88d29a0`, also on `origin/main`) are Expiro-infected copies of the official ClamAV 1.5.4 files. GSM Shield runs elevated and starts `clamd.exe` at launch.
+4. **The antivirus project was itself a carrier.** The five ClamAV executables committed to this repository on 19 Oct (commit `88d29a0`, also on `origin/main`) are Expiro-infected copies of the official ClamAV 1.5.4 files. AI Shield runs elevated and starts `clamd.exe` at launch.
 5. **The earlier "system verified clean" conclusions were wrong.** The v2 detector scores real Expiro infections at **0**. Any decision made with it (including "false positive" restores from quarantine) is unreliable.
 6. **Defender's cleanup damaged Windows.** It deleted infected system binaries (`dllhost.exe`, `sppsvc.exe`, `MidiSrv.exe`, `perfhost.exe`, ...) and their service registrations, and failed on most other files (error `0x8007007F`).
 7. **Credential theft is likely.** `%APPDATA%\1c0b060669175429.bin` (12,320 bytes, entropy 7.99, created at first logon) matches the published Expiro stolen-data store.
@@ -90,7 +90,7 @@ The clock was wrong (~+12.5 h) during the first session: InstallDate and the ear
 | `%LOCALAPPDATA%\Claude-Data\...\claude-code\2.1.304`, `2.1.308` | 2 | Claude desktop's Claude Code runtime |
 | `%LOCALAPPDATA%\GitHubDesktop\app-3.6.7\resources\app\git\...` | ≥5 | Installed 18:26 (Defender), not structurally rescanned |
 | `%TEMP%\is-B4N3IB7VVW-uninstall.tmp\_unins.tmp` | 1 | Git uninstaller copy |
-| `gsm-shield\assets\clamav\*.exe` | 0 (deleted) | Re-infected twice after replacement, then removed; restore after remediation |
+| `ai-shield\assets\clamav\*.exe` | 0 (deleted) | Re-infected twice after replacement, then removed; restore after remediation |
 | `D:\Trash\update136.tar` | ≥282 inside | archive, not removed |
 | E: (install USB) | 5 | quarantined by Defender, USB must be re-created |
 

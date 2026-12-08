@@ -3,7 +3,7 @@
 /**
  * electron/tray-manager.js
  *
- * Manages a system-tray `Tray` instance for GSM Shield AV.
+ * Manages a system-tray `Tray` instance for AI Shield AV.
  *
  * State machine
  * ─────────────
@@ -127,7 +127,7 @@ function createTray(win) {
   const initialIcon = loadIcon(ICON_PATHS[currentState]);
   tray = new Tray(initialIcon);
 
-  tray.setToolTip('GSM Shield AV');
+  tray.setToolTip('AI Shield AV');
   tray.setContextMenu(buildContextMenu());
 
   // Clicking the tray icon (left-click on Windows) shows the window

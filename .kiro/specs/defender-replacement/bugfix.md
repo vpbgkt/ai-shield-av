@@ -2,7 +2,7 @@
 
 ## Introduction
 
-After installing GSM Shield AV, Windows Defender remains the active antivirus and is never disabled or replaced. As a result, GSM Shield AV does not become the active real-time protection software on either Windows 10 or Windows 11. This defeats the core promise of the product: that installing it hands real-time protection over to GSM Shield AV.
+After installing AI Shield AV, Windows Defender remains the active antivirus and is never disabled or replaced. As a result, AI Shield AV does not become the active real-time protection software on either Windows 10 or Windows 11. This defeats the core promise of the product: that installing it hands real-time protection over to AI Shield AV.
 
 The root causes, established through prior investigation, are:
 
@@ -12,13 +12,13 @@ The root causes, established through prior investigation, are:
 - Tamper Protection is only warned about; the flow does not detect it, guide the user to turn it off, or block the disable step until it is off. When Tamper Protection is on, changes are silently reverted.
 - The script relies on the `DisableAntiSpyware` group-policy value, which Windows has ignored since Windows 10 version 2004 (2020) and which can trigger a `Trojan:Win32/MpTamperSrvDisableAV` detection.
 
-True Windows Security Center "registered/certified AV" replacement (via Microsoft Virus Initiative membership and PPL/ELAM code-signing certificates) is out of scope — no code-signing certificate is available. The fix therefore implements the "technician workflow": with explicit user consent and proper elevation, disable Defender's active protection (real-time via `Set-MpPreference` plus a permanent `WinDefend` service disable performed by elevating from Administrator to SYSTEM/TrustedInstaller) so GSM Shield AV's own ClamAV-based monitor can act as the active real-time scanner. Uninstall must fully restore Windows Defender, and best-effort WSC provider registration is retained.
+True Windows Security Center "registered/certified AV" replacement (via Microsoft Virus Initiative membership and PPL/ELAM code-signing certificates) is out of scope — no code-signing certificate is available. The fix therefore implements the "technician workflow": with explicit user consent and proper elevation, disable Defender's active protection (real-time via `Set-MpPreference` plus a permanent `WinDefend` service disable performed by elevating from Administrator to SYSTEM/TrustedInstaller) so AI Shield AV's own ClamAV-based monitor can act as the active real-time scanner. Uninstall must fully restore Windows Defender, and best-effort WSC provider registration is retained.
 
 ## Bug Analysis
 
 ### Current Behavior (Defect)
 
-After installation and first run, Windows Defender is not effectively disabled and GSM Shield AV does not become the active real-time scanner.
+After installation and first run, Windows Defender is not effectively disabled and AI Shield AV does not become the active real-time scanner.
 
 1.1 WHEN the installer or first-run setup attempts to permanently disable Defender by setting the `WinDefend` service `Start` value to `4` while running as a plain Administrator THEN the system fails the write with Access Denied because the service registry key is owned by TrustedInstaller, leaving the `WinDefend` service enabled.
 
@@ -30,11 +30,11 @@ After installation and first run, Windows Defender is not effectively disabled a
 
 1.5 WHEN the disable step runs THEN the system writes the `DisableAntiSpyware` group-policy value, which Windows (version 2004+) ignores and which can trigger a `Trojan:Win32/MpTamperSrvDisableAV` detection.
 
-1.6 WHEN the full disable sequence completes on either Windows 10 or Windows 11 THEN the system leaves Windows Defender as the active antivirus and GSM Shield AV is not the active real-time protection software.
+1.6 WHEN the full disable sequence completes on either Windows 10 or Windows 11 THEN the system leaves Windows Defender as the active antivirus and AI Shield AV is not the active real-time protection software.
 
 ### Expected Behavior (Correct)
 
-The fixed flow disables Defender permanently with proper elevation and explicit consent, and makes GSM Shield AV the active real-time scanner.
+The fixed flow disables Defender permanently with proper elevation and explicit consent, and makes AI Shield AV the active real-time scanner.
 
 2.1 WHEN the setup needs to permanently disable the `WinDefend` service THEN the system SHALL elevate from Administrator to SYSTEM/TrustedInstaller (for example via a scheduled task running as SYSTEM), take ownership of the service registry key, and set `Start=4` successfully.
 
@@ -46,7 +46,7 @@ The fixed flow disables Defender permanently with proper elevation and explicit 
 
 2.5 WHEN the disable step runs THEN the system SHALL NOT rely on or write the `DisableAntiSpyware` group-policy value, avoiding the ignored setting and the associated tamper detection.
 
-2.6 WHEN the full disable sequence completes with consent given and Tamper Protection off, on either Windows 10 or Windows 11 THEN the system SHALL leave Windows Defender inactive and GSM Shield AV's ClamAV-based monitor as the active real-time protection software.
+2.6 WHEN the full disable sequence completes with consent given and Tamper Protection off, on either Windows 10 or Windows 11 THEN the system SHALL leave Windows Defender inactive and AI Shield AV's ClamAV-based monitor as the active real-time protection software.
 
 ### Unchanged Behavior (Regression Prevention)
 
@@ -54,7 +54,7 @@ Existing behaviors outside the bug condition must be preserved.
 
 3.1 WHEN the application is uninstalled THEN the system SHALL CONTINUE TO fully restore Windows Defender, including re-enabling the `WinDefend` service, real-time monitoring, scheduled tasks, notifications, and the tray icon.
 
-3.2 WHEN setup runs THEN the system SHALL CONTINUE TO perform best-effort WSC provider registration so GSM Shield AV may appear in the Windows Security Center provider list where possible.
+3.2 WHEN setup runs THEN the system SHALL CONTINUE TO perform best-effort WSC provider registration so AI Shield AV may appear in the Windows Security Center provider list where possible.
 
 3.3 WHEN a PowerShell setup step encounters an error THEN the ps-runner SHALL CONTINUE TO run without throwing, logging the error and allowing remaining steps to proceed.
 

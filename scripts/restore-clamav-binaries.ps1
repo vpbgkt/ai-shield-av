@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   Downloads clamav-1.5.4.win.x64.zip from the official GitHub release, checks its SHA-256
-  against the release digest, extracts the five executables GSM Shield launches directly
+  against the release digest, extracts the five executables AI Shield launches directly
   from the zip in memory, writes them to assets/clamav, and verifies each against
   assets/clamav/clamav-binaries.sha256.json. Needs neither Git nor Node.
 

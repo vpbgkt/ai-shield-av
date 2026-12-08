@@ -1,16 +1,16 @@
 # ============================================================
-# ClamAV Setup Script for GSM Shield AV
+# ClamAV Setup Script for AI Shield AV
 # Automatically downloads and installs ClamAV binaries
 # ============================================================
 
 $ErrorActionPreference = "Stop"
 
-$projectPath = "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield"
+$projectPath = "C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield"
 $tempDir = "$env:USERPROFILE\Downloads\clamav-temp"
 $clamavAssets = "$projectPath\assets\clamav"
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  ClamAV Setup for GSM Shield AV" -ForegroundColor Cyan
+Write-Host "  ClamAV Setup for AI Shield AV" -ForegroundColor Cyan
 Write-Host "============================================================`n" -ForegroundColor Cyan
 
 # Step 1: Create temp directory

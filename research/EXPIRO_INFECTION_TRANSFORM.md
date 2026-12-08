@@ -51,7 +51,7 @@ patched call pointing at freed space and the relocation table destroyed — a br
 
 **Conclusion:** the correct, safe remediation is to **overwrite the infected file with a verified
 clean copy of the same build** (vendor reinstall; DISM/SFC for Windows components), or quarantine
-it. GSM Shield therefore does not attempt in-place repair. This is now backed by byte-level
+it. AI Shield therefore does not attempt in-place repair. This is now backed by byte-level
 evidence from two independent builds, not by assumption.
 
 ### Reproduce

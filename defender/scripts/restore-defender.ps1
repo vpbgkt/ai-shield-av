@@ -1,6 +1,6 @@
 # restore-defender.ps1
 # Reverses all changes made by disable-defender.ps1 and removes
-# GSM Shield AV's WSC registration, fully restoring Windows Defender.
+# AI Shield AV's WSC registration, fully restoring Windows Defender.
 #
 # Called by the Inno Setup uninstaller with -ExecutionPolicy Bypass -NonInteractive.
 #
@@ -20,10 +20,10 @@ $exitCode = 0
 # -- Fixed product GUID - must match register-wsc.ps1 ------------------------
 $PRODUCT_GUID = "{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}"
 $PRODUCT_KEY_NAME = "Av_$PRODUCT_GUID"
-$PRODUCT_DISPLAY_NAME = "GSM Shield AV"
+$PRODUCT_DISPLAY_NAME = "AI Shield AV"
 
 Write-Host "=========================================="
-Write-Host "  GSM Shield AV - Restore Windows Defender"
+Write-Host "  AI Shield AV - Restore Windows Defender"
 Write-Host "=========================================="
 Write-Host ""
 
@@ -32,7 +32,7 @@ Write-Host ""
 # Must run first so the watchdog cannot re-disable Defender while we restore it.
 # ==============================================================================
 Write-Host "--- Step 0: Removing Defender-disable watchdog task ---"
-$WATCHDOG_TASK = "GSMShield_DefenderWatchdog"
+$WATCHDOG_TASK = "AIShield_DefenderWatchdog"
 foreach ($tn in @($WATCHDOG_TASK, "${WATCHDOG_TASK}Boot")) {
     & schtasks.exe /Delete /TN $tn /F 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
@@ -330,9 +330,9 @@ try {
         $providerKey.Close()
 
         if ($removedCount -eq 0) {
-            Write-Host "INFO: No GSM Shield AV WSC registration found (already clean)"
+            Write-Host "INFO: No AI Shield AV WSC registration found (already clean)"
         } else {
-            Write-Host "SUCCESS: Removed $removedCount GSM Shield AV registration(s)"
+            Write-Host "SUCCESS: Removed $removedCount AI Shield AV registration(s)"
         }
     } else {
         Write-Host "INFO: Security Center Provider key not found (nothing to clean up)"

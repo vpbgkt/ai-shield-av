@@ -1,7 +1,7 @@
 /**
  * research/tools/safe-restore-quarantine.js
  *
- * Analyzes all files in C:\GSMShield\Quarantine and restores files that are
+ * Analyzes all files in C:\AIShield\Quarantine and restores files that are
  * structurally clean (engine v3) back to their original installation paths.
  *
  * HISTORICAL NOTE: before 2026-10-22 this script relied on the v2 heuristics,
@@ -19,15 +19,15 @@ const fs = require('fs');
 const path = require('path');
 const { detectExpiroInfection, EXPIRO_SIGNATURES } = require('../../engine/expiro-detector');
 
-const QUARANTINE_DIR = 'C:\\GSMShield\\Quarantine';
+const QUARANTINE_DIR = 'C:\\AIShield\\Quarantine';
 const LOG_FILE = path.join(QUARANTINE_DIR, 'quarantine_log.txt');
-const RESTORE_LOG = 'C:\\GSMShield\\restored_log.txt';
+const RESTORE_LOG = 'C:\\AIShield\\restored_log.txt';
 
 const isDryRun = !process.argv.includes('--restore');
 
 async function run() {
   console.log('=====================================================================');
-  console.log(' GSM SHIELD AV — SAFE QUARANTINE RESTORATION AUDIT (ENGINE v2)');
+  console.log(' AI SHIELD AV — SAFE QUARANTINE RESTORATION AUDIT (ENGINE v2)');
   console.log(` Mode: ${isDryRun ? 'DRY-RUN (Simulating restoration)' : 'LIVE RESTORATION'}`);
   console.log('=====================================================================\n');
 

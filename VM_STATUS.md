@@ -1,4 +1,4 @@
-# GSM Shield AV — VM Test Status Log
+# AI Shield AV — VM Test Status Log
 
 Live progress log for testing the Defender-replacement + WSC-registration flow
 directly on the Windows 10 test VM (VMware Workstation).
@@ -9,7 +9,7 @@ directly on the Windows 10 test VM (VMware Workstation).
 - **Guest VM**: Windows 10 22H2 (build 19045), user `windwos pc` (elevated for guest ops).
 - **Guest tooling**: node / npm / git are **NOT** installed → building happens on the host,
   scripts/artifacts are copied into the VM for testing.
-- **Rollback**: VMware snapshot + `git pull` from https://github.com/vpbgkt/gsm-shield.git
+- **Rollback**: VMware snapshot + `git pull` from https://github.com/vpbgkt/ai-shield-av.git
 
 ## Dev loop
 
@@ -28,7 +28,7 @@ Captured before any script run:
 - `Defender AntivirusEnabled: True`, `AMServiceEnabled: True`
 - `WinDefend Start value: 2` (auto-start — service still active)
 - WSC AntiVirusProduct: only `Windows Defender` (state 401664)
-- GSM Shield AV **not installed**
+- AI Shield AV **not installed**
 
 ## Change / test history
 
@@ -41,7 +41,7 @@ Captured before any script run:
 | 4 | 2026-08-15 | **Rebooted VM and re-checked state** | **PASS — disable survives reboot.** WinDefend/WdNisSvc/WdFilter/WdBoot Start=4; `Get-MpComputerStatus` now FAILS ("general error") = WinDefend service did not start = Defender inactive. This is the intended success signal. |
 | 5 | 2026-08-15 | Checked what Windows Security still shows (SecurityCenter2) | Even with service disabled, `SecurityCenter2` STILL lists "Windows Defender" (productState 397568) shown as off → user would still see Defender nagging. Decision: hide the UI. |
 | 6 | 2026-08-15 | Added Step 7 to disable-defender.ps1: hide Virus & threat protection area (`UILockdown=1`), hide WS tray, remove SecurityHealth auto-start. Added matching undo to restore-defender.ps1. Ran in VM. | **PASS** — `UILockdown=1`, `DisableNotifications=1`, SecurityHealth Run value removed. Defender engine disabled AND its Windows Security page hidden. Reversible via restore-defender.ps1. |
-| 7 | 2026-08-15 | Added auto-re-enable WATCHDOG: new `enforce-defender-disabled.ps1` + Step 8 in disable-defender.ps1 registering two SYSTEM scheduled tasks (`GSMShield_DefenderWatchdog` every 30 min, `..._Boot` at startup). Removal added to restore Step 0. | Fixed two false starts (Register-ScheduledTask `TimeSpan::MaxValue`; schtasks `/RI`+`/SC ONSTART` conflict). Switched to two schtasks tasks. **Both register (Ready).** |
+| 7 | 2026-08-15 | Added auto-re-enable WATCHDOG: new `enforce-defender-disabled.ps1` + Step 8 in disable-defender.ps1 registering two SYSTEM scheduled tasks (`AIShield_DefenderWatchdog` every 30 min, `..._Boot` at startup). Removal added to restore Step 0. | Fixed two false starts (Register-ScheduledTask `TimeSpan::MaxValue`; schtasks `/RI`+`/SC ONSTART` conflict). Switched to two schtasks tasks. **Both register (Ready).** |
 | 8 | 2026-08-15 | **End-to-end watchdog test**: injected drift (WinDefend Start=2), triggered the SYSTEM task via `schtasks /Run` | **PASS** — task restored WinDefend + all driver services to Start=4; watchdog log confirms "DONE: Defender disable re-enforced." Auto-re-enable protection works. |
 | 9 | 2026-08-15 | Reboot test of BOOT watchdog (drift injected before reboot) | **Found real bug**: boot task ran as SYSTEM but FAILED to re-disable WinDefend while it was running (fixed the 4 driver services only). Root cause: enforce script used file-only `takeown`/`icacls` (no-ops on registry) + took ownership as Administrators (blocked on a running WinDefend). |
 | 10 | 2026-08-15 | Fixed enforce script: take ownership as **LocalSystem** + drop file-only takeown/icacls; tested against running WinDefend (Start=2) | **PASS** — re-disabled WinDefend to Start=4 while the service was Running. |
@@ -61,7 +61,7 @@ Captured before any script run:
 
 ## Strategy decision (per product owner)
 
-- **No code signing.** Therefore "show GSM Shield as the AV in Windows Security" is
+- **No code signing.** Therefore "show AI Shield as the AV in Windows Security" is
   NOT achievable (Windows requires an Authenticode/MVI-signed binary). Goal changed to:
   **fully neutralize Defender + hide it from the user's view.**
 - Target users are GSM technicians whose drivers/flash tools are blocked by Defender;

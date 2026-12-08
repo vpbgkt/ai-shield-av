@@ -4,11 +4,11 @@ const path = require('path');
 const os = require('os');
 
 // Non-secret constant salt (part of key derivation, not the scrypt salt)
-const APP_SALT = 'gsm-shield-av-2024';
+const APP_SALT = 'ai-shield-av-2024';
 
 // License storage path
 function getLicenseStorePath() {
-  const appDataDir = path.join(os.homedir(), 'AppData', 'Roaming', 'GSMShieldAV');
+  const appDataDir = path.join(os.homedir(), 'AppData', 'Roaming', 'AIShieldAV');
   
   // Ensure directory exists
   if (!fs.existsSync(appDataDir)) {
@@ -26,7 +26,7 @@ function getLicenseStorePath() {
 function deriveKey(machineFingerprint) {
   const material = machineFingerprint + APP_SALT;
   // Use scryptSync with fixed salt for deterministic key derivation
-  return crypto.scryptSync(material, 'gsm-shield-salt', 32);
+  return crypto.scryptSync(material, 'ai-shield-salt', 32);
 }
 
 /**

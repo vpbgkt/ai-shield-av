@@ -1,9 +1,9 @@
 # Test Expiro Removal - Quarantine 10 Files Only
-# GSM Shield AV - October 3, 2026
+# AI Shield AV - October 3, 2026
 # Safe testing before full removal
 
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host " GSM SHIELD AV - TEST REMOVAL (10 FILES ONLY)" -ForegroundColor Cyan
+Write-Host " AI SHIELD AV - TEST REMOVAL (10 FILES ONLY)" -ForegroundColor Cyan
 Write-Host "=====================================================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "[i] This will quarantine only 10 infected files for testing" -ForegroundColor Yellow
@@ -11,7 +11,7 @@ Write-Host "[i] System impact will be minimal and reversible" -ForegroundColor Y
 Write-Host ""
 
 # Create quarantine directory
-$quarantineDir = "C:\GSMShield\Quarantine\Test"
+$quarantineDir = "C:\AIShield\Quarantine\Test"
 if (!(Test-Path $quarantineDir)) {
     New-Item -ItemType Directory -Path $quarantineDir -Force | Out-Null
     Write-Host "Created test quarantine directory: $quarantineDir" -ForegroundColor Green

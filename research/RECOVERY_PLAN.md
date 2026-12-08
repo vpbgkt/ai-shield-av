@@ -32,7 +32,7 @@ Activate emergency recovery if:
 - [ ] **Critical Data Backed Up**
   - Documents folder
   - Desktop files
-  - Project files (C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield\)
+  - Project files (C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield\)
   - Browser bookmarks/passwords
   - Email data (if local)
 
@@ -258,14 +258,14 @@ robocopy C:\Windows.old\Windows\System32 C:\Windows\System32 *.* /E /XO
 
 ### Before Any Risky Operation, Backup:
 
-**GSM Shield AV Project:**
+**AI Shield AV Project:**
 ```
-C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield\
+C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\ai-shield\
 ```
 
 **Database:**
 ```
-%APPDATA%\GSMShieldAV\gsm-shield.db
+%APPDATA%\AIShieldAV\ai-shield.db
 ```
 
 **Research Files:**
@@ -275,12 +275,12 @@ C:\Users\CLOUD ENGINEER\Desktop\premium-vibe\gsm-shield\
 
 **Configuration:**
 ```
-%APPDATA%\GSMShieldAV\*.json
+%APPDATA%\AIShieldAV\*.json
 ```
 
 **Quarantined Files (for analysis):**
 ```
-%APPDATA%\GSMShieldAV\quarantine\
+%APPDATA%\AIShieldAV\quarantine\
 ```
 
 ---
@@ -293,7 +293,7 @@ After recovering the system:
 - [ ] Test critical applications (browser, file explorer)
 - [ ] Check for remaining infections
   ```powershell
-  # Run GSM Shield full scan
+  # Run AI Shield full scan
   # OR use Windows Defender offline scan
   ```
 - [ ] Restore backed-up data
@@ -330,7 +330,7 @@ After recovering the system:
    - Email attachment?
    - **Block that vector**
 
-5. **Install GSM Shield with Real-Time Protection**
+5. **Install AI Shield with Real-Time Protection**
    - Our AV now has working real-time monitoring
    - Will catch Expiro during file modification
 

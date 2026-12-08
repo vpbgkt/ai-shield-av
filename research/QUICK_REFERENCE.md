@@ -70,7 +70,7 @@ Start-Service wuauserv
 
 ### Identify Infected File
 ```powershell
-# Scan with GSM Shield or check manually
+# Scan with AI Shield or check manually
 # Look for:
 #   - Unusual file size increase
 #   - Recent modification date

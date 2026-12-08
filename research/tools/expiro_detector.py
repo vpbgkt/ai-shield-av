@@ -246,7 +246,7 @@ class ExpiroDetector:
         """
         with open(output_file, 'w', encoding='utf-8') as f:
             f.write("=" * 80 + "\n")
-            f.write("GSM SHIELD AV - EXPIRO DETECTION REPORT\n")
+            f.write("AI SHIELD AV - EXPIRO DETECTION REPORT\n")
             f.write("=" * 80 + "\n\n")
             
             f.write(f"Scan Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
@@ -290,7 +290,7 @@ class ExpiroDetector:
 def main():
     """Main entry point"""
     print("=" * 60)
-    print("GSM SHIELD AV - EXPIRO DETECTOR v1.0")
+    print("AI SHIELD AV - EXPIRO DETECTOR v1.0")
     print("=" * 60)
     
     if len(sys.argv) < 2:
