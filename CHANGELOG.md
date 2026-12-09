@@ -62,6 +62,8 @@ First beta for testers.
 - Version is shown in the sidebar and set only in `package.json`.
 
 ### Fixed
+- The installer shipped the ClamAV engine and signatures twice; it is now about
+  206 MB instead of 371 MB (LZMA2 compression plus the duplicate removed).
 - Defender was disabled even when the consent prompt was never answered; now only
   an explicit "Agree" (or the installer checkbox) counts.
 - Uninstall no longer removes Defender policies on PCs where AI Shield never

@@ -18,7 +18,10 @@ files:
   - defender/**/*
   - database/**/*
   - config/**/*
-  - assets/**/*
+  # Only the icons: ClamAV ships once, via extraResources (resources/clamav),
+  # which is the copy the engine uses (process.resourcesPath). Including
+  # assets/clamav here too put ~180 MB of it in the installer twice.
+  - assets/icons/**/*
   - renderer/dist/**/*
   - package.json
   - "!renderer/src/**/*"
@@ -26,11 +29,10 @@ files:
   - "!**/*.test.js"
   - "!**/__tests__/**/*"
 
-# Unpack ClamAV binaries and PowerShell scripts from the ASAR archive
-# so they can be executed directly as native processes.
+# Unpack PowerShell scripts from the ASAR archive so they can be executed
+# directly (ClamAV is not in the ASAR at all: see extraResources).
 # Also unpack better-sqlite3 native module (.node file cannot be loaded from inside ASAR)
 asarUnpack:
-  - "assets/clamav/**/*"
   - "defender/scripts/**/*"
   - "node_modules/better-sqlite3/**/*"
   - "node_modules/bindings/**/*"

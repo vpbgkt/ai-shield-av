@@ -71,8 +71,11 @@ VersionInfoCompany={#AppPublisher}
 VersionInfoDescription={#AppName} Setup
 
 ; ---- Compression ----
-Compression=zip
-SolidCompression=no
+; LZMA2 solid: 206 MB vs 244 MB with zip (measured 2026-12-10), ~1.5 min more
+; per build. Most of the rest is ClamAV signatures (already compressed) and
+; Electron; downloading signatures at install time is the next big saving.
+Compression=lzma2/max
+SolidCompression=yes
 
 ; ---- Wizard appearance (Req 22.2) ----
 WizardStyle=modern
