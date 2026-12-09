@@ -13,6 +13,14 @@
 // Mock the DB module before requiring app so routes get the mock pool
 jest.mock('../db', () => ({ pool: { query: jest.fn() } }));
 
+// These tests send many requests from one IP; rate limiting has its own test.
+process.env.RATE_LIMIT_WHITELIST_PER_MIN = '100000';
+process.env.RATE_LIMIT_SUBMISSIONS_PER_MIN = '100000';
+// GET /whitelist only answers when it can sign the response (throwaway test key).
+const { generateKeyPair } = require('../../engine/signed-feed');
+const TEST_SIGNING = generateKeyPair();
+process.env.WHITELIST_SIGNING_KEY = TEST_SIGNING.privateKeyPem;
+process.env.WHITELIST_SIGNING_KEY_ID = 'wl-test';
 const request = require('supertest');
 const app     = require('../server');
 const { pool } = require('../db');
@@ -38,15 +46,33 @@ function authHeader() {
 // ===========================================================================
 
 describe('GET /whitelist', () => {
-  it('1. returns 200 with empty array when DB has no rows', async () => {
-    pool.query.mockResolvedValueOnce({ rows: [] });
+  it('1. returns 200 with a signed feed the app can verify', async () => {
+    pool.query.mockResolvedValueOnce({
+      rows: [{ hash: VALID_HASH, name: 'Odin3', vendor: 'Samsung', verified: 1, source: 'cloud' }],
+    });
 
     const res = await request(app)
       .get('/whitelist')
       .set(authHeader());
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual([]);
+    // Verified with the APP's verifier: backend signer and client must agree.
+    const { verifyEnvelope } = require('../../engine/signed-feed');
+    const payload = verifyEnvelope(res.body, { 'wl-test': TEST_SIGNING.publicKey }, { type: 'whitelist' });
+    expect(payload.entries).toEqual([{ hash: VALID_HASH, name: 'Odin3', vendor: 'Samsung' }]);
+  });
+
+  it('1b. returns 503 and no data when no signing key is configured (fail closed)', async () => {
+    const saved = process.env.WHITELIST_SIGNING_KEY;
+    delete process.env.WHITELIST_SIGNING_KEY;
+    try {
+      const res = await request(app).get('/whitelist').set(authHeader());
+      expect(res.status).toBe(503);
+      expect(res.body).toEqual({ error: 'signing_not_configured' });
+      expect(pool.query).not.toHaveBeenCalled();
+    } finally {
+      process.env.WHITELIST_SIGNING_KEY = saved;
+    }
   });
 
   it('2. returns 500 with Database error when DB throws', async () => {

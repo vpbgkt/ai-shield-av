@@ -17,6 +17,7 @@ files:
   - license/**/*
   - defender/**/*
   - database/**/*
+  - config/**/*
   - assets/**/*
   - renderer/dist/**/*
   - package.json

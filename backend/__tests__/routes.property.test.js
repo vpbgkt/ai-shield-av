@@ -24,6 +24,14 @@
 jest.mock('../db', () => ({ pool: { query: jest.fn() } }));
 
 const fc      = require('fast-check');
+// These tests send many requests from one IP; rate limiting has its own test.
+process.env.RATE_LIMIT_WHITELIST_PER_MIN = '100000';
+process.env.RATE_LIMIT_SUBMISSIONS_PER_MIN = '100000';
+// GET /whitelist only answers when it can sign the response (throwaway test key).
+const { generateKeyPair } = require('../../engine/signed-feed');
+const TEST_SIGNING = generateKeyPair();
+process.env.WHITELIST_SIGNING_KEY = TEST_SIGNING.privateKeyPem;
+process.env.WHITELIST_SIGNING_KEY_ID = 'wl-test';
 const request = require('supertest');
 const app     = require('../server');
 

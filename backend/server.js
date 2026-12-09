@@ -68,8 +68,12 @@ function buildCorsOptions() {
 
 const app = express();
 
-// Parse incoming JSON bodies
-app.use(express.json());
+// Railway (and most hosts) put one proxy in front of the app: trust it so
+// req.ip is the real client address (used by the rate limiter).
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
+
+// Parse incoming JSON bodies (small: the API only takes short JSON)
+app.use(express.json({ limit: '16kb' }));
 
 // Apply CORS middleware
 app.use(cors(buildCorsOptions()));
@@ -94,11 +98,17 @@ app.get('/health', (_req, res) => {
 // Feature routes
 // ---------------------------------------------------------------------------
 
-// GET /whitelist  — returns verified cloud_whitelist entries (task 16.2)
-app.use('/whitelist', require('./routes/whitelist'));
+// Per-IP rate limits. Clients sync the whitelist once a day; submissions are a
+// manual action. Tunable via env for load tests.
+const { rateLimit } = require('./rate-limit');
+const whitelistLimit  = rateLimit({ windowMs: 60_000, max: Number(process.env.RATE_LIMIT_WHITELIST_PER_MIN) || 30 });
+const submissionLimit = rateLimit({ windowMs: 60_000, max: Number(process.env.RATE_LIMIT_SUBMISSIONS_PER_MIN) || 5 });
+
+// GET /whitelist  — returns the signed list of verified cloud_whitelist entries (task 16.2)
+app.use('/whitelist', whitelistLimit, require('./routes/whitelist'));
 
 // POST /submissions — accepts community tool submissions (task 16.3)
-app.use('/submissions', require('./routes/submissions'));
+app.use('/submissions', submissionLimit, require('./routes/submissions'));
 
 // ---------------------------------------------------------------------------
 // 404 handler — must come after all routes

@@ -118,6 +118,47 @@ function entryExists(hash) {
 }
 
 /**
+ * Make the local cloud entries exactly match a verified cloud feed.
+ *
+ * The signed feed is the complete list, so a cloud entry missing from it was
+ * revoked (e.g. a tool later found to be trojanized) and is removed. User and
+ * bundled entries are never touched.
+ *
+ * @param {Array<{hash: string, name: string, vendor?: string, verified?: number}>} entries
+ * @returns {{ added: number, updated: number, removed: number }}
+ */
+function replaceCloudEntries(entries) {
+  const db = getDb();
+  const list = Array.isArray(entries) ? entries : [];
+  const keep = new Set(list.map((e) => e.hash));
+
+  const existing = db.prepare("SELECT hash FROM whitelist WHERE source = 'cloud'").all().map((r) => r.hash);
+  const existingSet = new Set(existing);
+  const remove = db.prepare("DELETE FROM whitelist WHERE hash = ? AND source = 'cloud'");
+  const sourceOf = db.prepare('SELECT source FROM whitelist WHERE hash = ?');
+  const upsert = db.prepare(
+    `INSERT OR REPLACE INTO whitelist (hash, name, vendor, verified, source)
+     VALUES (?, ?, ?, ?, 'cloud')`
+  );
+
+  let added = 0;
+  let updated = 0;
+  let removed = 0;
+  db.transaction(() => {
+    for (const hash of existing) {
+      if (!keep.has(hash)) removed += remove.run(hash).changes;
+    }
+    for (const e of list) {
+      const row = sourceOf.get(e.hash);
+      if (row && row.source === 'user') continue; // the user's own trust decision wins
+      upsert.run(e.hash, e.name, e.vendor || '', e.verified ? 1 : 0);
+      if (existingSet.has(e.hash)) updated++; else added++;
+    }
+  })();
+  return { added, updated, removed };
+}
+
+/**
  * Get the whitelist entry for a hash (who trusted it: bundled, cloud or user).
  *
  * @param {string} hash - SHA-256 hex digest
@@ -198,5 +239,6 @@ module.exports = {
   entryExists,
   getEntry,
   upsertCloudEntries,
+  replaceCloudEntries,
   countUserEntries,
 };

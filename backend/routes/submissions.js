@@ -31,6 +31,7 @@
 
 const { Router } = require('express');
 const { pool }   = require('../db');
+const { isAuthorized } = require('../auth');
 
 const router = Router();
 
@@ -42,13 +43,8 @@ const HASH_RE = /^[0-9a-f]{64}$/;
 // ---------------------------------------------------------------------------
 
 router.post('/', async (req, res) => {
-  // --- Authentication ---
-  const authHeader = req.headers['authorization'] || '';
-  const token      = authHeader.startsWith('Bearer ')
-    ? authHeader.slice(7)   // trim the "Bearer " prefix
-    : null;
-
-  if (!token || token !== process.env.API_KEY) {
+  // --- Authentication (constant-time, ../auth.js) ---
+  if (!isAuthorized(req)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 

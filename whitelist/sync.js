@@ -20,6 +20,20 @@ const http = require('http');
 const { URL } = require('url');
 
 const db = require('./db');
+const { verifyEnvelope } = require('../engine/signed-feed');
+
+/**
+ * Public keys that may sign the cloud whitelist (config/signing-keys.js).
+ * A whitelisted hash makes AI Shield trust a file, so the feed must be signed:
+ * a compromised or impersonated server must not be able to whitelist malware.
+ * Empty list = fail closed (no cloud entries are accepted).
+ */
+let _trustedKeys = require('../config/signing-keys').whitelist;
+
+/** Settings key remembering the newest accepted feed (rollback protection). */
+const FEED_ISSUED_AT_KEY = 'whitelist_feed_issued_at';
+
+const HASH_RE = /^[0-9a-f]{64}$/;
 
 // ─── Module-level state ───────────────────────────────────────────────────────
 
@@ -125,12 +139,49 @@ function readSetting(key) {
  */
 function writeSetting(key, value) {
   try {
+    // Upsert: some keys (e.g. the feed timestamp) have no seeded row.
     getDb()
-      .prepare('UPDATE settings SET value = ? WHERE key = ?')
-      .run(value, key);
+      .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run(key, String(value));
   } catch (err) {
     console.error('[sync] Failed to write setting:', key, err.message);
   }
+}
+
+/**
+ * Verify the signed whitelist feed and return its entries.
+ *
+ * Rejects: unsigned data, unknown keys, bad signatures, a feed older than the
+ * newest one already accepted (replay of an old feed that may still contain a
+ * since-revoked entry), and malformed entries.
+ *
+ * @param {object} body  parsed JSON response
+ * @returns {{ entries: Array<{hash: string, name: string, vendor: string, source: string, verified: number}>, issuedAt: string }}
+ * @throws {Error} when the feed cannot be trusted
+ */
+function parseSignedFeed(body) {
+  const payload = verifyEnvelope(body, _trustedKeys, { type: 'whitelist' });
+
+  const last = readSetting(FEED_ISSUED_AT_KEY);
+  if (last && Date.parse(payload.issuedAt) < Date.parse(last)) {
+    throw new Error(`Rejected an older whitelist feed (issued ${payload.issuedAt}, have ${last})`);
+  }
+
+  if (!Array.isArray(payload.entries)) throw new Error('Signed whitelist has no entries array');
+  const entries = [];
+  for (const e of payload.entries) {
+    if (!e || typeof e.hash !== 'string' || !HASH_RE.test(e.hash) || typeof e.name !== 'string' || !e.name.trim()) {
+      throw new Error('Signed whitelist contains a malformed entry');
+    }
+    entries.push({
+      hash: e.hash,
+      name: e.name.trim().slice(0, 200),
+      vendor: typeof e.vendor === 'string' ? e.vendor.slice(0, 200) : '',
+      source: 'cloud',
+      verified: 1,
+    });
+  }
+  return { entries, issuedAt: payload.issuedAt };
 }
 
 /**
@@ -189,11 +240,8 @@ function fetchWhitelist(rawUrl, apiKey) {
       res.on('data', (chunk) => (body += chunk));
       res.on('end', () => {
         try {
-          const parsed = JSON.parse(body);
-          if (!Array.isArray(parsed)) {
-            return reject(new Error('Response body is not a JSON array'));
-          }
-          resolve(parsed);
+          // A signed envelope; verified by parseSignedFeed() before any use.
+          resolve(JSON.parse(body));
         } catch (err) {
           reject(new Error(`JSON parse error: ${err.message}`));
         }
@@ -282,8 +330,10 @@ async function syncFromCloud({ _isRetry = false } = {}) {
   }
 
   let entries;
+  let issuedAt;
   try {
-    entries = await fetchWhitelist(backendUrl, apiKey);
+    const body = await fetchWhitelist(backendUrl, apiKey);
+    ({ entries, issuedAt } = parseSignedFeed(body));
   } catch (err) {
     // ── Failure path ──────────────────────────────────────────────────────────
     console.error('[sync] Fetch failed:', err.message);
@@ -319,44 +369,27 @@ async function syncFromCloud({ _isRetry = false } = {}) {
     _retryTimer = null;
   }
 
-  // Count entries before and after to derive added/updated counts
-  let existingCount = 0;
+  // Make the local cloud entries match the verified feed exactly (entries that
+  // were dropped from the feed are revoked); user entries are never touched.
+  let added = 0;
+  let updated = 0;
+  let removed = 0;
   try {
-    existingCount = getDb()
-      .prepare("SELECT COUNT(*) AS cnt FROM whitelist WHERE source = 'cloud'")
-      .get().cnt;
-  } catch (_) {
-    // Non-fatal — counts are informational only
-  }
-
-  // Upsert all cloud entries, preserving user-source rows
-  try {
-    db.upsertCloudEntries(entries);
+    ({ added, updated, removed } = db.replaceCloudEntries(entries));
   } catch (err) {
-    console.error('[sync] upsertCloudEntries failed:', err.message);
+    console.error('[sync] replaceCloudEntries failed:', err.message);
     // Still update last_sync_at so the UI shows the attempt was made
   }
 
-  // Count after upsert
-  let newCount = 0;
-  try {
-    newCount = getDb()
-      .prepare("SELECT COUNT(*) AS cnt FROM whitelist WHERE source = 'cloud'")
-      .get().cnt;
-  } catch (_) {
-    // Non-fatal
-  }
-
-  const added = Math.max(0, newCount - existingCount);
-  const updated = Math.max(0, entries.length - added);
   const timestamp = new Date().toISOString();
 
-  // Persist last_sync_at
+  // Persist last_sync_at and the accepted feed's issue time (rollback protection)
   writeSetting('last_sync_at', timestamp);
+  writeSetting(FEED_ISSUED_AT_KEY, issuedAt);
 
-  console.log(`[sync] Sync complete — added: ${added}, updated: ${updated}`);
+  console.log(`[sync] Sync complete — added: ${added}, updated: ${updated}, revoked: ${removed}`);
 
-  return { added, updated, timestamp };
+  return { added, updated, removed, timestamp };
 }
 
 // ─── Scheduler ────────────────────────────────────────────────────────────────
@@ -409,6 +442,8 @@ module.exports = {
     _mainWindow = null;
     _licenseActive = false;
   },
+  _setTrustedKeys(keys) { _trustedKeys = keys || {}; },
+  _parseSignedFeed: parseSignedFeed,
   _getConsecutiveFailureMs() { return _consecutiveFailureMs; },
   _getRetryAttempt()        { return _retryAttempt; },
   _backoffDelay: backoffDelay,

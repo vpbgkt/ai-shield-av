@@ -44,11 +44,18 @@ const { initDatabase, closeDatabase, getDb } = require('../../database/init');
 const whitelistDb = require('../db');
 const sync = require('../sync');
 
+// The cloud feed must be signed (engine/signed-feed.js). Tests sign with a
+// throwaway key and make sync trust only that key.
+const { generateKeyPair, signEnvelope } = require('../../engine/signed-feed');
+const TEST_KEY = generateKeyPair();
+sync._setTrustedKeys({ 'test-key': TEST_KEY.publicKey });
+const signFeed = (entries) => signEnvelope({ type: 'whitelist', entries }, TEST_KEY.privateKeyPem, 'test-key');
+
 // ─── Request factory helpers ──────────────────────────────────────────────────
 
 /** 64-char hex SHA-256 placeholder */
 function fakeHash(seed) {
-  return seed.toString(16).padStart(2, '0') + 'b'.repeat(62);
+  return seed.toString(16).padStart(4, '0') + 'b'.repeat(60); // always 64 hex chars (seed < 65536)
 }
 
 /**
@@ -72,7 +79,7 @@ function useSuccessResponse(entries) {
       process.nextTick(() => {
         callback(res);
         process.nextTick(() => {
-          res.emit('data', JSON.stringify(entries));
+          res.emit('data', JSON.stringify(signFeed(entries)));
           res.emit('end');
         });
       });

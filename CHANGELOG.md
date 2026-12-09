@@ -43,6 +43,13 @@ First beta for testers.
 - Inno Setup installer with Start-menu and desktop shortcuts and auto-start in the tray.
 - `aishield` command-line tool (`npm run cli`) for scans, disinfection and status.
 
+### Security
+- The cloud whitelist must be signed (Ed25519): the app rejects unsigned,
+  tampered, unknown-key and older (replayed) feeds, so a hacked or spoofed server
+  cannot whitelist malware. No cloud entries are accepted until a signing key is
+  configured (see RELEASING.md). Entries dropped from the feed are revoked.
+- Backend: per-IP rate limits, constant-time API key check, 16 KB request limit.
+
 ### Changed
 - Telemetry is opt-in: off by default, and switched off on existing installs
   (it was on by default without asking; no data was ever sent).

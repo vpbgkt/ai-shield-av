@@ -111,6 +111,32 @@ Do this on a **fresh Windows VM snapshot**, not on your own machine.
 
 Only then push and publish.
 
+## Signing keys
+
+Data the app downloads is signed with Ed25519 (`engine/signed-feed.js`). The app
+holds only public keys (`config/signing-keys.js`). While a list there is empty,
+the app accepts **nothing** of that kind (fail closed).
+
+| Key | Signs | Private key lives in |
+|---|---|---|
+| `whitelist-…` | the cloud whitelist (`GET /whitelist`) | backend env `WHITELIST_SIGNING_KEY` (+ `WHITELIST_SIGNING_KEY_ID`) |
+| `release-…` | release information for the update check | your machine, only while running `npm run release` |
+
+One-time setup per key:
+
+```powershell
+node scripts/generate-signing-key.js whitelist-2026-1   # writes %USERPROFILE%\whitelist-2026-1.pem, prints the public key
+```
+
+1. Paste the printed public key into `config/signing-keys.js` and commit it.
+2. Put the private key where the table says, then move the `.pem` file into a
+   password manager and delete it. Never commit it, and never keep it in OneDrive.
+3. Rotate by adding the new public key next to the old one, switching the signer,
+   then removing the old public key in a later release.
+
+Anyone with a private key can whitelist files or push updates to every
+installation, so treat these keys like a bank password.
+
 ## Things that must never change
 
 - `AppId` in `installer/setup.iss` and `$PRODUCT_GUID` in
