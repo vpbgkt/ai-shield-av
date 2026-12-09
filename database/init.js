@@ -74,7 +74,7 @@ const SETTINGS_DEFAULTS = [
   { key: 'realtime_protection',    value: '1' },
   { key: 'auto_quarantine',        value: '1' },
   { key: 'start_with_windows',     value: '1' },
-  { key: 'telemetry_enabled',      value: '1' },
+  { key: 'telemetry_enabled',      value: '0' }, // opt-in: off until the user turns it on
   { key: 'last_sync_at',           value: '' },
   { key: 'first_run_complete',     value: '0' },
   { key: 'monitored_paths',        value: JSON.stringify(getDefaultMonitoredPaths()) },
@@ -215,6 +215,14 @@ const MIGRATIONS = [
       add.run('defender_mode', wasSetUp ? 'replace' : 'coexist');
       add.run('profile_source', wasSetUp ? 'migrated' : 'default');
       add.run('install_choice_stamp', '');
+    },
+  },
+  {
+    // v2 — telemetry is opt-in. Earlier builds defaulted it to on without
+    // asking (and never sent anything), so nobody has actually opted in yet.
+    version: 2,
+    up(db) {
+      db.prepare("UPDATE settings SET value = '0' WHERE key = 'telemetry_enabled'").run();
     },
   },
 ];

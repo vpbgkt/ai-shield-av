@@ -560,7 +560,7 @@ export default function Settings() {
           id="toggle-telemetry"
           icon={<Activity className="w-4 h-4" />}
           label="Send Telemetry"
-          description="Share anonymous usage data to help improve AI Shield. No personal files or paths are ever shared."
+          description="Off unless you turn it on. Shares anonymous usage statistics to help improve AI Shield. Never your files, file names or paths."
           checked={telemetryEnabled}
           onChange={(val) => handleToggle('telemetry_enabled', val)}
         />

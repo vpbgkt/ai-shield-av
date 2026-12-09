@@ -44,6 +44,8 @@ First beta for testers.
 - `aishield` command-line tool (`npm run cli`) for scans, disinfection and status.
 
 ### Changed
+- Telemetry is opt-in: off by default, and switched off on existing installs
+  (it was on by default without asking; no data was ever sent).
 - Product renamed from GSM Shield AV to **AI Shield AV**.
 - New AI Shield robot-shield logo everywhere: app icon, taskbar, sidebar and title
   bar, installer wizard, and tray (green = protected, red = threat, gray = protection off).

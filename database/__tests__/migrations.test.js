@@ -60,6 +60,7 @@ describe('runMigrations — Requirement 1.3: pending migrations applied in order
     const db = createMemoryDb();
     db.exec(SCHEMA_SQL);
     db.prepare("INSERT INTO settings (key, value) VALUES ('first_run_complete', '1')").run();
+    db.prepare("INSERT INTO settings (key, value) VALUES ('telemetry_enabled', '1')").run();
     db.prepare(
       "INSERT INTO quarantine (original_path, quarantine_path, threat_name, file_hash) VALUES ('a', 'b', 'Win.Trojan.X', 'h')"
     ).run();
@@ -72,6 +73,8 @@ describe('runMigrations — Requirement 1.3: pending migrations applied in order
     expect(settings.user_profile).toBe('technician');
     expect(settings.defender_mode).toBe('replace');
     expect(settings.profile_source).toBe('migrated');
+    // v2: telemetry was on by default without asking → off (opt-in)
+    expect(settings.telemetry_enabled).toBe('0');
     // old quarantine rows get the block defaults
     const row = db.prepare('SELECT category, severity, action, source FROM quarantine').get();
     expect(row).toEqual({ category: 'malware', severity: 'high', action: 'block', source: 'clamav' });

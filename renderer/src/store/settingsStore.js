@@ -46,7 +46,7 @@ const useSettingsStore = create((set, get) => {
     definitionVersion: '',
     /** ISO timestamp or null */
     lastDefinitionUpdate: null,
-    telemetryEnabled: true,
+    telemetryEnabled: false,
     /** True while a definitions update is in progress */
     isUpdatingDefinitions: false,
     /** @type {{ status: string, percent: number } | null} */

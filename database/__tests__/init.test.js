@@ -200,7 +200,7 @@ describe('initDatabase() — settings seeding', () => {
     expect(map.realtime_protection).toBe('1');
     expect(map.auto_quarantine).toBe('1');
     expect(map.start_with_windows).toBe('1'); // on by default since 3c6179c (AV must auto-start)
-    expect(map.telemetry_enabled).toBe('1');
+    expect(map.telemetry_enabled).toBe('0'); // opt-in (schema v2)
     expect(map.last_sync_at).toBe('');
     expect(map.first_run_complete).toBe('0');
     // Since 3c6179c real-time protection watches Downloads/Desktop by default
