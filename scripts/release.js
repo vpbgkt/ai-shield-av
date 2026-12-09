@@ -31,6 +31,32 @@ const path = require('path');
 
 const versionLib = require('./version');
 const { getIsccCmd, installerPath } = require('./build');
+const { signEnvelope, verifyEnvelope } = require('../engine/signed-feed');
+
+/**
+ * Load the release signing key from AISHIELD_RELEASE_SIGNING_KEY_FILE (PEM, kept
+ * outside the repo) and AISHIELD_RELEASE_SIGNING_KEY_ID. Returns null when not
+ * configured. Throws when configured wrongly, including a key the app would not
+ * trust (its public key must be in config/signing-keys.js → release).
+ *
+ * @returns {{ privateKeyPem: string, keyId: string } | null}
+ */
+function loadReleaseSigner() {
+  const file = process.env.AISHIELD_RELEASE_SIGNING_KEY_FILE;
+  if (!file) return null;
+  const keyId = process.env.AISHIELD_RELEASE_SIGNING_KEY_ID;
+  if (!keyId) throw new Error('AISHIELD_RELEASE_SIGNING_KEY_ID is not set (the key id in config/signing-keys.js)');
+  if (!fs.existsSync(file)) throw new Error(`Release signing key file not found: ${file}`);
+  const privateKeyPem = fs.readFileSync(file, 'utf8');
+  const trusted = require('../config/signing-keys').release;
+  try {
+    // Prove the app will accept what we sign before building anything.
+    verifyEnvelope(signEnvelope({ type: 'release', probe: true }, privateKeyPem, keyId), trusted, { type: 'release' });
+  } catch (e) {
+    throw new Error(`Release signing key "${keyId}" is not trusted by the app (config/signing-keys.js): ${e.message}`);
+  }
+  return { privateKeyPem, keyId };
+}
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CHANGELOG = path.join(ROOT_DIR, 'CHANGELOG.md');
@@ -129,7 +155,20 @@ function main() {
   if (fs.existsSync(CHANGELOG) && !changes) {
     problems.push('CHANGELOG.md has nothing under "## [Unreleased]"; describe what changed first');
   }
+  // Release signing key: lets installed apps find and verify this release
+  // through the update check (engine/app-update.js). Optional, but without it
+  // the update check never offers this version.
+  let releaseSigner = null;
+  try {
+    releaseSigner = loadReleaseSigner();
+  } catch (e) {
+    problems.push(e.message);
+  }
   if (problems.length) fail(`Cannot release:\n  - ${problems.join('\n  - ')}`);
+  if (!releaseSigner) {
+    console.warn('\n[release] ⚠ No release signing key (AISHIELD_RELEASE_SIGNING_KEY_FILE): no signed ' +
+      'release-<version>.json will be made, so installed apps will NOT be offered this update. See RELEASING.md.');
+  }
 
   const prevTag = (() => { try { return git('describe --tags --abbrev=0 --match "v*"'); } catch { return null; } })();
 
@@ -176,6 +215,24 @@ function main() {
   const notesFile = path.join(path.dirname(exe), `RELEASE_NOTES-${next}.md`);
   fs.writeFileSync(notesFile, releaseNotes(next, changes, exeName, sha));
 
+  // Signed release manifest for the in-app update check
+  let manifestFile = null;
+  if (releaseSigner) {
+    manifestFile = path.join(path.dirname(exe), `release-${next}.json`);
+    const envelope = signEnvelope({
+      type: 'release',
+      version: next,
+      installer: {
+        name: exeName,
+        url: `${REPO_URL}/releases/download/${tag}/${exeName}`,
+        sha256: sha,
+        size: fs.statSync(exe).size,
+      },
+      notesUrl: `${REPO_URL}/releases/tag/${tag}`,
+    }, releaseSigner.privateKeyPem, releaseSigner.keyId);
+    fs.writeFileSync(manifestFile, JSON.stringify(envelope, null, 2) + '\n');
+  }
+
   // 7. Commit + tag ----------------------------------------------------------
   git(`add ${changedFiles.map((f) => `"${f}"`).join(' ')}`);
   git(`commit -m "release: ${tag}"`);
@@ -193,7 +250,8 @@ function main() {
 Next (not done automatically):
   1. Run the pre-release checklist in RELEASING.md on a clean VM.
   2. git push origin main --follow-tags
-  3. gh release create ${tag} "${rel(exe)}" "${rel(shaFile)}" --title "AI Shield AV ${next}" --notes-file "${rel(notesFile)}"${pre}
+  3. gh release create ${tag} "${rel(exe)}" "${rel(shaFile)}"${manifestFile ? ` "${rel(manifestFile)}"` : ''} --title "AI Shield AV ${next}" --notes-file "${rel(notesFile)}"${pre}
+${manifestFile ? '     (release-*.json is what installed apps use to find and verify this update)' : '     (no signed release-*.json: installed apps will not be offered this update)'}
 
 To undo before pushing:  git tag -d ${tag} && git reset --hard HEAD~1
 `);

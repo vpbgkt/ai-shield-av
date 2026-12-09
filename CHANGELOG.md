@@ -26,6 +26,9 @@ First beta for testers.
 - ClamAV now reports potentially unwanted apps and heuristic hits; the profile
   policy decides what happens to them.
 - Every detection and decision is recorded (local detections log).
+- **In-app updates** (Settings → Updates): checks once a day (can be turned
+  off), offers only signed releases (betas only to beta builds), downloads the
+  installer and verifies its signed SHA-256 before and right before running it.
 - Windows antivirus built on ClamAV 1.5.4 with a warm `clamd` daemon for fast scans,
   and a `clamscan` fallback.
 - Quick, custom-folder and full-drive scans with live progress, threat counts and

@@ -42,6 +42,7 @@ const KNOWN_SETTINGS_KEYS = [
   'monitored_paths',
   'definition_version',
   'last_definition_update',
+  'auto_update_check',
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

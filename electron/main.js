@@ -350,6 +350,15 @@ app.on('ready', async () => {
       getLicense: () => getLicenseState(),
     });
 
+    // Register app-update handlers (signed releases, engine/app-update.js) and
+    // the automatic daily check (check only; installing needs the user's click)
+    const updateHandlers = require('./ipc/update-handlers');
+    updateHandlers.register(ipcMain, {
+      app,
+      getDb,
+      getMainWindow: () => mainWindow,
+    }).startAutoCheck();
+
     // Register Expiro-specific handlers
     const expiroHandlers = require('./ipc/expiro-handlers');
     expiroHandlers.register(ipcMain, {

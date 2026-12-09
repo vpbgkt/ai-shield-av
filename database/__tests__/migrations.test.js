@@ -75,6 +75,8 @@ describe('runMigrations — Requirement 1.3: pending migrations applied in order
     expect(settings.profile_source).toBe('migrated');
     // v2: telemetry was on by default without asking → off (opt-in)
     expect(settings.telemetry_enabled).toBe('0');
+    // v3: automatic update checks added, on
+    expect(settings.auto_update_check).toBe('1');
     // old quarantine rows get the block defaults
     const row = db.prepare('SELECT category, severity, action, source FROM quarantine').get();
     expect(row).toEqual({ category: 'malware', severity: 'high', action: 'block', source: 'clamav' });

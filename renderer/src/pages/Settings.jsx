@@ -25,11 +25,99 @@ import {
   Wrench,
   UserCog,
   ShieldOff,
+  Download,
 } from 'lucide-react';
 
 import useSettingsStore from '../store/settingsStore';
 import useExpiroStore from '../store/expiroStore';
 import useProfileStore from '../store/profileStore';
+import useUpdateStore from '../store/updateStore';
+
+// ── Updates section ───────────────────────────────────────────────────────────
+
+/**
+ * Current version, automatic check toggle, and check → download → install.
+ * Only signed releases are offered; the installer is verified before it runs.
+ */
+function UpdatesSection({ autoUpdateCheck, onToggleAuto }) {
+  const phase          = useUpdateStore((s) => s.phase);
+  const currentVersion = useUpdateStore((s) => s.currentVersion);
+  const lastCheck      = useUpdateStore((s) => s.lastCheck);
+  const progress       = useUpdateStore((s) => s.progress);
+  const error          = useUpdateStore((s) => s.error);
+  const loadStatus     = useUpdateStore((s) => s.loadStatus);
+  const check          = useUpdateStore((s) => s.check);
+  const download       = useUpdateStore((s) => s.download);
+  const install        = useUpdateStore((s) => s.install);
+
+  useEffect(() => { loadStatus(); }, [loadStatus]);
+
+  const latest = lastCheck?.latest;
+  const pct = progress && progress.total ? Math.floor((progress.received / progress.total) * 100) : null;
+
+  let status;
+  switch (phase) {
+    case 'checking':    status = 'Checking for updates…'; break;
+    case 'available':   status = `Version ${latest?.version} is available.`; break;
+    case 'none':        status = 'AI Shield is up to date.'; break;
+    case 'downloading': status = `Downloading version ${latest?.version}…${pct !== null ? ` ${pct}%` : ''}`; break;
+    case 'ready':       status = `Version ${latest?.version} is downloaded and verified.`; break;
+    case 'installing':  status = 'Starting the installer… AI Shield will close.'; break;
+    case 'error':       status = `Update problem: ${error}`; break;
+    default:            status = lastCheck ? '' : 'Not checked yet.';
+  }
+
+  const button = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium disabled:opacity-50';
+
+  return (
+    <SectionCard title="Updates" icon={<Download className="w-4 h-4" />}>
+      <SettingRow
+        id="toggle-auto-update"
+        icon={<RefreshCw className="w-4 h-4" />}
+        label="Check for updates automatically"
+        description="Checks once a day. Updates are only downloaded and installed when you click."
+        checked={autoUpdateCheck}
+        onChange={onToggleAuto}
+      />
+      <div className="py-4 space-y-3">
+        <p className="text-sm text-slate-300">
+          Installed version: <span className="font-mono text-slate-100">{currentVersion || '—'}</span>
+        </p>
+        {status && <p className={`text-xs ${phase === 'error' ? 'text-red-300' : 'text-slate-400'}`}>{status}</p>}
+        {phase === 'downloading' && pct !== null && (
+          <div className="h-1.5 rounded bg-slate-800 overflow-hidden">
+            <div className="h-full bg-sky-500 transition-all" style={{ width: `${pct}%` }} />
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={check}
+            disabled={['checking', 'downloading', 'installing'].includes(phase)}
+            className={`${button} bg-slate-800 hover:bg-slate-700 text-slate-200`}
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${phase === 'checking' ? 'animate-spin' : ''}`} /> Check now
+          </button>
+          {phase === 'available' && (
+            <button type="button" onClick={download} className={`${button} bg-sky-600 hover:bg-sky-500 text-white`}>
+              <Download className="w-3.5 h-3.5" /> Download {latest?.version}
+            </button>
+          )}
+          {phase === 'ready' && (
+            <button type="button" onClick={install} className={`${button} bg-emerald-600 hover:bg-emerald-500 text-white`}>
+              Install and restart
+            </button>
+          )}
+          {latest?.notesUrl && ['available', 'ready'].includes(phase) && (
+            <a href={latest.notesUrl} target="_blank" rel="noreferrer" className="text-xs text-sky-400 hover:underline self-center">
+              What&apos;s new
+            </a>
+          )}
+        </div>
+      </div>
+    </SectionCard>
+  );
+}
 
 // ── Protection profile section ────────────────────────────────────────────────
 
@@ -213,6 +301,7 @@ export default function Settings() {
   const autoQuarantine        = useSettingsStore((s) => s.autoQuarantine);
   const startWithWindows      = useSettingsStore((s) => s.startWithWindows);
   const telemetryEnabled      = useSettingsStore((s) => s.telemetryEnabled);
+  const autoUpdateCheck       = useSettingsStore((s) => s.autoUpdateCheck);
   const monitoredPaths        = useSettingsStore((s) => s.monitoredPaths);
   const definitionVersion     = useSettingsStore((s) => s.definitionVersion);
   const lastDefinitionUpdate  = useSettingsStore((s) => s.lastDefinitionUpdate);
@@ -549,6 +638,12 @@ export default function Settings() {
           </button>
         </div>
       </SectionCard>
+
+      {/* ── Updates (signed releases) ──────────────────────────────── */}
+      <UpdatesSection
+        autoUpdateCheck={autoUpdateCheck}
+        onToggleAuto={(val) => handleToggle('auto_update_check', val)}
+      />
 
       {/* ── Privacy section (18.6) ───────────────────────────────────── */}
       <SectionCard

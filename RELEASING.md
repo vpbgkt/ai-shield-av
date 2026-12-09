@@ -122,6 +122,21 @@ the app accepts **nothing** of that kind (fail closed).
 | `whitelist-…` | the cloud whitelist (`GET /whitelist`) | backend env `WHITELIST_SIGNING_KEY` (+ `WHITELIST_SIGNING_KEY_ID`) |
 | `release-…` | release information for the update check | your machine, only while running `npm run release` |
 
+For the release key, `npm run release` reads it from the environment and
+refuses to run if the app would not trust it:
+
+```powershell
+$env:AISHIELD_RELEASE_SIGNING_KEY_FILE = "D:\keys\release-2026-1.pem"   # outside the repo and OneDrive
+$env:AISHIELD_RELEASE_SIGNING_KEY_ID   = "release-2026-1"
+npm run release -- beta
+```
+
+It then writes `dist/installer/release-<version>.json` (signed version, download
+URL, SHA-256 and size of the installer). Upload it with the installer: that file
+is how installed apps find the update and check the download. Without it, the
+release is fine but nobody is offered it in-app. The GitHub repository must be
+public for apps to read the release list (see `config/update.js`).
+
 One-time setup per key:
 
 ```powershell

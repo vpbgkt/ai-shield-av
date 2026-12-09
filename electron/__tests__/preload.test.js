@@ -109,6 +109,10 @@ const INVOKE_CHANNELS = {
   detectionsPending: 'detections:pending',
   detectionsRecent:  'detections:recent',
   detectionsResolve: 'detections:resolve',
+  updateCheck:       'update:check',
+  updateStatus:      'update:status',
+  updateDownload:    'update:download',
+  updateInstall:     'update:install',
 };
 
 /**
@@ -281,10 +285,10 @@ describe('preload.js contextBridge integration', () => {
     });
 
     test('total invoke methods exposed matches contract table count', () => {
-      // 33 invoke channels: 3 scan + 5 whitelist + 4 quarantine + 5 settings +
+      // 37 invoke channels: 3 scan + 5 whitelist + 4 quarantine + 5 settings +
       // 1 definitions + 3 license + 2 defender + 1 tray + 3 window + 1 app +
-      // 2 profile + 3 detections = 33
-      expect(Object.keys(INVOKE_CHANNELS).length).toBe(33);
+      // 2 profile + 3 detections + 4 update = 37
+      expect(Object.keys(INVOKE_CHANNELS).length).toBe(37);
     });
 
     test('total on* push listener methods exposed matches contract table count', () => {

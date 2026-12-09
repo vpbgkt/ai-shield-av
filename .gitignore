@@ -52,3 +52,7 @@ coverage/
 research/samples/
 research/testing/eicar/
 
+
+# Private signing keys (scripts/generate-signing-key.js): never commit
+*.pem
+*.key

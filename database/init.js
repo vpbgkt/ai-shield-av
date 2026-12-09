@@ -87,6 +87,7 @@ const SETTINGS_DEFAULTS = [
   { key: 'defender_mode',          value: 'coexist' },
   { key: 'profile_source',         value: 'default' },
   { key: 'install_choice_stamp',   value: '' },
+  { key: 'auto_update_check',      value: '1' }, // engine/app-update.js (check only; installing needs a click)
 ];
 
 /** DDL for all five tables (idempotent). */
@@ -223,6 +224,13 @@ const MIGRATIONS = [
     version: 2,
     up(db) {
       db.prepare("UPDATE settings SET value = '0' WHERE key = 'telemetry_enabled'").run();
+    },
+  },
+  {
+    // v3 — automatic update checks (engine/app-update.js); on by default.
+    version: 3,
+    up(db) {
+      db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('auto_update_check', '1')").run();
     },
   },
 ];

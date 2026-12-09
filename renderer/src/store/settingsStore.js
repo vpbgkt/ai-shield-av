@@ -47,6 +47,7 @@ const useSettingsStore = create((set, get) => {
     /** ISO timestamp or null */
     lastDefinitionUpdate: null,
     telemetryEnabled: false,
+    autoUpdateCheck: true,
     /** True while a definitions update is in progress */
     isUpdatingDefinitions: false,
     /** @type {{ status: string, percent: number } | null} */
@@ -84,6 +85,8 @@ const useSettingsStore = create((set, get) => {
           definitionVersion:   map.definition_version ?? '',
           lastDefinitionUpdate: map.last_definition_update || null,
           telemetryEnabled:    bool(map.telemetry_enabled),
+          // missing key (older main process) counts as on, like the DB default
+          autoUpdateCheck:     map.auto_update_check === undefined ? true : bool(map.auto_update_check),
         });
       } catch (_) {
         // keep existing settings on error

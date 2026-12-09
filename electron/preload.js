@@ -126,6 +126,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
   detectionsRecent:  invoke('detections:recent'),
   // detections:resolve { id, decision: 'allow'|'keep'|'delete' } → { success, whitelisted?, note?, error? }
   detectionsResolve: invoke('detections:resolve'),
+
+  // ── App updates (signed releases) ──────────────────────────────────────────
+  // update:check — → { available, currentVersion, latest?, checkedAt, error? }
+  updateCheck:    invoke('update:check'),
+  // update:status — → { currentVersion, lastCheck, downloaded, downloading }
+  updateStatus:   invoke('update:status'),
+  // update:download — → { success, error? } (progress via onUpdateProgress)
+  updateDownload: invoke('update:download'),
+  // update:install — → { success, error? } (verifies again, runs the installer, quits)
+  updateInstall:  invoke('update:install'),
   // tray:setState { state } — →
   traySetState:     invoke('tray:setState'),
   // window:minimize — →
@@ -236,6 +246,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // detections:pending-changed { reason } — the decision queue changed
   onDetectionsPendingChanged:  onPush('detections:pending-changed'),
   offDetectionsPendingChanged: offPush('detections:pending-changed'),
+
+  // update:progress { received, total } / update:available { version, notesUrl }
+  onUpdateProgress:  onPush('update:progress'),
+  onUpdateAvailable: onPush('update:available'),
 
   // monitor:path-error { message }
   onMonitorPathError:  onPush('monitor:path-error'),

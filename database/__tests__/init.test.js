@@ -157,15 +157,15 @@ describe('initDatabase() — settings seeding', () => {
    * values on first creation so that the Application has a valid
    * configuration state before the user changes any settings.
    */
-  test('settings table contains exactly 13 rows on first creation', () => {
+  test('settings table contains exactly 14 rows on first creation', () => {
     const db = initDatabase();
 
     const rows = getSettingsRows(db);
 
-    expect(rows).toHaveLength(13);
+    expect(rows).toHaveLength(14);
   });
 
-  test('settings table contains all 13 expected default keys', () => {
+  test('settings table contains all 14 expected default keys', () => {
     const db = initDatabase();
 
     const rows = getSettingsRows(db);
@@ -186,6 +186,7 @@ describe('initDatabase() — settings seeding', () => {
       'defender_mode',
       'profile_source',
       'install_choice_stamp',
+      'auto_update_check',
     ].sort();
 
     expect(keys).toEqual(EXPECTED_KEYS);
@@ -356,8 +357,8 @@ describe('initDatabase() — idempotency', () => {
 
     const rows = getSettingsRows(db);
 
-    // Still exactly 13 rows — no duplicates
-    expect(rows).toHaveLength(13);
+    // Still exactly 14 rows — no duplicates
+    expect(rows).toHaveLength(14);
   });
 
   test('calling initDatabase() twice returns the same database instance', () => {
@@ -368,7 +369,7 @@ describe('initDatabase() — idempotency', () => {
     expect(db1).toBe(db2);
   });
 
-  test('settings row count stays 13 after multiple initDatabase() calls', () => {
+  test('settings row count stays 14 after multiple initDatabase() calls', () => {
     initDatabase();
     initDatabase();
     const db = initDatabase();
@@ -377,6 +378,6 @@ describe('initDatabase() — idempotency', () => {
       .prepare('SELECT COUNT(*) AS cnt FROM settings')
       .get().cnt;
 
-    expect(count).toBe(13);
+    expect(count).toBe(14);
   });
 });
