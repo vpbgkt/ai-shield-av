@@ -246,6 +246,40 @@ async function restoreFile(id) {
 }
 
 /**
+ * Restore a quarantined file to a location the user chose (used when the
+ * original folder no longer exists). Decodes neutralized entries exactly like
+ * restoreFile(); a plain move would leave the user an unusable, encoded file.
+ *
+ * @param {number} id - Quarantine entry ID
+ * @param {string} destPath - Absolute destination file path (must not exist yet)
+ * @returns {Promise<void>}
+ * @throws {Error} entry not found, stored file missing, destination folder missing or file exists
+ */
+async function restoreFileTo(id, destPath) {
+  const db = getDb();
+  const record = db.prepare('SELECT quarantine_path FROM quarantine WHERE id = ?').get(id);
+  if (!record) throw new Error(`Quarantine entry not found: ${id}`);
+
+  const { quarantine_path } = record;
+  if (!fs.existsSync(quarantine_path)) throw new Error('Quarantined file no longer exists on disk.');
+
+  const destDir = path.dirname(destPath);
+  if (!fs.existsSync(destDir)) throw new Error(`Destination directory does not exist: ${destDir}`);
+  if (fs.existsSync(destPath)) throw new Error(`A file already exists at ${destPath}`);
+
+  if (isNeutralized(quarantine_path)) {
+    transcode(quarantine_path, destPath, { writeHeader: false, skipHeader: true });
+    fs.unlinkSync(quarantine_path);
+  } else {
+    // Legacy raw entry: copy then delete (also works across volumes).
+    fs.copyFileSync(quarantine_path, destPath, fs.constants.COPYFILE_EXCL);
+    fs.unlinkSync(quarantine_path);
+  }
+
+  db.prepare('DELETE FROM quarantine WHERE id = ?').run(id);
+}
+
+/**
  * Permanently delete a quarantined file from disk and remove its database record.
  *
  * @param {number} id - Quarantine entry ID
@@ -281,6 +315,7 @@ module.exports = {
   QUARANTINE_MAGIC,
   quarantineFile,
   restoreFile,
+  restoreFileTo,
   deleteFile,
   isNeutralized,
   OriginalPathMissingError,

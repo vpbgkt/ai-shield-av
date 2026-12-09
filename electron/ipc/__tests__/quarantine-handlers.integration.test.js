@@ -92,6 +92,18 @@ describe('Quarantine IPC Handlers - Integration', () => {
         db.prepare('DELETE FROM quarantine WHERE id = ?').run(id);
       }),
 
+      // Stored files here are raw (not neutralized), like legacy entries;
+      // the real decode path is covered in engine/quarantine.test.js.
+      restoreFileTo: jest.fn(async (id, destPath) => {
+        const record = db.prepare('SELECT * FROM quarantine WHERE id = ?').get(id);
+        if (!record) throw new Error('Entry not found');
+        if (!fs.existsSync(path.dirname(destPath))) {
+          throw new Error(`Destination directory does not exist: ${path.dirname(destPath)}`);
+        }
+        fs.renameSync(record.quarantine_path, destPath);
+        db.prepare('DELETE FROM quarantine WHERE id = ?').run(id);
+      }),
+
       deleteFile: jest.fn(async (id) => {
         const record = db.prepare('SELECT * FROM quarantine WHERE id = ?').get(id);
         if (!record) throw new Error('Entry not found');

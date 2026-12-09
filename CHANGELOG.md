@@ -58,6 +58,9 @@ First beta for testers.
   profile policy in every scan.
 - Tests no longer touch the real quarantine, database or service config of the
   PC running them.
+- Restoring a quarantined file to a different folder produced an unusable
+  (still encoded) file; it is now decoded like a normal restore, and an existing
+  file at the destination is never overwritten.
 - Uninstaller now finds and offers to delete user data in `%APPDATA%\AIShieldAV`.
 - Uninstalling also removes Defender watchdog tasks and Security Center entries left
   by pre-release GSM Shield builds.

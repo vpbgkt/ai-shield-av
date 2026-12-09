@@ -6,7 +6,7 @@
  * Registers all quarantine-related IPC channels:
  *   quarantine:list       — SELECT * FROM quarantine ORDER BY detected_at DESC
  *   quarantine:restore    — restore file to original path; on OriginalPathMissingError return { needsPath: true }
- *   quarantine:restore-to — fs.rename to user-chosen destination, then delete DB record
+ *   quarantine:restore-to — decode to a user-chosen destination (quarantine.restoreFileTo), delete DB record
  *   quarantine:delete     — permanently delete file from disk and remove DB record
  *
  * Note: QUARANTINE_DIR exclusion from monitor watch paths is enforced by the
@@ -16,9 +16,6 @@
  *
  * Requirements: 9.1, 9.2, 9.3, 9.4, 9.6
  */
-
-const fs = require('fs');
-const path = require('path');
 
 /**
  * A file held for the user's decision (policy "ask") can also be restored or
@@ -94,54 +91,13 @@ function register(ipcMain, { getDb, getQuarantine }) {
 
   // ── quarantine:restore-to ────────────────────────────────────────────────────
   // Restores a quarantined file to a user-chosen destination path.
-  // Uses fs.rename to move the file, then deletes the DB record.
+  // engine/quarantine.restoreFileTo() decodes the neutralized copy (a plain
+  // move would hand the user an unusable, encoded file) and deletes the record.
   // Requirement 9.6: allow user to choose alternative restore destination.
   ipcMain.handle('quarantine:restore-to', async (_event, { id, destPath }) => {
     try {
-      const db = getDb();
-
-      // 1. Look up the quarantine record
-      const stmt = db.prepare(`
-        SELECT quarantine_path, original_path
-        FROM quarantine
-        WHERE id = ?
-      `);
-      const record = stmt.get(id);
-
-      if (!record) {
-        return {
-          success: false,
-          error: 'Quarantine entry not found.',
-        };
-      }
-
-      const { quarantine_path } = record;
-
-      // 2. Verify the quarantine file still exists
-      if (!fs.existsSync(quarantine_path)) {
-        return {
-          success: false,
-          error: 'Quarantined file no longer exists on disk.',
-        };
-      }
-
-      // 3. Ensure destination directory exists
-      const destDir = path.dirname(destPath);
-      if (!fs.existsSync(destDir)) {
-        return {
-          success: false,
-          error: `Destination directory does not exist: ${destDir}`,
-        };
-      }
-
-      // 4. Move the file to the new destination (atomic rename)
-      fs.renameSync(quarantine_path, destPath);
-
-      // 5. Delete the quarantine record
-      const deleteStmt = db.prepare('DELETE FROM quarantine WHERE id = ?');
-      deleteStmt.run(id);
+      await getQuarantine().restoreFileTo(id, destPath);
       closePendingDecision(id, 'allowed');
-
       return {
         success: true,
         message: `File restored to ${destPath}`,

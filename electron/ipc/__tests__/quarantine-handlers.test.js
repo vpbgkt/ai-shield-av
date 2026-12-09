@@ -48,6 +48,7 @@ describe('Quarantine IPC Handlers', () => {
       QUARANTINE_DIR: path.join(tempDir, 'quarantine'),
       quarantineFile: jest.fn(),
       restoreFile: jest.fn(),
+      restoreFileTo: jest.fn(),
       deleteFile: jest.fn(),
       OriginalPathMissingError: class OriginalPathMissingError extends Error {
         constructor(message) {
@@ -175,100 +176,28 @@ describe('Quarantine IPC Handlers', () => {
   // ─── quarantine:restore-to tests ───────────────────────────────────────────
 
   describe('quarantine:restore-to', () => {
-    it('should restore file to user-chosen destination', async () => {
-      const quarantinePath = path.join(tempDir, 'quarantine', 'uuid_file.exe');
+    it('restores via quarantine.restoreFileTo and reports the destination', async () => {
       const destPath = path.join(tempDir, 'restored', 'file.exe');
+      quarantineModule.restoreFileTo.mockResolvedValue(undefined);
 
-      // Create quarantine directory and file
-      fs.mkdirSync(path.dirname(quarantinePath), { recursive: true });
-      fs.writeFileSync(quarantinePath, 'infected content');
+      const result = await invoke('quarantine:restore-to', { id: 1, destPath });
 
-      // Create destination directory
-      fs.mkdirSync(path.dirname(destPath), { recursive: true });
-
-      // Mock database
-      const stmt = {
-        get: jest.fn().mockReturnValue({
-          quarantine_path: quarantinePath,
-          original_path: 'C:\\original\\file.exe',
-        }),
-      };
-      const deleteStmt = {
-        run: jest.fn(),
-      };
-      db.prepare.mockImplementation((sql) => {
-        if (sql.includes('SELECT')) return stmt;
-        if (sql.includes('DELETE')) return deleteStmt;
-        return { run: jest.fn(), get: jest.fn() };
-      });
-
-      const result = await invoke('quarantine:restore-to', {
-        id: 1,
-        destPath,
-      });
-
+      expect(quarantineModule.restoreFileTo).toHaveBeenCalledWith(1, destPath);
       expect(result.success).toBe(true);
       expect(result.message).toContain(destPath);
-      expect(fs.existsSync(destPath)).toBe(true);
-      expect(fs.existsSync(quarantinePath)).toBe(false);
-      expect(deleteStmt.run).toHaveBeenCalledWith(1);
     });
 
-    it('should return error when quarantine entry not found', async () => {
-      const stmt = {
-        get: jest.fn().mockReturnValue(null),
-      };
-      db.prepare.mockReturnValue(stmt);
+    it.each([
+      ['entry not found', 'Quarantine entry not found: 1', 'not found'],
+      ['stored file missing', 'Quarantined file no longer exists on disk.', 'no longer exists'],
+      ['destination folder missing', 'Destination directory does not exist: X', 'does not exist'],
+    ])('returns the error when the %s', async (_label, message, expected) => {
+      quarantineModule.restoreFileTo.mockRejectedValue(new Error(message));
 
-      const result = await invoke('quarantine:restore-to', {
-        id: 1,
-        destPath: 'C:\\test\\file.exe',
-      });
+      const result = await invoke('quarantine:restore-to', { id: 1, destPath: 'C:\test\file.exe' });
 
       expect(result.success).toBe(false);
-      expect(result.error).toContain('not found');
-    });
-
-    it('should return error when quarantined file does not exist', async () => {
-      const stmt = {
-        get: jest.fn().mockReturnValue({
-          quarantine_path: 'C:\\nonexistent\\file.exe',
-          original_path: 'C:\\original\\file.exe',
-        }),
-      };
-      db.prepare.mockReturnValue(stmt);
-
-      const result = await invoke('quarantine:restore-to', {
-        id: 1,
-        destPath: 'C:\\test\\file.exe',
-      });
-
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('no longer exists');
-    });
-
-    it('should return error when destination directory does not exist', async () => {
-      const quarantinePath = path.join(tempDir, 'quarantine', 'uuid_file.exe');
-
-      // Create quarantine file
-      fs.mkdirSync(path.dirname(quarantinePath), { recursive: true });
-      fs.writeFileSync(quarantinePath, 'infected content');
-
-      const stmt = {
-        get: jest.fn().mockReturnValue({
-          quarantine_path: quarantinePath,
-          original_path: 'C:\\original\\file.exe',
-        }),
-      };
-      db.prepare.mockReturnValue(stmt);
-
-      const result = await invoke('quarantine:restore-to', {
-        id: 1,
-        destPath: path.join(tempDir, 'nonexistent', 'file.exe'),
-      });
-
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('does not exist');
+      expect(result.error).toContain(expected);
     });
   });
 

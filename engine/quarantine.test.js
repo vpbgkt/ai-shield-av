@@ -19,6 +19,7 @@ const {
   QUARANTINE_EXT,
   quarantineFile,
   restoreFile,
+  restoreFileTo,
   deleteFile,
   isNeutralized,
   OriginalPathMissingError,
@@ -210,6 +211,45 @@ describe('engine/quarantine', () => {
     it('should throw error when quarantine entry ID does not exist', async () => {
       // Act & Assert
       await expect(restoreFile(99999)).rejects.toThrow(/Quarantine entry not found/);
+    });
+  });
+
+  describe('restoreFileTo (user-chosen destination)', () => {
+    it('decodes a neutralized entry byte-for-byte at the new location (not the encoded copy)', async () => {
+      const original = Buffer.from([0x4d, 0x5a, 0x90, 0x00, 0xff, 0x00, 0xa5, 0x5a]);
+      fs.writeFileSync(testFile, original);
+      await quarantineFile(testFile, 'RestoreTo');
+      const { id, quarantine_path } = getDb().prepare('SELECT id, quarantine_path FROM quarantine').get();
+
+      const otherDir = fs.mkdtempSync(path.join(os.tmpdir(), 'restore-to-'));
+      const dest = path.join(otherDir, 'recovered.exe');
+      try {
+        await restoreFileTo(id, dest);
+
+        expect(fs.readFileSync(dest).equals(original)).toBe(true);
+        expect(fs.existsSync(quarantine_path)).toBe(false);
+        expect(getDb().prepare('SELECT * FROM quarantine WHERE id = ?').get(id)).toBeUndefined();
+      } finally {
+        fs.rmSync(otherDir, { recursive: true, force: true });
+      }
+    });
+
+    it('refuses to overwrite an existing file and keeps the entry', async () => {
+      await quarantineFile(testFile, 'RestoreTo');
+      const { id } = getDb().prepare('SELECT id FROM quarantine').get();
+      const dest = path.join(testDir, 'exists.exe');
+      fs.writeFileSync(dest, 'user data');
+
+      await expect(restoreFileTo(id, dest)).rejects.toThrow(/already exists/);
+      expect(fs.readFileSync(dest, 'utf8')).toBe('user data');
+      expect(getDb().prepare('SELECT * FROM quarantine WHERE id = ?').get(id)).toBeDefined();
+    });
+
+    it('rejects a missing destination folder or entry', async () => {
+      await quarantineFile(testFile, 'RestoreTo');
+      const { id } = getDb().prepare('SELECT id FROM quarantine').get();
+      await expect(restoreFileTo(id, path.join(testDir, 'nope', 'f.exe'))).rejects.toThrow(/does not exist/);
+      await expect(restoreFileTo(99999, path.join(testDir, 'f.exe'))).rejects.toThrow(/not found/);
     });
   });
 
