@@ -6,7 +6,7 @@
  * Chokidar-based real-time file-system monitor.
  *
  * Public API:
- *   startMonitor(watchPaths, { onThreat, onError }) → Watcher
+ *   startMonitor(watchPaths, { onThreat, onError, profile? }) → Watcher
  *   stopMonitor(watcher) → void
  *   updatePaths(watcher, newPaths) → void
  *
@@ -22,9 +22,8 @@ const os      = require('os');
 const fs      = require('fs');
 const chokidar = require('chokidar');
 
-const checker   = require('../whitelist/checker');
 const scanner   = require('../engine/scanner');
-const quarantine = require('../engine/quarantine');
+const detectionHandler = require('../engine/detection-handler');
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -156,23 +155,25 @@ function isEligibleExtension(filePath) {
 
 /**
  * Handle a single eligible file event:
- *   1. Whitelist check  (Requirement 10.5)
- *   2. ClamAV scan
- *   3. If threat: quarantine, IPC push, Electron notification  (Req 10.4)
+ *   1. ClamAV scan
+ *   2. If something is found: classify → whitelist → profile policy → act
+ *      (engine/detection-handler.js), then IPC push + notification (Req 10.4)
+ *
+ * The whitelist is applied AFTER detection (by the policy), not before the
+ * scan: a trusted GSM tool flagged as a hacking tool is allowed, but a
+ * whitelisted file that matches real malware is still blocked.
  *
  * Errors are surfaced through the onError callback and never thrown.
  *
  * @param {string}   filePath
- * @param {Function} onThreat  Called with { filePath, threatName }
+ * @param {Function} onThreat  Called with the detection outcome (filePath, threatName, action, ...)
  * @param {Function} onError   Called with { path, error }
+ * @param {object}   [opts]
+ * @param {string}   [opts.profile]  profile id (the background service passes it; the app reads settings)
  */
-async function processFile(filePath, onThreat, onError) {
+async function processFile(filePath, onThreat, onError, opts = {}) {
   try {
-    // Step 1 — whitelist gate
-    const whitelisted = await checker.isWhitelisted(filePath);
-    if (whitelisted) return;
-
-    // Step 2 — scan with ClamAV
+    // Step 1 — scan with ClamAV
     let detectedThreat = null;
 
     const result = await scanner.scan(filePath, {
@@ -182,37 +183,39 @@ async function processFile(filePath, onThreat, onError) {
       },
     });
 
-    // Step 3 — handle threat
+    // Step 2 — decide and act
     if (detectedThreat || (result && result.threatsFound > 0)) {
       const threatName = detectedThreat
         ? detectedThreat.threatName
         : 'Unknown Threat';
 
-      // Auto-quarantine
-      try {
-        await quarantine.quarantineFile(filePath, threatName);
-      } catch (qErr) {
-        console.error(`[monitor] quarantineFile failed for "${filePath}": ${qErr.message}`);
-      }
+      const outcome = await detectionHandler.handleDetection(
+        { filePath, threatName, source: 'clamav', context: 'realtime' },
+        { profile: opts.profile }
+      );
+
+      // Trusted file: nothing to tell anyone
+      if (outcome.action === 'allow') return;
 
       // Push IPC to renderer — Requirement 10.4
-      const payload = { filePath, threatName, detectedAt: new Date().toISOString() };
+      const payload = { ...outcome, detectedAt: new Date().toISOString() };
       _mainWindow?.webContents.send('threat:detected', payload);
+      if (outcome.pending) _mainWindow?.webContents.send('detections:pending-changed', { reason: 'new' });
 
       // Electron system notification — Requirement 10.4
       try {
-        const { Notification } = require('electron');
-        new Notification({
-          title: 'AI Shield AV',
-          body: `Threat detected: ${threatName}`,
-        }).show();
+        const text = detectionHandler.describeOutcome(outcome);
+        if (text) {
+          const { Notification } = require('electron');
+          new Notification({ title: `AI Shield AV: ${text.title}`, body: text.body }).show();
+        }
       } catch (_) {
         // Notifications may not be available in all environments (e.g. tests)
       }
 
       // Invoke caller callback
       if (typeof onThreat === 'function') {
-        onThreat({ filePath, threatName });
+        onThreat(payload);
       }
     }
   } catch (err) {
@@ -231,7 +234,7 @@ async function processFile(filePath, onThreat, onError) {
  * @param {Function} onThreat
  * @param {Function} onError
  */
-async function scanRecentFiles(watchPaths, onThreat, onError) {
+async function scanRecentFiles(watchPaths, onThreat, onError, opts = {}) {
   const ONE_DAY_MS = 24 * 60 * 60 * 1000;
   const now = Date.now();
 
@@ -246,7 +249,7 @@ async function scanRecentFiles(watchPaths, onThreat, onError) {
         try {
           const stats = fs.statSync(fullPath);
           if (now - stats.mtimeMs < ONE_DAY_MS) {
-            await processFile(fullPath, onThreat, onError);
+            await processFile(fullPath, onThreat, onError, opts);
           }
         } catch (_) {}
       }
@@ -265,7 +268,8 @@ async function scanRecentFiles(watchPaths, onThreat, onError) {
  * @param {Function} callbacks.onError   Called when a Chokidar path error occurs.
  * @returns {chokidar.FSWatcher}
  */
-function startMonitor(watchPaths, { onThreat, onError } = {}) {
+function startMonitor(watchPaths, { onThreat, onError, profile } = {}) {
+  const opts = { profile };
   const targetPaths = (!watchPaths || !Array.isArray(watchPaths)) ? getDefaultMonitoredPaths() : watchPaths;
   const filteredPaths = filterPaths(targetPaths);
 
@@ -306,7 +310,7 @@ function startMonitor(watchPaths, { onThreat, onError } = {}) {
    */
   function onFileEvent(filePath) {
     if (!isEligibleExtension(filePath)) return Promise.resolve();
-    return processFile(filePath, onThreat, onError);
+    return processFile(filePath, onThreat, onError, opts);
   }
 
   watcher.on('add',    onFileEvent);
@@ -315,7 +319,7 @@ function startMonitor(watchPaths, { onThreat, onError } = {}) {
   // Sweep files that were dropped while the application was offline
   if (typeof watcher.on === 'function') {
     watcher.on('ready', () => {
-      scanRecentFiles(filteredPaths, onThreat, onError).catch(() => {});
+      scanRecentFiles(filteredPaths, onThreat, onError, opts).catch(() => {});
     });
   }
 

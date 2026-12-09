@@ -23,14 +23,12 @@ const SYSTEM_CHANGING = [
  * Not part of the release gate:
  * - backend/: the cloud API is deployed separately, not shipped in the installer,
  *   and its dependencies live in backend/node_modules (npm --prefix backend install).
- * - *.bug.test.js / *.preservation.property.test.js: spec "bug exploration" and
- *   "preservation" suites written before a fix. By design one of each pair fails
- *   until the fix is finished, so they track work in progress, not regressions.
+ *
+ * (The spec "bug"/"preservation" suites are in the gate again: the Defender
+ * consent fix landed with the profile work, so they all pass.)
  */
 const RELEASE_EXCLUDED = [
   '[\\\\/]backend[\\\\/]',
-  '\\.bug\\.test\\.js$',
-  'preservation\\.property\\.test\\.js$',
 ];
 
 const ignore = ['[\\\\/]node_modules[\\\\/]'];
@@ -40,6 +38,9 @@ if (process.env.AISHIELD_TEST_PROFILE === 'release') ignore.push(...RELEASE_EXCL
 /** @type {import('jest').Config} */
 module.exports = {
   testEnvironment: 'node',
+  // Isolate %APPDATA% / %ProgramData% per test file: tests must never touch the
+  // real quarantine, database or service config of the PC running them.
+  setupFiles: ['<rootDir>/jest.setup-env.js'],
   testMatch: ['**/__tests__/**/*.test.js', '**/*.test.js'],
   testPathIgnorePatterns: ignore,
   collectCoverageFrom: ['electron/**/*.js', 'engine/**/*.js', 'whitelist/**/*.js'],

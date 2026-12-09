@@ -23,6 +23,8 @@ import {
 import useScanStore       from '../store/scanStore';
 import useQuarantineStore from '../store/quarantineStore';
 import useSettingsStore   from '../store/settingsStore';
+import useProfileStore    from '../store/profileStore';
+import PendingDecisions   from '../components/PendingDecisions.jsx';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -71,6 +73,12 @@ export default function Dashboard() {
   const history       = useScanStore((s) => s.history);
   const loadHistory   = useScanStore((s) => s.loadHistory);
 
+  const profileId     = useProfileStore((s) => s.profile);
+  const profileList   = useProfileStore((s) => s.profiles);
+  const defenderMode  = useProfileStore((s) => s.defenderMode);
+  const loadProfile   = useProfileStore((s) => s.load);
+  const profileLabel  = (profileList.find((p) => p.id === profileId) || {}).label;
+
   const entries     = useQuarantineStore((s) => s.entries);
   const loadEntries = useQuarantineStore((s) => s.loadEntries);
 
@@ -79,7 +87,8 @@ export default function Dashboard() {
     loadEntries();
     loadSettings();
     loadHistory();
-  }, [loadEntries, loadSettings, loadHistory]);
+    loadProfile();
+  }, [loadEntries, loadSettings, loadHistory, loadProfile]);
 
   // Derived values
   const lastScan       = history.length > 0 ? history[history.length - 1]?.started_at : null;
@@ -104,6 +113,9 @@ export default function Dashboard() {
         Dashboard
       </h1>
 
+      {/* Files held for the user's decision (policy action "ask") */}
+      <PendingDecisions />
+
       {/* ── Status card ───────────────────────────────────────────────── */}
       <div className={`rounded-xl border p-6 ${protectionBg}`}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -117,6 +129,13 @@ export default function Dashboard() {
               <p className={`text-xl font-bold ${protectionColor}`}>
                 {protectionLabel}
               </p>
+              {profileLabel && (
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Profile: {profileLabel}
+                  {' · '}
+                  {defenderMode === 'replace' ? 'Replacing Microsoft Defender' : 'Microsoft Defender on'}
+                </p>
+              )}
             </div>
           </div>
 

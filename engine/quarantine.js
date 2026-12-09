@@ -133,9 +133,14 @@ function isNeutralized(quarantinePath) {
  *
  * @param {string} filePath - Absolute path to the file to quarantine
  * @param {string} threatName - Name/identifier of the threat detected
- * @returns {Promise<{quarantinePath: string, fileHash: string, fileSize: number}>}
+ * @param {object} [meta] - Why it was quarantined (engine/detection-handler.js)
+ * @param {string} [meta.category] - threat category (default 'malware')
+ * @param {string} [meta.severity] - severity (default 'high')
+ * @param {string} [meta.action]   - policy action 'block' | 'ask' (default 'block')
+ * @param {string} [meta.source]   - detecting engine (default 'clamav')
+ * @returns {Promise<{id: number, quarantinePath: string, fileHash: string, fileSize: number}>}
  */
-async function quarantineFile(filePath, threatName) {
+async function quarantineFile(filePath, threatName, meta = {}) {
   ensureQuarantineDir();
 
   // 1. Compute SHA-256 hash of the original file
@@ -162,16 +167,20 @@ async function quarantineFile(filePath, threatName) {
     throw err;
   }
 
-  // 5. Insert record into quarantine table
+  // 5. Insert record into quarantine table (category/severity/action/source: schema v1)
   const db = getDb();
   const stmt = db.prepare(`
-    INSERT INTO quarantine (original_path, quarantine_path, threat_name, file_hash, file_size)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO quarantine (original_path, quarantine_path, threat_name, file_hash, file_size,
+                            category, severity, action, source)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
-  stmt.run(filePath, quarantinePath, threatName, fileHash, fileSize);
+  const info = stmt.run(
+    filePath, quarantinePath, threatName, fileHash, fileSize,
+    meta.category || 'malware', meta.severity || 'high', meta.action || 'block', meta.source || 'clamav'
+  );
 
-  // 6. Return quarantine metadata for callers (disinfector etc.)
-  return { quarantinePath, fileHash, fileSize };
+  // 6. Return quarantine metadata for callers (disinfector, detection handler)
+  return { id: Number(info.lastInsertRowid), quarantinePath, fileHash, fileSize };
 }
 
 /**

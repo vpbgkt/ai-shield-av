@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import useScanStore from '../store/scanStore';
 import ExpiroScannerPanel from '../components/ExpiroScannerPanel';
+import { CategoryBadge, ActionBadge } from '../components/ThreatBadges.jsx';
 
 // ── Scan mode configuration ───────────────────────────────────────────────────
 
@@ -269,8 +270,13 @@ function ThreatsPanel({ threats }) {
               </p>
               <p className="text-xs text-red-400 mt-0.5">{threat.threatName}</p>
             </div>
-            {/* Quarantine status badge */}
-            {threat.quarantined && (
+            {/* Category + what the policy did (engine/policy.js) */}
+            <CategoryBadge category={threat.category} severity={threat.severity} />
+            {threat.action && !threat.quarantineFailed && (
+              <ActionBadge action={threat.action} title={threat.reason} />
+            )}
+            {/* Quarantine status badge (results without a policy action) */}
+            {!threat.action && threat.quarantined && (
               <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-green-500/15 text-green-400 border border-green-500/25">
                 Quarantined
               </span>

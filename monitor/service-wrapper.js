@@ -246,8 +246,15 @@ function main() {
 
   log(`Starting monitor on ${watchPaths.length} path(s): ${watchPaths.join(', ')}`);
 
+  // The service runs as SYSTEM and cannot read the user's settings database,
+  // so the app writes the active profile into service-config.json. Anything
+  // missing/invalid falls back to the strict home profile inside the policy.
+  const profile = typeof config.userProfile === 'string' ? config.userProfile : undefined;
+  log(`Profile: ${profile || 'home (default)'}`);
+
   // Start the real-time monitor (Requirement 11.1, 10.1–10.7)
   const watcher = monitor.startMonitor(watchPaths, {
+    profile,
     /**
      * Called by monitor.js for every detected threat.
      * Appends a JSON record to threat-events.json (Requirement 11.3).

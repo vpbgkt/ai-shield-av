@@ -130,13 +130,16 @@ describe('scanner module', () => {
       // --recursive: scan subdirectories; --stdout: emit per-file verdict
       // lines for progress tracking; --no-summary: suppress the SCAN SUMMARY
       // footer (fixes a bug where summary lines were miscounted as scanned
-      // files); --database=...: explicit path to the bundled definitions.
+      // files); --detect-pua / --heuristic-alerts: same detection set as clamd
+      // (engine/policy.js decides the action); --database=...: bundled definitions.
       expect(spawn).toHaveBeenCalledWith(
         expect.stringContaining('clamscan.exe'),
         [
           '--recursive',
           '--stdout',
           '--no-summary',
+          '--detect-pua=yes',
+          '--heuristic-alerts=yes',
           expect.stringContaining('--database='),
           targetPath,
         ],

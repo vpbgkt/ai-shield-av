@@ -138,6 +138,8 @@ function registerWindowsService(db) {
       watchPaths: monitoredPaths,
       monitoredPaths,
       realtimeProtection: true,
+      // The service cannot read this user's settings DB; it applies this profile's policy.
+      userProfile: getSetting(db, 'user_profile') || 'home',
       registeredAt: new Date().toISOString(),
     };
     

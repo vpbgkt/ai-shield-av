@@ -110,8 +110,22 @@ contextBridge.exposeInMainWorld('electronAPI', {
   defenderRunSetup: invoke('defender:runSetup'),
   // defender:consent { agreed } → { consent } — records Agree/Decline before setup
   defenderConsent:  invoke('defender:consent'),
-  // defender:getConsent — → { consent } (boolean)
+  // defender:getConsent — → { consent, required } (required = false in coexist mode)
   defenderGetConsent: invoke('defender:getConsent'),
+  // defender:restore — → step result; turns Microsoft Defender back on
+  defenderRestore:  invoke('defender:restore'),
+
+  // ── Profiles + "needs your decision" (engine/policy.js) ───────────────────
+  // profile:get — → { profile, defenderMode, profileSource, profiles[] }
+  profileGet:        invoke('profile:get'),
+  // profile:set { profile, defenderMode? } → { success, needsConsent?, restore? }
+  profileSet:        invoke('profile:set'),
+  // detections:pending — → detections waiting for the user's decision
+  detectionsPending: invoke('detections:pending'),
+  // detections:recent { limit? } → latest detections
+  detectionsRecent:  invoke('detections:recent'),
+  // detections:resolve { id, decision: 'allow'|'keep'|'delete' } → { success, whitelisted?, note?, error? }
+  detectionsResolve: invoke('detections:resolve'),
   // tray:setState { state } — →
   traySetState:     invoke('tray:setState'),
   // window:minimize — →
@@ -218,6 +232,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // defender:setup-result { steps, errors }
   onDefenderSetupResult:  onPush('defender:setup-result'),
   offDefenderSetupResult: offPush('defender:setup-result'),
+
+  // detections:pending-changed { reason } — the decision queue changed
+  onDetectionsPendingChanged:  onPush('detections:pending-changed'),
+  offDetectionsPendingChanged: offPush('detections:pending-changed'),
 
   // monitor:path-error { message }
   onMonitorPathError:  onPush('monitor:path-error'),

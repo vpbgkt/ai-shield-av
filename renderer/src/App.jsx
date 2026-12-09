@@ -4,6 +4,7 @@ import { HashRouter as Router, Routes, Route } from 'react-router-dom';
 import Sidebar from './components/Sidebar.jsx';
 import TitleBar from './components/TitleBar.jsx';
 import DefenderConsentDialog from './components/DefenderConsentDialog.jsx';
+import ProfilePicker from './components/ProfilePicker.jsx';
 
 import Dashboard  from './pages/Dashboard.jsx';
 import Scanner    from './pages/Scanner.jsx';
@@ -35,6 +36,9 @@ export default function App() {
         {/* First-run consent gate + Tamper Protection guidance overlay.
             Renders nothing unless setup requires consent or is tamper-blocked. */}
         <DefenderConsentDialog />
+
+        {/* One-time profile choice when the installer did not ask (dev / portable). */}
+        <ProfilePicker />
 
         {/* Persistent sidebar navigation */}
         <Sidebar />

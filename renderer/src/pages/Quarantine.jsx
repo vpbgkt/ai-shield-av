@@ -22,6 +22,9 @@ import {
 } from 'lucide-react';
 
 import useQuarantineStore from '../store/quarantineStore';
+import PendingDecisions from '../components/PendingDecisions.jsx';
+import useProfileStore from '../store/profileStore';
+import { CategoryBadge } from '../components/ThreatBadges.jsx';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -170,9 +173,12 @@ export default function Quarantine() {
   // Inline status messages per row: { [id]: { type: 'error'|'success', text: string } }
   const [statusMap, setStatusMap] = useState({});
 
+  // Reload when the decision queue changes too (allow/delete in the panel
+  // above restores or removes quarantine entries).
+  const pendingCount = useProfileStore((s) => s.pending.length);
   useEffect(() => {
     loadEntries();
-  }, [loadEntries]);
+  }, [loadEntries, pendingCount]);
 
   // ── action helpers ──────────────────────────────────────────────────────
 
@@ -252,6 +258,9 @@ export default function Quarantine() {
         Quarantine
       </h1>
 
+      {/* Held files waiting for the user's decision (policy action "ask") */}
+      <PendingDecisions />
+
       {/* ── Warning banner (Req 17.3) ────────────────────────────────────
           Persistent amber banner informing the user of the restore risk.
       ──────────────────────────────────────────────────────────────────── */}
@@ -318,6 +327,9 @@ export default function Quarantine() {
                           title={entry.threat_name}
                         >
                           {entry.threat_name ?? '—'}
+                        </span>
+                        <span className="mt-1 inline-flex">
+                          <CategoryBadge category={entry.category} severity={entry.severity} />
                         </span>
                       </td>
 

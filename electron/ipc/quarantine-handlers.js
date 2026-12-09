@@ -20,6 +20,16 @@
 const fs = require('fs');
 const path = require('path');
 
+/**
+ * A file held for the user's decision (policy "ask") can also be restored or
+ * deleted right here; close its pending decision so it leaves the queue.
+ */
+function closePendingDecision(quarantineId, decision) {
+  try {
+    require('../../engine/detection-log').closePendingForQuarantine(quarantineId, decision);
+  } catch (_) { /* detections table unavailable: nothing pending to close */ }
+}
+
 // ─── Main registration function ───────────────────────────────────────────────
 
 /**
@@ -57,6 +67,7 @@ function register(ipcMain, { getDb, getQuarantine }) {
     try {
       const quarantine = getQuarantine();
       await quarantine.restoreFile(id);
+      closePendingDecision(id, 'allowed');
       
       return {
         success: true,
@@ -129,6 +140,7 @@ function register(ipcMain, { getDb, getQuarantine }) {
       // 5. Delete the quarantine record
       const deleteStmt = db.prepare('DELETE FROM quarantine WHERE id = ?');
       deleteStmt.run(id);
+      closePendingDecision(id, 'allowed');
 
       return {
         success: true,
@@ -150,6 +162,7 @@ function register(ipcMain, { getDb, getQuarantine }) {
     try {
       const quarantine = getQuarantine();
       await quarantine.deleteFile(id);
+      closePendingDecision(id, 'deleted');
 
       return {
         success: true,

@@ -30,9 +30,20 @@ jest.mock('chokidar', () => ({
   watch: jest.fn(() => mockWatcher),
 }));
 
-// ── Mock whitelist/checker ────────────────────────────────────────────────────
+// ── Mock whitelist/checker (applied after detection by the policy) ───────────
 jest.mock('../whitelist/checker', () => ({
   isWhitelisted: jest.fn().mockResolvedValue(false),
+  getWhitelistEntry: jest.fn().mockResolvedValue({ hash: 'a'.repeat(64), entry: null }),
+}));
+
+// ── Keep the detection handler away from the real settings DB / detection log ─
+jest.mock('../database/init', () => ({
+  getDb: () => { throw new Error('no database in monitor unit tests'); },
+}));
+jest.mock('../engine/detection-log', () => ({
+  record: jest.fn(() => 1),
+  get: jest.fn(),
+  markDecided: jest.fn(),
 }));
 
 // ── Mock engine/scanner ───────────────────────────────────────────────────────
@@ -237,19 +248,19 @@ describe('file event extension filtering', () => {
     if (addCb) await addCb(filePath);
   }
 
-  test('eligible .exe file triggers whitelist check', async () => {
+  test('eligible .exe file is scanned', async () => {
     await triggerAddEvent('/tmp/malware.exe');
-    expect(checker.isWhitelisted).toHaveBeenCalledWith('/tmp/malware.exe');
+    expect(scannerMod.scan).toHaveBeenCalledWith('/tmp/malware.exe', expect.any(Object));
   });
 
-  test('eligible .ps1 file triggers whitelist check', async () => {
+  test('eligible .ps1 file is scanned', async () => {
     await triggerAddEvent('/tmp/script.ps1');
-    expect(checker.isWhitelisted).toHaveBeenCalledWith('/tmp/script.ps1');
+    expect(scannerMod.scan).toHaveBeenCalledWith('/tmp/script.ps1', expect.any(Object));
   });
 
-  test('ineligible .txt file does NOT trigger whitelist check', async () => {
+  test('ineligible .txt file is NOT scanned', async () => {
     await triggerAddEvent('/tmp/readme.txt');
-    expect(checker.isWhitelisted).not.toHaveBeenCalled();
+    expect(scannerMod.scan).not.toHaveBeenCalled();
   });
 
   test('ineligible .log file does NOT trigger scan', async () => {
@@ -259,34 +270,57 @@ describe('file event extension filtering', () => {
 
   test('extension check is case-insensitive (.EXE treated as .exe)', async () => {
     await triggerAddEvent('/tmp/MALWARE.EXE');
-    expect(checker.isWhitelisted).toHaveBeenCalled();
+    expect(scannerMod.scan).toHaveBeenCalled();
   });
 });
 
-// ─── Whitelist gate ────────────────────────────────────────────────────────────
+// ─── Whitelist (applied after detection, by the policy) ───────────────────────
 
-describe('whitelist gate', () => {
-  test('whitelisted file is NOT passed to scanner', async () => {
-    checker.isWhitelisted.mockResolvedValueOnce(true);
+describe('whitelist after detection', () => {
+  function detect(threatName) {
+    scannerMod.scan.mockImplementationOnce(async (fp, { onThreat }) => {
+      onThreat({ filePath: fp, threatName });
+      return { filesScanned: 1, threatsFound: 1, cancelled: false };
+    });
+  }
 
-    startMonitor(['/watch'], {});
-    const addCb = getWatcherListener('add');
-    await addCb('/tmp/legit.exe');
+  test('whitelisted GSM tool flagged as a hacking tool is allowed (technician)', async () => {
+    checker.getWhitelistEntry.mockResolvedValueOnce({ hash: 'b'.repeat(64), entry: { source: 'bundled' } });
+    detect('PUA.Win.Tool.Hacktool-6');
 
-    expect(scannerMod.scan).not.toHaveBeenCalled();
+    const onThreat = jest.fn();
+    startMonitor(['/watch'], { onThreat, profile: 'technician' });
+    await getWatcherListener('add')('/tmp/UnlockTool.exe');
+
+    expect(quarantine.quarantineFile).not.toHaveBeenCalled();
+    expect(onThreat).not.toHaveBeenCalled();
   });
 
-  test('non-whitelisted file IS passed to scanner', async () => {
-    checker.isWhitelisted.mockResolvedValueOnce(false);
+  test('whitelisted file that matches malware is still quarantined', async () => {
+    checker.getWhitelistEntry.mockResolvedValueOnce({ hash: 'c'.repeat(64), entry: { source: 'user' } });
+    detect('Win.Trojan.Agent-1');
 
-    startMonitor(['/watch'], {});
-    const addCb = getWatcherListener('add');
-    await addCb('/tmp/unknown.exe');
+    startMonitor(['/watch'], { profile: 'technician' });
+    await getWatcherListener('add')('/tmp/trojanized-tool.exe');
 
-    expect(scannerMod.scan).toHaveBeenCalledWith(
-      '/tmp/unknown.exe',
-      expect.any(Object),
+    expect(quarantine.quarantineFile).toHaveBeenCalledWith(
+      '/tmp/trojanized-tool.exe', 'Win.Trojan.Agent-1', expect.objectContaining({ category: 'malware', action: 'block' })
     );
+  });
+
+  test('unknown hacking tool: home blocks it, technician is asked', async () => {
+    detect('PUA.Win.Tool.Hacktool-6');
+    const onThreatHome = jest.fn();
+    startMonitor(['/watch'], { onThreat: onThreatHome, profile: 'home' });
+    await getWatcherListener('add')('/tmp/a.exe');
+    expect(onThreatHome).toHaveBeenCalledWith(expect.objectContaining({ action: 'block' }));
+
+    mockWatcher.on.mockClear();
+    detect('PUA.Win.Tool.Hacktool-6');
+    const onThreatTech = jest.fn();
+    startMonitor(['/watch'], { onThreat: onThreatTech, profile: 'technician' });
+    await getWatcherListener('add')('/tmp/b.exe');
+    expect(onThreatTech).toHaveBeenCalledWith(expect.objectContaining({ action: 'ask' }));
   });
 });
 
@@ -294,7 +328,6 @@ describe('whitelist gate', () => {
 
 describe('threat handling', () => {
   test('when scanner finds a threat, quarantineFile is called', async () => {
-    checker.isWhitelisted.mockResolvedValueOnce(false);
     scannerMod.scan.mockImplementationOnce(async (fp, { onThreat }) => {
       onThreat({ filePath: fp, threatName: 'Trojan.Test' });
       return { filesScanned: 1, threatsFound: 1, cancelled: false };
@@ -307,11 +340,11 @@ describe('threat handling', () => {
     expect(quarantine.quarantineFile).toHaveBeenCalledWith(
       '/tmp/virus.exe',
       'Trojan.Test',
+      expect.objectContaining({ category: 'malware', action: 'block', source: 'clamav' }),
     );
   });
 
   test('onThreat callback is called when threat detected', async () => {
-    checker.isWhitelisted.mockResolvedValueOnce(false);
     scannerMod.scan.mockImplementationOnce(async (fp, { onThreat }) => {
       onThreat({ filePath: fp, threatName: 'Worm.Test' });
       return { filesScanned: 1, threatsFound: 1, cancelled: false };
@@ -328,7 +361,6 @@ describe('threat handling', () => {
   });
 
   test('clean file does NOT invoke quarantineFile', async () => {
-    checker.isWhitelisted.mockResolvedValueOnce(false);
     scannerMod.scan.mockResolvedValueOnce({ filesScanned: 1, threatsFound: 0, cancelled: false });
 
     startMonitor(['/watch'], {});

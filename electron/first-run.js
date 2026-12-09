@@ -65,6 +65,7 @@ const SCRIPTS_DIR = resolveScriptsDir();
 
 const SCRIPT_DISABLE_DEFENDER = path.join(SCRIPTS_DIR, 'disable-defender.ps1');
 const SCRIPT_REGISTER_WSC     = path.join(SCRIPTS_DIR, 'register-wsc.ps1');
+const SCRIPT_RESTORE_DEFENDER = path.join(SCRIPTS_DIR, 'restore-defender.ps1');
 
 // ─── Consent / tamper constants ─────────────────────────────────────────────
 
@@ -137,16 +138,12 @@ function setSetting(db, key, value) {
  * The disable step MUST NOT run unless consent has been established.
  *
  * Decision semantics:
- *   - Consent explicitly declined (`defender_consent === '0'`) → false (skip).
- *   - The settings database cannot be read (not initialised / unavailable) →
- *     consent cannot be confirmed → false (skip). This is the fail-safe: a run
- *     that cannot verify a recorded decision never touches Defender.
- *   - Otherwise (a decision has been recorded / the settings store is available
- *     and not an explicit decline) → true (proceed).
- *
- * In the real application flow the renderer always records an explicit decision
- * ('1' Agree / '0' Decline) via `defender:consent` before `defender:runSetup`
- * is invoked, so the disable step only runs after an explicit Agree.
+ *   - Only an explicit Agree (`defender_consent === '1'`) counts as consent.
+ *     It is recorded by the consent dialog (`defender:consent`) or by ticking
+ *     "Replace Microsoft Defender" in the installer (electron/install-choice.js).
+ *   - No answer yet, an explicit decline ('0'), or an unreadable settings
+ *     database → false (skip). A run that cannot verify an explicit Agree never
+ *     touches Defender.
  *
  * @returns {boolean}
  */
@@ -154,12 +151,27 @@ function hasDefenderConsent() {
   try {
     const { getDb } = require('../database');
     const db = getDb();
-    const value = getSetting(db, CONSENT_KEY);
-    // Withhold consent only on an explicit decline.
-    return value !== '0';
+    return getSetting(db, CONSENT_KEY) === '1';
   } catch (err) {
     appendErrorLog(`hasDefenderConsent() could not read consent: ${err.message}`);
     return false;
+  }
+}
+
+/**
+ * How AI Shield relates to Microsoft Defender on this PC (`defender_mode`):
+ *   'coexist' (default, every home user): Defender stays on; AI Shield never changes it.
+ *   'replace' (technicians who opted in): Defender is disabled and AI Shield
+ *             registers with Windows Security Center.
+ *
+ * @returns {'coexist'|'replace'}
+ */
+function getDefenderMode() {
+  try {
+    const { getDb } = require('../database');
+    return getSetting(getDb(), 'defender_mode') === 'replace' ? 'replace' : 'coexist';
+  } catch (_) {
+    return 'coexist';
   }
 }
 
@@ -260,6 +272,28 @@ async function runStep(scriptPath, stepName) {
  * @returns {Promise<void>}
  */
 async function runFirstRunSetup(mainWindow) {
+  // ── Coexist mode: leave Microsoft Defender exactly as it is ───────────────
+  // Home users, and technicians who did not opt in to replacing Defender, run
+  // AI Shield alongside it. Nothing to disable, nothing to register.
+  if (getDefenderMode() !== 'replace') {
+    try {
+      const { getDb } = require('../database');
+      setSetting(getDb(), 'first_run_complete', '1');
+    } catch (err) {
+      appendErrorLog(`Failed to set first_run_complete: ${err.message}`);
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('defender:setup-result', {
+        success: true,
+        coexist: true,
+        steps: [],
+        failureCount: 0,
+        message: 'Microsoft Defender stays on; AI Shield protects alongside it.',
+      });
+    }
+    return;
+  }
+
   // ── Consent gate (Requirement 2.3) ────────────────────────────────────────
   // Do NOT run any disable step until the user has explicitly agreed. When
   // consent has not been established, skip the disable step, do NOT mark the
@@ -404,13 +438,26 @@ function register(ipcMain, { getMainWindow }) {
   // Requirement 2.3: explicit Agree is required before any disable step.
   ipcMain.handle('defender:consent', async (_event, agreed) => {
     const stored = recordDefenderConsent(!!agreed);
+    // Declining means "keep Microsoft Defender on": switch to coexist so the
+    // consent dialog is not shown again on every launch.
+    if (!agreed) {
+      try {
+        const { getDb } = require('../database');
+        const db = getDb();
+        setSetting(db, 'defender_mode', 'coexist');
+        setSetting(db, 'first_run_complete', '1');
+      } catch (err) {
+        appendErrorLog(`defender:consent decline could not switch to coexist: ${err.message}`);
+      }
+    }
     return { consent: stored };
   });
 
   // Renderer can query the current consent decision (e.g. to decide whether to
-  // present the dialog again).
+  // present the dialog again). `required` is false in coexist mode: the dialog
+  // is only for technicians who chose to replace Defender.
   ipcMain.handle('defender:getConsent', async () => {
-    return { consent: hasDefenderConsent() };
+    return { consent: hasDefenderConsent(), required: getDefenderMode() === 'replace' };
   });
 
   ipcMain.handle('defender:runSetup', async () => {
@@ -418,6 +465,21 @@ function register(ipcMain, { getMainWindow }) {
     await runFirstRunSetup(win);
     return { started: true };
   });
+
+  ipcMain.handle('defender:restore', async () => restoreDefender());
+}
+
+/**
+ * Undo a Defender replacement (Settings: a technician switches back to "keep
+ * Defender on", or the profile changes to Home) and withdraw consent.
+ * restore-defender.ps1 only reverses Defender changes AI Shield actually made.
+ *
+ * @returns {Promise<{ name: string, success: boolean, exitCode: number, detail: string }>}
+ */
+async function restoreDefender() {
+  const step = await runStep(SCRIPT_RESTORE_DEFENDER, 'restore-defender');
+  recordDefenderConsent(false);
+  return step;
 }
 
 // ─── Exports ──────────────────────────────────────────────────────────────────
@@ -428,6 +490,8 @@ module.exports = {
   register,
   hasDefenderConsent,
   recordDefenderConsent,
+  getDefenderMode,
+  restoreDefender,
   // Exposed for unit testing
   _runStep: runStep,
   _appendErrorLog: appendErrorLog,

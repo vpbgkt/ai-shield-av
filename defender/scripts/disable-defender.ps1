@@ -262,6 +262,24 @@ try {
 Write-Host ""
 
 # ==============================================================================
+# MARKER: record that AI Shield is about to change Defender's configuration.
+# restore-defender.ps1 only reverses Defender settings when this marker (or
+# clear evidence of a previous disable) exists, so it never strips Defender
+# policies that an administrator set on a PC where AI Shield only coexisted.
+# Written BEFORE step 1 because any step may change state even if a later one fails.
+# ==============================================================================
+try {
+    $markerKey = "HKLM:\SOFTWARE\AIShieldAV"
+    if (-not (Test-Path $markerKey)) { New-Item -Path $markerKey -Force | Out-Null }
+    New-ItemProperty -Path $markerKey -Name "DefenderReplaced" -Value 1 -PropertyType DWord -Force | Out-Null
+    Write-Host "INFO: Recorded DefenderReplaced marker"
+} catch {
+    Write-Host "WARNING: Could not write DefenderReplaced marker: $($_.Exception.Message)"
+}
+
+Write-Host ""
+
+# ==============================================================================
 # STEP 1: Group Policy Registry Keys
 # These are the most reliable method when Tamper Protection is off.
 # They persist across reboots and are respected by Defender.

@@ -25,7 +25,14 @@ class ExpiroMonitor {
   constructor(quarantineModule, mainWindow) {
     this.quarantineModule = quarantineModule;
     this.mainWindow = mainWindow;
-    this.prevention = new ExpiroPrevention(quarantineModule);
+    // Log every Expiro block in the detections table like other detections.
+    let detectionLog = null;
+    let getProfile;
+    try {
+      detectionLog = require('../engine/detection-log');
+      getProfile = () => require('../engine/profiles').getActiveProfileId();
+    } catch (_) { /* logging is optional */ }
+    this.prevention = new ExpiroPrevention(quarantineModule, { detectionLog, getProfile });
     this.disinfector = new ExpiroDisinfector(quarantineModule);
     this.watcher = null;
     this.watchedPaths = [];

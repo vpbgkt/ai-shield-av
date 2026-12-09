@@ -163,6 +163,17 @@ Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShiel
 Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShieldAV"; \
     ValueType: string; ValueName: "UninstallString";      ValueData: "{uninstallexe}"
 
+; Profile chosen on the "Who uses this PC?" page. The app copies these into its
+; settings once per install run (electron/install-choice.js, keyed by InstallStamp).
+; disable-defender.ps1 adds DefenderReplaced=1 here; restore-defender.ps1 reads it.
+Root: HKLM; Subkey: "Software\AIShieldAV"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "Software\AIShieldAV"; \
+    ValueType: string; ValueName: "InstallProfile"; ValueData: "{code:GetInstallProfile}"
+Root: HKLM; Subkey: "Software\AIShieldAV"; \
+    ValueType: string; ValueName: "DefenderMode";   ValueData: "{code:GetDefenderMode}"
+Root: HKLM; Subkey: "Software\AIShieldAV"; \
+    ValueType: string; ValueName: "InstallStamp";   ValueData: "{code:GetInstallStamp}"
+
 ; Auto-start with Windows in system tray (Req 11.1, 12.1)
 Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
     ValueType: string; ValueName: "{#AppName}"; \
@@ -186,17 +197,30 @@ Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
 ; ============================================================
 
 [Run]
-; Step 1 - Attempt to disable Defender real-time monitoring (best-effort)
+; Defender steps depend on the profile page:
+;   Home user, or technician keeping Defender  -> Defender is left alone
+;   Technician + "Replace Microsoft Defender"  -> steps 1 and 2
+;   Was "replace" before, now keeping Defender  -> step 1b restores it
+
+; Step 1 - Disable Defender real-time monitoring (best-effort; technician opt-in only)
 ; The script logs its own output to ProgramData\AIShieldAV\defender-watchdog.log
 ; and the first-run module logs to AppData\AIShieldAV\error.log.
 Filename: "powershell.exe"; \
     Parameters: "-ExecutionPolicy Bypass -NonInteractive -File ""{app}\resources\scripts\disable-defender.ps1"""; \
-    Flags: runhidden waituntilterminated; StatusMsg: "Configuring Windows Defender..."
+    Flags: runhidden waituntilterminated; StatusMsg: "Configuring Windows Defender..."; \
+    Check: ShouldReplaceDefender
 
-; Step 2 - Register AI Shield AV with Windows Security Center (best-effort)
+; Step 1b - Upgrade from "replace" to "keep Defender": turn Defender back on
+Filename: "powershell.exe"; \
+    Parameters: "-ExecutionPolicy Bypass -NonInteractive -File ""{app}\resources\scripts\restore-defender.ps1"""; \
+    Flags: runhidden waituntilterminated; StatusMsg: "Turning Microsoft Defender back on..."; \
+    Check: ShouldRestoreDefender
+
+; Step 2 - Register AI Shield AV with Windows Security Center (best-effort; replace mode only)
 Filename: "powershell.exe"; \
     Parameters: "-ExecutionPolicy Bypass -NonInteractive -File ""{app}\resources\scripts\register-wsc.ps1"""; \
-    Flags: runhidden waituntilterminated; StatusMsg: "Registering AI Shield AV with Windows Security Center..."
+    Flags: runhidden waituntilterminated; StatusMsg: "Registering AI Shield AV with Windows Security Center..."; \
+    Check: ShouldReplaceDefender
 
 ; Step 3 - Launch AI Shield AV to activate real-time protection immediately
 Filename: "{app}\{#AppExeName}"; \
@@ -217,6 +241,9 @@ Filename: "sc.exe"; Parameters: "delete ""{#ServiceName}"""; \
     Flags: runhidden waituntilterminated; RunOnceId: "DeleteService"
 
 ; Step 2 — Re-enable Windows Defender (Req 22.5, 21.5)
+; Always runs: the script only reverses Defender settings when AI Shield
+; replaced Defender (DefenderReplaced marker / watchdog task / WinDefend
+; Start=4), so coexist installs keep any Defender policy an admin set.
 ; Runs restore-defender.ps1 with ExecutionPolicy Bypass and NonInteractive flags.
 ; The script is installed to {app}\resources\scripts\ by electron-builder's
 ; extraFiles configuration (defender/scripts/ → resources/scripts/).
@@ -231,6 +258,106 @@ Type: filesandordirs; Name: "{app}"
 
 ; ============================================================
 [Code]
+// ============================================================
+// Profile pages: "Who uses this PC?" + (technicians only) "Microsoft Defender".
+// Silent installs: /PROFILE=home|technician  /REPLACEDEFENDER=1
+// ============================================================
+
+const
+  APP_REG_KEY = 'Software\AIShieldAV';
+  UNINSTALL_REG_KEY = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShieldAV';
+
+var
+  ProfilePage: TInputOptionWizardPage;
+  DefenderPage: TInputOptionWizardPage;
+  InstallStamp: String;
+  PreviouslyReplaced: Boolean;
+
+function IsTechnician: Boolean;
+begin
+  Result := ProfilePage.SelectedValueIndex = 1;
+end;
+
+function ShouldReplaceDefender: Boolean;
+begin
+  Result := IsTechnician and DefenderPage.Values[0];
+end;
+
+// Restore Defender during an upgrade when it was replaced before and the user
+// now keeps it. restore-defender.ps1 itself also checks for evidence first.
+function ShouldRestoreDefender: Boolean;
+begin
+  Result := PreviouslyReplaced and (not ShouldReplaceDefender);
+end;
+
+function GetInstallProfile(Param: String): String;
+begin
+  if IsTechnician then Result := 'technician' else Result := 'home';
+end;
+
+function GetDefenderMode(Param: String): String;
+begin
+  if ShouldReplaceDefender then Result := 'replace' else Result := 'coexist';
+end;
+
+function GetInstallStamp(Param: String): String;
+begin
+  Result := InstallStamp;
+end;
+
+procedure InitializeWizard;
+var
+  PrevProfile, PrevMode, ParamProfile: String;
+  Marker: Cardinal;
+begin
+  // Unique per install run: the app applies the choice once per stamp.
+  InstallStamp := GetDateTimeString('yyyymmddhhnnss', #0, #0) + '-' + IntToStr(Random(1000000));
+
+  // Previous choice (upgrade). Installs from before these pages had no
+  // InstallProfile and always replaced Defender.
+  if not RegQueryStringValue(HKLM, APP_REG_KEY, 'InstallProfile', PrevProfile) then PrevProfile := '';
+  if not RegQueryStringValue(HKLM, APP_REG_KEY, 'DefenderMode', PrevMode) then PrevMode := '';
+  PreviouslyReplaced := (PrevMode = 'replace')
+    or (RegQueryDWordValue(HKLM, APP_REG_KEY, 'DefenderReplaced', Marker) and (Marker = 1))
+    or ((PrevProfile = '') and RegKeyExists(HKLM, UNINSTALL_REG_KEY));
+
+  ProfilePage := CreateInputOptionPage(wpLicense,
+    'Who uses this PC?',
+    'AI Shield adjusts how it treats hacking, flashing and unlock tools.',
+    'Real malware is always blocked, whatever you choose. You can change this later in Settings.',
+    True, False);
+  ProfilePage.Add('Home user' + #13#10 +
+    '   Strict protection. Hacking and cracking tools are blocked.');
+  ProfilePage.Add('GSM / phone repair technician' + #13#10 +
+    '   Flashing, unlock and box tools are not blocked: verified tools are allowed,' + #13#10 +
+    '   unknown ones are held in quarantine and you decide.');
+
+  DefenderPage := CreateInputOptionPage(ProfilePage.ID,
+    'Microsoft Defender',
+    'Keep Microsoft Defender on, or let AI Shield replace it?',
+    'By default AI Shield runs alongside Microsoft Defender, and Defender stays on.' + #13#10 + #13#10 +
+    'Microsoft Defender may block or remove some flashing and unlock tools. If you replace it, ' +
+    'Defender is turned OFF and AI Shield is your only antivirus. Uninstalling AI Shield turns Defender back on.',
+    False, False);
+  DefenderPage.Add('Replace Microsoft Defender (turn it off)');
+
+  // Defaults: command line > previous install > Home / keep Defender.
+  ParamProfile := Lowercase(ExpandConstant('{param:PROFILE|}'));
+  if ParamProfile = '' then ParamProfile := PrevProfile;
+  if ParamProfile = 'technician' then ProfilePage.SelectedValueIndex := 1
+  else ProfilePage.SelectedValueIndex := 0;
+
+  if ExpandConstant('{param:REPLACEDEFENDER|}') <> '' then
+    DefenderPage.Values[0] := ExpandConstant('{param:REPLACEDEFENDER|}') = '1'
+  else
+    DefenderPage.Values[0] := (PrevMode = 'replace');
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := (PageID = DefenderPage.ID) and (not IsTechnician);
+end;
+
 // ============================================================
 // Pascal Script — handles the optional AppData deletion prompt
 // after uninstallation completes (Req 22.5).

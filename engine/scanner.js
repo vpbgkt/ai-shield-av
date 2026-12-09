@@ -123,7 +123,9 @@ async function scan(targetPath, { onProgress, onThreat, signal, excludeDirs } = 
       // --stdout:      send all output to stdout (allows progress tracking)
       // --no-summary:  suppress the "SCAN SUMMARY" footer, otherwise its lines
       //                get miscounted as scanned files.
-      args = ['--recursive', '--stdout', '--no-summary'];
+      // --detect-pua / --heuristic-alerts: same detection set as clamd
+      //                (engine/clamd-manager.js); engine/policy.js decides the action.
+      args = ['--recursive', '--stdout', '--no-summary', '--detect-pua=yes', '--heuristic-alerts=yes'];
       const resourcesPath = process.resourcesPath || path.join(__dirname, '..', 'assets');
       const dbDir = path.join(resourcesPath, 'clamav');
       args.push('--database=' + dbDir);

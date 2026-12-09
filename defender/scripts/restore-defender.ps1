@@ -40,16 +40,41 @@ Write-Host ""
 # ==============================================================================
 Write-Host "--- Step 0: Removing Defender-disable watchdog task ---"
 $WATCHDOG_TASK = "AIShield_DefenderWatchdog"
+$watchdogRemoved = $false
 foreach ($tn in (@($WATCHDOG_TASK, "${WATCHDOG_TASK}Boot") + $LEGACY_WATCHDOG_TASKS)) {
     & schtasks.exe /Delete /TN $tn /F 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
         Write-Host "SUCCESS: Removed watchdog task '$tn'"
+        $watchdogRemoved = $true
     } else {
         Write-Host "INFO: Watchdog task '$tn' not present or already removed"
     }
 }
 
 Write-Host ""
+
+# ==============================================================================
+# Did AI Shield replace Defender on this PC?
+# Steps 1-5 undo Defender policy/service changes. They must only run when AI
+# Shield made those changes; otherwise (home profile, "coexist" mode) they could
+# remove Defender policies that an administrator set on purpose.
+# Evidence: the marker written by disable-defender.ps1, a watchdog task removed
+# above (older builds wrote no marker), or WinDefend disabled (Start=4).
+# ==============================================================================
+$MARKER_KEY = "HKLM:\SOFTWARE\AIShieldAV"
+$markerSet = $false
+try {
+    $markerSet = ((Get-ItemProperty -Path $MARKER_KEY -Name "DefenderReplaced" -ErrorAction Stop).DefenderReplaced -eq 1)
+} catch { }
+$winDefendDisabled = $false
+try {
+    $winDefendDisabled = ((Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\WinDefend" -Name Start -ErrorAction Stop).Start -eq 4)
+} catch { }
+$defenderWasReplaced = $markerSet -or $watchdogRemoved -or $winDefendDisabled
+Write-Host "INFO: Defender replaced by AI Shield: $defenderWasReplaced (marker=$markerSet, watchdog=$watchdogRemoved, WinDefendStart4=$winDefendDisabled)"
+Write-Host ""
+
+if ($defenderWasReplaced) {
 
 # ==============================================================================
 # STEP 1: Remove Group Policy Registry Keys
@@ -284,6 +309,18 @@ try {
 }
 
 Write-Host ""
+
+# Defender is ours again: clear the marker so a later run is a no-op for steps 1-5.
+try {
+    Remove-ItemProperty -Path $MARKER_KEY -Name "DefenderReplaced" -ErrorAction Stop
+    Write-Host "INFO: Cleared DefenderReplaced marker"
+} catch { }
+
+} else {
+    Write-Host "--- Steps 1-5 skipped: AI Shield did not replace Defender on this PC ---"
+    Write-Host "INFO: Defender settings left untouched (coexist mode)"
+    Write-Host ""
+}
 
 # ==============================================================================
 # STEP 6: Remove WSC Provider Registry Keys

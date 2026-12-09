@@ -78,12 +78,13 @@ describe('initDatabase() — schema creation', () => {
    * Requirement 1.2: THE Database SHALL contain exactly five tables on
    * creation: whitelist, quarantine, scan_history, settings, and telemetry.
    */
-  test('all 5 required tables exist after initDatabase() on a fresh DB', () => {
+  test('all 6 required tables exist after initDatabase() on a fresh DB', () => {
     const db = initDatabase();
 
     const tables = getTableNames(db);
 
     const EXPECTED_TABLES = [
+      'detections', // schema v1: policy audit log + decision queue
       'quarantine',
       'scan_history',
       'settings',
@@ -92,7 +93,7 @@ describe('initDatabase() — schema creation', () => {
     ].sort();
 
     expect(tables).toEqual(EXPECTED_TABLES);
-    expect(tables).toHaveLength(5);
+    expect(tables).toHaveLength(6);
   });
 
   test('whitelist table has the correct columns', () => {
@@ -113,7 +114,8 @@ describe('initDatabase() — schema creation', () => {
     const columnNames = info.map((c) => c.name).sort();
 
     expect(columnNames).toEqual(
-      ['id', 'original_path', 'quarantine_path', 'threat_name', 'file_hash', 'detected_at', 'file_size'].sort()
+      ['id', 'original_path', 'quarantine_path', 'threat_name', 'file_hash', 'detected_at', 'file_size',
+        'category', 'severity', 'action', 'source'].sort() // last four: schema v1
     );
   });
 
@@ -155,15 +157,15 @@ describe('initDatabase() — settings seeding', () => {
    * values on first creation so that the Application has a valid
    * configuration state before the user changes any settings.
    */
-  test('settings table contains exactly 9 rows on first creation', () => {
+  test('settings table contains exactly 13 rows on first creation', () => {
     const db = initDatabase();
 
     const rows = getSettingsRows(db);
 
-    expect(rows).toHaveLength(9);
+    expect(rows).toHaveLength(13);
   });
 
-  test('settings table contains all 9 expected default keys', () => {
+  test('settings table contains all 13 expected default keys', () => {
     const db = initDatabase();
 
     const rows = getSettingsRows(db);
@@ -179,6 +181,11 @@ describe('initDatabase() — settings seeding', () => {
       'realtime_protection',
       'start_with_windows',
       'telemetry_enabled',
+      // profiles (engine/profiles.js)
+      'user_profile',
+      'defender_mode',
+      'profile_source',
+      'install_choice_stamp',
     ].sort();
 
     expect(keys).toEqual(EXPECTED_KEYS);
@@ -349,8 +356,8 @@ describe('initDatabase() — idempotency', () => {
 
     const rows = getSettingsRows(db);
 
-    // Still exactly 9 rows — no duplicates
-    expect(rows).toHaveLength(9);
+    // Still exactly 13 rows — no duplicates
+    expect(rows).toHaveLength(13);
   });
 
   test('calling initDatabase() twice returns the same database instance', () => {
@@ -361,7 +368,7 @@ describe('initDatabase() — idempotency', () => {
     expect(db1).toBe(db2);
   });
 
-  test('settings row count stays 9 after multiple initDatabase() calls', () => {
+  test('settings row count stays 13 after multiple initDatabase() calls', () => {
     initDatabase();
     initDatabase();
     const db = initDatabase();
@@ -370,6 +377,6 @@ describe('initDatabase() — idempotency', () => {
       .prepare('SELECT COUNT(*) AS cnt FROM settings')
       .get().cnt;
 
-    expect(count).toBe(9);
+    expect(count).toBe(13);
   });
 });

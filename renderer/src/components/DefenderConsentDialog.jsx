@@ -23,6 +23,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
+import useProfileStore, { DEFENDER_CONSENT_EVENT } from '../store/profileStore';
 import { ShieldAlert, ShieldOff, AlertTriangle, RefreshCw, X } from 'lucide-react';
 
 /**
@@ -57,9 +58,12 @@ export default function DefenderConsentDialog() {
       if (!api?.defenderGetConsent) return;
       try {
         const res = await api.defenderGetConsent();
-        // res may be { consent: boolean } or a raw boolean.
+        // res may be { consent, required } or a raw boolean (older main process).
         const consent = typeof res === 'object' && res !== null ? res.consent : res;
-        if (!cancelled && !consent) {
+        // required === false: coexist mode (home users, technicians who keep
+        // Defender on). The dialog is only for replacing Defender.
+        const required = typeof res === 'object' && res !== null ? res.required !== false : true;
+        if (!cancelled && required && !consent) {
           setMode('consent');
         }
       } catch (_) {
@@ -68,8 +72,14 @@ export default function DefenderConsentDialog() {
     }
 
     checkConsent();
+
+    // Settings asks for consent when a technician chooses to replace Defender.
+    const openConsent = () => setMode('consent');
+    window.addEventListener(DEFENDER_CONSENT_EVENT, openConsent);
+
     return () => {
       cancelled = true;
+      window.removeEventListener(DEFENDER_CONSENT_EVENT, openConsent);
     };
   }, []);
 
@@ -80,6 +90,7 @@ export default function DefenderConsentDialog() {
 
     const handler = (payload) => {
       if (!payload || typeof payload !== 'object') return;
+      useProfileStore.getState().load();
 
       if (payload.tamperBlocked) {
         setTamperPath(payload.tamperSettingsPath || TAMPER_SETTINGS_PATH);
@@ -150,6 +161,8 @@ export default function DefenderConsentDialog() {
     } finally {
       setBusy(false);
       setMode('hidden');
+      // Declining switched the main process back to "keep Defender on".
+      useProfileStore.getState().load();
     }
   }
 

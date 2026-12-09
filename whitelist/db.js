@@ -118,6 +118,20 @@ function entryExists(hash) {
 }
 
 /**
+ * Get the whitelist entry for a hash (who trusted it: bundled, cloud or user).
+ *
+ * @param {string} hash - SHA-256 hex digest
+ * @returns {{ hash: string, name: string, vendor: string, source: string, verified: number } | null}
+ */
+function getEntry(hash) {
+  const db = getDb();
+  const row = db
+    .prepare('SELECT hash, name, vendor, source, verified FROM whitelist WHERE hash = ?')
+    .get(hash);
+  return row || null;
+}
+
+/**
  * Bulk upsert cloud-sourced entries using a single transaction.
  * Each entry in `entries` must have source !== 'user' — rows whose
  * source in the entries array is 'user' are silently skipped to
@@ -182,6 +196,7 @@ module.exports = {
   insertEntry,
   deleteEntry,
   entryExists,
+  getEntry,
   upsertCloudEntries,
   countUserEntries,
 };

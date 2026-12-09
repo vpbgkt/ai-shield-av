@@ -14,7 +14,7 @@
  */
 
 const { hashFile } = require('./hasher');
-const { entryExists } = require('./db');
+const { entryExists, getEntry } = require('./db');
 
 /**
  * Check whether a file is whitelisted.
@@ -33,4 +33,23 @@ async function isWhitelisted(filePath) {
   }
 }
 
-module.exports = { isWhitelisted };
+/**
+ * Look up a file's whitelist entry.
+ *
+ * Used AFTER a detection (engine/detection-handler.js) so the policy can tell
+ * who trusted the file. Never throws: unreadable files have no entry.
+ *
+ * @param {string} filePath
+ * @returns {Promise<{ hash: string|null, entry: object|null }>}
+ */
+async function getWhitelistEntry(filePath) {
+  let hash = null;
+  try {
+    hash = await hashFile(filePath);
+    return { hash, entry: getEntry(hash) };
+  } catch (_) {
+    return { hash, entry: null };
+  }
+}
+
+module.exports = { isWhitelisted, getWhitelistEntry };

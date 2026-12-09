@@ -26,16 +26,55 @@ function createMemoryDb() {
 // ---------------------------------------------------------------------------
 
 describe('runMigrations — Requirement 1.3: pending migrations applied in order', () => {
-  test('does nothing when MIGRATIONS array is empty (baseline schema at v0)', () => {
+  test('brings a base-schema database to the latest version (real MIGRATIONS)', () => {
+    const { SCHEMA_SQL } = require('../init');
     const db = createMemoryDb();
-    const versionBefore = db.pragma('user_version', { simple: true });
+    db.exec(SCHEMA_SQL);
+    expect(db.pragma('user_version', { simple: true })).toBe(0);
 
     runMigrations(db);
 
-    const versionAfter = db.pragma('user_version', { simple: true });
-    expect(versionBefore).toBe(0);
-    // MIGRATIONS is empty, so user_version stays at 0
-    expect(versionAfter).toBe(0);
+    const latest = Math.max(...MIGRATIONS.map((m) => m.version));
+    expect(db.pragma('user_version', { simple: true })).toBe(latest);
+
+    // v1: policy columns on quarantine + detections table + profile settings
+    const qCols = db.prepare('PRAGMA table_info(quarantine)').all().map((c) => c.name);
+    expect(qCols).toEqual(expect.arrayContaining(['category', 'severity', 'action', 'source']));
+    const dCols = db.prepare('PRAGMA table_info(detections)').all().map((c) => c.name);
+    expect(dCols).toEqual(expect.arrayContaining([
+      'file_path', 'threat_name', 'category', 'severity', 'profile', 'action', 'status', 'quarantine_id',
+    ]));
+    const settings = Object.fromEntries(
+      db.prepare('SELECT key, value FROM settings').all().map((r) => [r.key, r.value])
+    );
+    // fresh database (first_run_complete never set) → strict home profile, Defender kept
+    expect(settings.user_profile).toBe('home');
+    expect(settings.defender_mode).toBe('coexist');
+    expect(settings.profile_source).toBe('default');
+
+    db.close();
+  });
+
+  test('v1 keeps existing (pre-profile) installs on technician + replace', () => {
+    const { SCHEMA_SQL } = require('../init');
+    const db = createMemoryDb();
+    db.exec(SCHEMA_SQL);
+    db.prepare("INSERT INTO settings (key, value) VALUES ('first_run_complete', '1')").run();
+    db.prepare(
+      "INSERT INTO quarantine (original_path, quarantine_path, threat_name, file_hash) VALUES ('a', 'b', 'Win.Trojan.X', 'h')"
+    ).run();
+
+    runMigrations(db);
+
+    const settings = Object.fromEntries(
+      db.prepare('SELECT key, value FROM settings').all().map((r) => [r.key, r.value])
+    );
+    expect(settings.user_profile).toBe('technician');
+    expect(settings.defender_mode).toBe('replace');
+    expect(settings.profile_source).toBe('migrated');
+    // old quarantine rows get the block defaults
+    const row = db.prepare('SELECT category, severity, action, source FROM quarantine').get();
+    expect(row).toEqual({ category: 'malware', severity: 'high', action: 'block', source: 'clamav' });
 
     db.close();
   });

@@ -21,10 +21,103 @@ import {
   Folder,
   Activity,
   Cpu,
+  Home,
+  Wrench,
+  UserCog,
+  ShieldOff,
 } from 'lucide-react';
 
 import useSettingsStore from '../store/settingsStore';
 import useExpiroStore from '../store/expiroStore';
+import useProfileStore from '../store/profileStore';
+
+// ── Protection profile section ────────────────────────────────────────────────
+
+const PROFILE_ICONS = { home: Home, technician: Wrench };
+
+/**
+ * Profile choice (Home / GSM technician) and, for technicians only, whether
+ * AI Shield replaces Microsoft Defender (needs consent; switching back restores it).
+ */
+function ProfileSection() {
+  const loaded       = useProfileStore((s) => s.loaded);
+  const profile      = useProfileStore((s) => s.profile);
+  const defenderMode = useProfileStore((s) => s.defenderMode);
+  const profiles     = useProfileStore((s) => s.profiles);
+  const load         = useProfileStore((s) => s.load);
+  const setProfile   = useProfileStore((s) => s.setProfile);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState(null);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function apply(nextProfile, nextMode) {
+    setBusy(true);
+    setNote(null);
+    try {
+      const r = await setProfile(nextProfile, nextMode);
+      if (!r?.success) setNote(r?.error || 'Could not change the profile.');
+      else if (r.restore) {
+        setNote(r.restore.success
+          ? 'Microsoft Defender is being turned back on. A restart may be needed.'
+          : `Could not fully restore Microsoft Defender: ${r.restore.detail || 'see error.log'}`);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!loaded) return null;
+
+  return (
+    <SectionCard title="Protection profile" icon={<UserCog className="w-4 h-4" />}>
+      <div className="py-4 grid gap-2" role="radiogroup" aria-label="Protection profile">
+        {profiles.map((p) => {
+          const Icon = PROFILE_ICONS[p.id] || Home;
+          const active = p.id === profile;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={busy || active}
+              onClick={() => apply(p.id)}
+              className={[
+                'flex items-start gap-3 text-left rounded-lg border p-3 transition-colors',
+                active ? 'border-sky-500 bg-sky-500/10' : 'border-slate-700 hover:border-slate-500',
+                busy ? 'opacity-60' : '',
+              ].join(' ')}
+            >
+              <Icon className={`w-4 h-4 mt-0.5 ${active ? 'text-sky-400' : 'text-slate-400'}`} />
+              <span>
+                <span className="block text-sm font-medium text-slate-200">{p.label}</span>
+                <span className="block text-xs text-slate-500 mt-0.5">{p.description}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {profile === 'technician' && (
+        <SettingRow
+          id="toggle-replace-defender"
+          icon={<ShieldOff className="w-4 h-4" />}
+          label="Replace Microsoft Defender"
+          description={
+            'Turns Microsoft Defender off so it stops blocking your tools, and makes AI Shield the only antivirus. ' +
+            'You will be asked to confirm. Turning this off switches Defender back on.'
+          }
+          checked={defenderMode === 'replace'}
+          disabled={busy}
+          onChange={(val) => apply('technician', val ? 'replace' : 'coexist')}
+        />
+      )}
+
+      {note && <p className="py-3 text-xs text-slate-400">{note}</p>}
+    </SectionCard>
+  );
+}
 
 // ── Toggle component ──────────────────────────────────────────────────────────
 
@@ -219,6 +312,9 @@ export default function Settings() {
         Settings
       </h1>
 
+      {/* ── Protection profile (Home / GSM technician) ───────────────── */}
+      <ProfileSection />
+
       {/* ── Protection section (18.1, 18.2) ──────────────────────────── */}
       <SectionCard
         title="Protection"
@@ -239,7 +335,7 @@ export default function Settings() {
           id="toggle-autoquarantine"
           icon={<Folder className="w-4 h-4" />}
           label="Auto-Quarantine"
-          description="Automatically move detected threats to quarantine without prompting."
+          description="Quarantine unwanted files (like hacking tools for home users) without asking. When off, they are held and you decide. Malware is always quarantined."
           checked={autoQuarantine}
           onChange={(val) => handleToggle('auto_quarantine', val)}
         />

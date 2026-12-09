@@ -80,21 +80,34 @@ To undo a release that has **not** been pushed: `git tag -d v<version>` then
 
 Do this on a **fresh Windows VM snapshot**, not on your own machine.
 
-1. **Install:** SmartScreen shows the unsigned warning; the wizard shows the version.
-2. **Defender replaced:** consent dialog appears; afterwards Windows Security lists
-   AI Shield AV and Defender real-time protection is off.
-3. **Scanning:** Quick Scan finishes; an EICAR test file is detected and quarantined;
-   restore and delete from Quarantine work.
-4. **Real-time:** dropping EICAR into Downloads is caught; tray icon turns red, then
+1. **Install:** SmartScreen shows the unsigned warning; the wizard shows the version
+   and the "Who uses this PC?" page (and the Defender page only for technicians).
+2. **Home install:** Defender stays on (Windows Security), no
+   `AIShield_DefenderWatchdog` task, no consent dialog in the app; Dashboard shows
+   "Profile: Home user · Microsoft Defender on".
+3. **Technician + "Replace Microsoft Defender":** afterwards Windows Security lists
+   AI Shield AV and Defender real-time protection is off. **Technician without it:**
+   Defender stays on. Silent `/PROFILE=technician /VERYSILENT` installs as technician.
+4. **Scanning:** Quick Scan finishes; an EICAR test file is quarantined in both
+   profiles; restore and delete from Quarantine work.
+5. **Profiles:** a PUA test file (e.g. a hacking tool) is quarantined for Home and
+   shows up under "Needs your decision" for Technician; *Allow & restore* puts it
+   back and it is not flagged again; *Delete* removes it.
+6. **Real-time:** dropping EICAR into Downloads is caught; tray icon turns red, then
    back to green.
-5. **Version:** sidebar shows `v<version>`; Apps & Features shows the same; the setup
+7. **Version:** sidebar shows `v<version>`; Apps & Features shows the same; the setup
    exe's Properties → Details shows file version `<x.y.z>.<build>`.
-6. **Upgrade:** install the previous release, add a whitelist entry and change a
+8. **Upgrade:** install the previous release, add a whitelist entry and change a
    setting, then install the new one over it. There is still **one** Apps & Features
-   entry and the data survived.
-7. **Uninstall:** Defender real-time protection is back on (check after a restart
-   too); `schtasks /Query /TN AIShield_DefenderWatchdog` reports the task doesn't
-   exist; the "delete user data?" prompt appears.
+   entry, the data survived, and the profile page preselects the previous choice.
+   Upgrading from "replace" to "keep Defender" turns Defender back on.
+9. **Switching in Settings:** Technician → turn on "Replace Microsoft Defender" →
+   consent dialog → Defender off; turn it off again → Defender back on.
+10. **Uninstall:** after a replace install, Defender real-time protection is back on
+    (check after a restart too) and `schtasks /Query /TN AIShield_DefenderWatchdog`
+    reports the task doesn't exist. After a home install, any Defender policy you
+    set beforehand (e.g. an exclusion via Group Policy) is still there. The
+    "delete user data?" prompt appears.
 
 Only then push and publish.
 
@@ -110,12 +123,16 @@ Only then push and publish.
 
 | Command | What it runs |
 |---|---|
-| `npm test` | every suite except the two that change the machine (~1–2 min) |
-| `npm run test:release` | the release gate; `npm test` minus the backend and the spec "bug"/"preservation" suites (see `jest.config.js`) |
+| `npm test` | every suite except the two that change the machine (~1 min) |
+| `npm run test:release` | the release gate; `npm test` minus the backend suites (see `jest.config.js`) |
 | `npm run test:node` | plain-Node Jest (the database/whitelist suites fail there) |
 
 `better-sqlite3` is compiled for Electron, so the tests run with
 `ELECTRON_RUN_AS_NODE=1 electron …/jest.js` instead of plain Node.
+
+Every test file gets its own temporary `%APPDATA%` and `%ProgramData%`
+(`jest.setup-env.js`): some tests empty the quarantine, so they must never see
+the real folders of the PC running them.
 
 **Machine-changing suites** (`register-wsc.bug.test.js`, `defender/__tests__/preservation.property.test.js`)
 run the real Defender/WSC scripts: they disable Defender and write HKLM. They only

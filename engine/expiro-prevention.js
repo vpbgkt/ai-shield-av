@@ -18,10 +18,30 @@ const path = require('path');
 const { EventEmitter } = require('events');
 const expiroDetector = require('./expiro-detector');
 
+/**
+ * Expiro is a file infector: under the policy engine (engine/policy.js) it is
+ * always "malware / critical → block" for every profile, so this layer keeps
+ * quarantining directly and records the same category data as other detections.
+ */
+const EXPIRO_QUARANTINE_META = Object.freeze({
+  category: 'malware',
+  severity: 'critical',
+  action: 'block',
+  source: 'expiro',
+});
+
 class ExpiroPrevention extends EventEmitter {
-  constructor(quarantineModule) {
+  /**
+   * @param {object} quarantineModule        engine/quarantine (or a test double)
+   * @param {object} [opts]
+   * @param {object} [opts.detectionLog]     engine/detection-log; when given, each block is logged
+   * @param {Function} [opts.getProfile]     returns the active profile id (for the log)
+   */
+  constructor(quarantineModule, opts = {}) {
     super();
     this.quarantineModule = quarantineModule;
+    this.detectionLog = opts.detectionLog || null;
+    this.getProfile = opts.getProfile || (() => 'home');
     this.isActive = false;
     this.scanQueue = [];
     this.scanning = false;
@@ -30,6 +50,44 @@ class ExpiroPrevention extends EventEmitter {
       infectionsBlocked: 0,
       startTime: null,
     };
+  }
+
+  /**
+   * Quarantine an Expiro-infected file and log the detection.
+   * Rethrows a quarantine failure after logging it (callers report it).
+   *
+   * @param {string} filePath
+   * @param {{ threatName: string }} detection
+   * @param {string} context  'expiro-prevent' | 'expiro-realtime'
+   */
+  async quarantineExpiro(filePath, detection, context) {
+    let q = null;
+    let failure = null;
+    try {
+      q = await this.quarantineModule.quarantineFile(filePath, detection.threatName, EXPIRO_QUARANTINE_META);
+    } catch (err) {
+      failure = err;
+    }
+    if (this.detectionLog) {
+      try {
+        this.detectionLog.record({
+          filePath,
+          fileHash: (q && q.fileHash) || null,
+          threatName: detection.threatName,
+          category: EXPIRO_QUARANTINE_META.category,
+          severity: EXPIRO_QUARANTINE_META.severity,
+          source: EXPIRO_QUARANTINE_META.source,
+          context,
+          profile: this.getProfile(),
+          action: 'block',
+          reason: failure ? `Expiro infection; quarantine failed: ${failure.message}` : 'Expiro infection: always blocked',
+          quarantineId: (q && q.id) || null,
+          status: 'done',
+        });
+      } catch (_) { /* logging must never block prevention */ }
+    }
+    if (failure) throw failure;
+    return q;
   }
 
   /**
@@ -100,11 +158,7 @@ class ExpiroPrevention extends EventEmitter {
         
         // Auto-quarantine to prevent spread
         try {
-          await this.quarantineModule.quarantineFile(
-            filePath,
-            detection.threatName
-          );
-          
+          await this.quarantineExpiro(filePath, detection, 'expiro-prevent');
           console.log(`[expiro-prevention] ✓ File quarantined automatically`);
         } catch (qErr) {
           console.error(`[expiro-prevention] Quarantine failed: ${qErr.message}`);
@@ -198,10 +252,7 @@ class ExpiroPrevention extends EventEmitter {
           
           // Auto-quarantine
           try {
-            await this.quarantineModule.quarantineFile(
-              filePath,
-              detection.threatName
-            );
+            await this.quarantineExpiro(filePath, detection, 'expiro-realtime');
             console.log(`[expiro-prevention] ✓ Quarantined: ${path.basename(filePath)}`);
           } catch (qErr) {
             console.error(`[expiro-prevention] Quarantine failed: ${qErr.message}`);

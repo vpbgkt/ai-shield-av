@@ -13,6 +13,19 @@ the new version number.
 First beta for testers.
 
 ### Added
+- **Protection profiles.** The installer asks "Home user" or "GSM / phone repair
+  technician" (silent install: `/PROFILE=technician`); changeable in Settings.
+  - Detections are sorted into categories (malware, hacking/GSM tool, adware,
+    packed, suspicious, test) and a policy decides per profile: allow, warn,
+    hold for your decision, or quarantine.
+  - Malware is always quarantined, for every profile, even if its hash is whitelisted.
+  - Technicians: verified (whitelisted) flashing/unlock tools are allowed; unknown
+    ones are held so you decide. Home users: hacking and cracking tools are blocked.
+- **"Needs your decision"** panel (Dashboard, Quarantine): allow & restore (and
+  trust the file from now on), keep in quarantine, or delete.
+- ClamAV now reports potentially unwanted apps and heuristic hits; the profile
+  policy decides what happens to them.
+- Every detection and decision is recorded (local detections log).
 - Windows antivirus built on ClamAV 1.5.4 with a warm `clamd` daemon for fast scans,
   and a `clamscan` fallback.
 - Quick, custom-folder and full-drive scans with live progress, threat counts and
@@ -22,8 +35,10 @@ First beta for testers.
 - Quarantine with restore and permanent delete.
 - Whitelist of trusted GSM repair tools, plus user entries and cloud sync.
 - Expiro file-infector detection, disinfection and dedicated protection layer.
-- Replaces Microsoft Defender: consent prompt, Defender disable with a watchdog,
-  Windows Security Center registration; uninstall restores Defender.
+- Microsoft Defender stays on by default (AI Shield runs alongside it).
+  Technicians can opt in to replacing it (installer checkbox or Settings, with
+  consent): Defender disable with a watchdog and Windows Security Center
+  registration; switching back or uninstalling restores Defender.
 - Licensing with offline grace period.
 - Inno Setup installer with Start-menu and desktop shortcuts and auto-start in the tray.
 - `aishield` command-line tool (`npm run cli`) for scans, disinfection and status.
@@ -35,6 +50,14 @@ First beta for testers.
 - Version is shown in the sidebar and set only in `package.json`.
 
 ### Fixed
+- Defender was disabled even when the consent prompt was never answered; now only
+  an explicit "Agree" (or the installer checkbox) counts.
+- Uninstall no longer removes Defender policies on PCs where AI Shield never
+  replaced Defender (e.g. policies set by an IT department).
+- On-demand scans ignored the whitelist; whitelisted tools are now handled by the
+  profile policy in every scan.
+- Tests no longer touch the real quarantine, database or service config of the
+  PC running them.
 - Uninstaller now finds and offers to delete user data in `%APPDATA%\AIShieldAV`.
 - Uninstalling also removes Defender watchdog tasks and Security Center entries left
   by pre-release GSM Shield builds.

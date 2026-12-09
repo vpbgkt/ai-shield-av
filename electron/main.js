@@ -288,6 +288,17 @@ app.on('ready', async () => {
     console.error('[main] database/init failed:', err);
   }
 
+  // 1b. Apply the profile chosen in the installer (once per install run)
+  try {
+    const { readInstallChoice, applyInstallChoice } = require('./install-choice');
+    const { getDb } = require('../database');
+    if (applyInstallChoice(getDb(), readInstallChoice())) {
+      console.log('[main] Applied installer profile choice');
+    }
+  } catch (err) {
+    console.error('[main] install-choice failed:', err.message);
+  }
+
   // 2. Register IPC handlers
   try {
     const { getDb } = require('../database');
@@ -329,6 +340,14 @@ app.on('ready', async () => {
     const licenseHandlers = require('./ipc/license-handlers');
     licenseHandlers.register(ipcMain, {
       getMainWindow: () => mainWindow,
+    });
+
+    // Register profile + "needs your decision" handlers (engine/policy.js)
+    const profileHandlers = require('./ipc/profile-handlers');
+    profileHandlers.register(ipcMain, {
+      getDb,
+      getMainWindow: () => mainWindow,
+      getLicense: () => getLicenseState(),
     });
 
     // Register Expiro-specific handlers

@@ -66,9 +66,16 @@ function scriptWasInvoked(needle) {
   return runScript.mock.calls.some((call) => String(call[0]).includes(needle));
 }
 
+/**
+ * Since the profile change, the disable/register flow these tests preserve only
+ * runs when a technician chose to replace Defender AND consented. That is the
+ * baseline here; the coexist path (the new default) is covered separately below.
+ */
+const REPLACE_MODE_BASELINE = Object.freeze({ defender_mode: 'replace', defender_consent: '1' });
+
 function resetDbStore(next = {}) {
   Object.keys(mockDbStore).forEach((k) => delete mockDbStore[k]);
-  Object.assign(mockDbStore, next);
+  Object.assign(mockDbStore, REPLACE_MODE_BASELINE, next);
 }
 
 function makeCapturingWindow() {
@@ -277,5 +284,33 @@ describe('Preservation: first-run bookkeeping and IPC (Requirement 3.4)', () => 
       ),
       { numRuns: 12 }
     );
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('Coexist mode (home users, technicians keeping Defender)', () => {
+  test('setup never runs a Defender script, marks setup complete and reports coexist', async () => {
+    resetDbStore();
+    delete mockDbStore.defender_mode; // missing setting = coexist (the default)
+    delete mockDbStore.defender_consent;
+    const { win, captured } = makeCapturingWindow();
+
+    await firstRun.runFirstRunSetup(win);
+
+    expect(runScript).not.toHaveBeenCalled();
+    expect(mockDbStore.first_run_complete).toBe('1');
+    expect(captured.channel).toBe('defender:setup-result');
+    expect(captured.payload).toMatchObject({ success: true, coexist: true });
+  });
+
+  test('replace mode without consent never disables Defender', async () => {
+    resetDbStore({ defender_consent: undefined });
+    delete mockDbStore.defender_consent;
+
+    await firstRun.runFirstRunSetup(makeCapturingWindow().win);
+
+    expect(scriptWasInvoked('disable-defender.ps1')).toBe(false);
+    expect(mockDbStore.first_run_complete).not.toBe('1');
   });
 });

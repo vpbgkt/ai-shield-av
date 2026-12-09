@@ -103,6 +103,12 @@ const INVOKE_CHANNELS = {
   windowMaximize:   'window:maximize',
   windowClose:      'window:close',
   appGetVersion:    'app:getVersion',
+  defenderRestore:   'defender:restore',
+  profileGet:        'profile:get',
+  profileSet:        'profile:set',
+  detectionsPending: 'detections:pending',
+  detectionsRecent:  'detections:recent',
+  detectionsResolve: 'detections:resolve',
 };
 
 /**
@@ -121,6 +127,7 @@ const PUSH_ON_CHANNELS = {
   onLicenseUpdated:       'license:updated',
   onThreatDetected:       'threat:detected',
   onDefenderSetupResult:  'defender:setup-result',
+  onDetectionsPendingChanged: 'detections:pending-changed',
   onMonitorPathError:     'monitor:path-error',
 };
 
@@ -140,6 +147,7 @@ const PUSH_OFF_CHANNELS = {
   offLicenseUpdated:      'license:updated',
   offThreatDetected:      'threat:detected',
   offDefenderSetupResult: 'defender:setup-result',
+  offDetectionsPendingChanged: 'detections:pending-changed',
   offMonitorPathError:    'monitor:path-error',
 };
 
@@ -273,17 +281,18 @@ describe('preload.js contextBridge integration', () => {
     });
 
     test('total invoke methods exposed matches contract table count', () => {
-      // 27 invoke channels: 3 scan + 5 whitelist + 4 quarantine + 5 settings +
-      // 1 definitions + 3 license + 1 defender + 1 tray + 3 window + 1 app = 27
-      expect(Object.keys(INVOKE_CHANNELS).length).toBe(27);
+      // 33 invoke channels: 3 scan + 5 whitelist + 4 quarantine + 5 settings +
+      // 1 definitions + 3 license + 2 defender + 1 tray + 3 window + 1 app +
+      // 2 profile + 3 detections = 33
+      expect(Object.keys(INVOKE_CHANNELS).length).toBe(33);
     });
 
     test('total on* push listener methods exposed matches contract table count', () => {
-      expect(Object.keys(PUSH_ON_CHANNELS).length).toBe(13);
+      expect(Object.keys(PUSH_ON_CHANNELS).length).toBe(14);
     });
 
     test('total off* push listener methods exposed matches contract table count', () => {
-      expect(Object.keys(PUSH_OFF_CHANNELS).length).toBe(13);
+      expect(Object.keys(PUSH_OFF_CHANNELS).length).toBe(14);
     });
   });
 

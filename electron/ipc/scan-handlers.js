@@ -276,29 +276,34 @@ function register(ipcMain, { getMainWindow, getDb }) {
             console.log(`[scan:${scanId}] THREAT detected: ${threatName} at ${filePath}`);
             push('scan:threat', { scanId, filePath, threatName });
 
-            // Auto-quarantine. Failures are logged and surfaced to the
-            // renderer (not silently swallowed) so the user is not told
-            // a threat was handled when the file may still be on disk.
-            try {
-              const quarantine = require('../../engine/quarantine');
-              quarantine.quarantineFile(filePath, threatName)
-                .then(() => {
-                  console.log(`[scan:${scanId}] Quarantined: ${filePath}`);
-                  push('scan:threat', { scanId, filePath, threatName, quarantined: true });
-                })
-                .catch((qErr) => {
-                  console.error(`[scan:${scanId}] Quarantine FAILED for ${filePath}: ${qErr.message}`);
-                  push('scan:threat', {
-                    scanId,
-                    filePath,
-                    threatName,
-                    quarantineFailed: true,
-                    quarantineError: qErr.message,
-                  });
+            // Classify → whitelist → profile policy → act (engine/detection-handler.js).
+            // The outcome (blocked / held for a decision / warned / allowed, and
+            // any quarantine failure) is pushed so the user is never told a
+            // threat was handled when the file may still be on disk.
+            const { handleDetection } = require('../../engine/detection-handler');
+            handleDetection({ filePath, threatName, source: 'clamav', context: 'scan' })
+              .then((o) => {
+                push('scan:threat', {
+                  scanId,
+                  filePath,
+                  threatName,
+                  category: o.category,
+                  severity: o.severity,
+                  action: o.action,
+                  reason: o.reason,
+                  pending: o.pending,
+                  detectionId: o.detectionId,
+                  quarantined: o.quarantined,
+                  quarantineFailed: !!o.quarantineError,
+                  quarantineError: o.quarantineError || undefined,
                 });
-            } catch (qErr) {
-              console.error(`[scan:${scanId}] Quarantine call threw for ${filePath}: ${qErr.message}`);
-            }
+                if (o.pending) push('detections:pending-changed', { reason: 'new' });
+              })
+              .catch((hErr) => {
+                // handleDetection never throws by design; this is a last resort.
+                console.error(`[scan:${scanId}] detection handling failed for ${filePath}: ${hErr.message}`);
+                push('scan:threat', { scanId, filePath, threatName, quarantineFailed: true, quarantineError: hErr.message });
+              });
           },
         });
 

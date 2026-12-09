@@ -84,6 +84,12 @@ function writeConfig() {
     'MaxScanSize 400M',
     'MaxFileSize 100M',
     'StreamMaxLength 100M',
+    // Report potentially unwanted apps (hacking/cracking tools, adware, packers)
+    // and heuristic hits. They are not blocked blindly: engine/policy.js decides
+    // per profile (a technician's verified GSM tools are allowed, unknown ones
+    // are held for a decision; home users get them blocked).
+    'DetectPUA yes',
+    'HeuristicAlerts yes',
     '',
   ].join('\n');
 

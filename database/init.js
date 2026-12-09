@@ -80,6 +80,13 @@ const SETTINGS_DEFAULTS = [
   { key: 'monitored_paths',        value: JSON.stringify(getDefaultMonitoredPaths()) },
   { key: 'definition_version',     value: '' },
   { key: 'last_definition_update', value: '' },
+  // Profiles (engine/profiles.js). The installer's choice replaces these on
+  // first start (electron/install-choice.js); profile_source tells where the
+  // current value came from: default | installer | user | migrated.
+  { key: 'user_profile',           value: 'home' },
+  { key: 'defender_mode',          value: 'coexist' },
+  { key: 'profile_source',         value: 'default' },
+  { key: 'install_choice_stamp',   value: '' },
 ];
 
 /** DDL for all five tables (idempotent). */
@@ -156,7 +163,60 @@ CREATE TABLE IF NOT EXISTS telemetry (
  *   }
  */
 const MIGRATIONS = [
-  // No schema changes needed at v0 — all tables are created by the base DDL.
+  {
+    // v1 — user profiles + policy engine (engine/profiles.js, engine/policy.js)
+    version: 1,
+    up(db) {
+      // Quarantine rows remember why they were quarantined. Rows created before
+      // the policy engine were all straight ClamAV/Expiro blocks.
+      db.exec(`
+        ALTER TABLE quarantine ADD COLUMN category TEXT NOT NULL DEFAULT 'malware';
+        ALTER TABLE quarantine ADD COLUMN severity TEXT NOT NULL DEFAULT 'high';
+        ALTER TABLE quarantine ADD COLUMN action   TEXT NOT NULL DEFAULT 'block';
+        ALTER TABLE quarantine ADD COLUMN source   TEXT NOT NULL DEFAULT 'clamav';
+      `);
+
+      // Every detection and what was done about it: the audit log, the
+      // "needs your decision" queue (status = 'pending'), and later the
+      // history that personalised (AI) protection learns from.
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS detections (
+          id             INTEGER PRIMARY KEY AUTOINCREMENT,
+          detected_at    TEXT NOT NULL DEFAULT (datetime('now')),
+          file_path      TEXT NOT NULL,
+          file_hash      TEXT,
+          threat_name    TEXT NOT NULL,
+          category       TEXT NOT NULL,
+          severity       TEXT NOT NULL,
+          source         TEXT NOT NULL DEFAULT 'clamav',
+          context        TEXT NOT NULL DEFAULT 'scan',
+          profile        TEXT NOT NULL,
+          action         TEXT NOT NULL,
+          reason         TEXT NOT NULL DEFAULT '',
+          quarantine_id  INTEGER,
+          status         TEXT NOT NULL DEFAULT 'done',
+          user_decision  TEXT,
+          decided_at     TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_detections_status ON detections(status);
+        CREATE INDEX IF NOT EXISTS idx_detections_time   ON detections(detected_at);
+      `);
+
+      // New settings. A fresh database already got them from SETTINGS_DEFAULTS
+      // (INSERT OR IGNORE keeps those). An existing database comes from a build
+      // that always replaced Defender and targeted technicians, so keep that
+      // behaviour for it instead of silently switching it to the home profile.
+      const existingInstall = db
+        .prepare("SELECT value FROM settings WHERE key = 'first_run_complete'")
+        .get();
+      const wasSetUp = existingInstall && existingInstall.value === '1';
+      const add = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
+      add.run('user_profile', wasSetUp ? 'technician' : 'home');
+      add.run('defender_mode', wasSetUp ? 'replace' : 'coexist');
+      add.run('profile_source', wasSetUp ? 'migrated' : 'default');
+      add.run('install_choice_stamp', '');
+    },
+  },
 ];
 
 /**
@@ -396,4 +456,4 @@ function closeDatabase() {
   }
 }
 
-module.exports = { initDatabase, getDb, closeDatabase, runMigrations, ensureQuarantineDir, MIGRATIONS };
+module.exports = { initDatabase, getDb, closeDatabase, runMigrations, ensureQuarantineDir, MIGRATIONS, SCHEMA_SQL };
