@@ -18,9 +18,16 @@ $ErrorActionPreference = "Continue"
 $exitCode = 0
 
 # -- Fixed product GUID - must match register-wsc.ps1 ------------------------
-$PRODUCT_GUID = "{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}"
+$PRODUCT_GUID = "{76B5B040-DDC7-4741-BCD8-AAF40CDD9C33}"
 $PRODUCT_KEY_NAME = "Av_$PRODUCT_GUID"
 $PRODUCT_DISPLAY_NAME = "AI Shield AV"
+
+# -- Pre-release identities (product was "GSM Shield AV" with a placeholder
+# GUID before v0.1.0-beta.1). Cleaned up too so dev/VM installs of old builds
+# don't leave a stale WSC entry or a watchdog that keeps disabling Defender.
+$LEGACY_KEY_NAMES      = @("Av_{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}")
+$LEGACY_DISPLAY_NAMES  = @("GSM Shield AV")
+$LEGACY_WATCHDOG_TASKS = @("GSMShield_DefenderWatchdog", "GSMShield_DefenderWatchdogBoot")
 
 Write-Host "=========================================="
 Write-Host "  AI Shield AV - Restore Windows Defender"
@@ -33,7 +40,7 @@ Write-Host ""
 # ==============================================================================
 Write-Host "--- Step 0: Removing Defender-disable watchdog task ---"
 $WATCHDOG_TASK = "AIShield_DefenderWatchdog"
-foreach ($tn in @($WATCHDOG_TASK, "${WATCHDOG_TASK}Boot")) {
+foreach ($tn in (@($WATCHDOG_TASK, "${WATCHDOG_TASK}Boot") + $LEGACY_WATCHDOG_TASKS)) {
     & schtasks.exe /Delete /TN $tn /F 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
         Write-Host "SUCCESS: Removed watchdog task '$tn'"
@@ -296,7 +303,7 @@ try {
             $shouldRemove = $false
 
             # Always remove our fixed-GUID key
-            if ($subKeyName -eq $PRODUCT_KEY_NAME) {
+            if ($subKeyName -eq $PRODUCT_KEY_NAME -or $LEGACY_KEY_NAMES -contains $subKeyName) {
                 $shouldRemove = $true
             }
             # Also remove any other Av_* key with our display name (stale duplicates)
@@ -306,7 +313,7 @@ try {
                     if ($null -ne $subKey) {
                         $displayName = $subKey.GetValue("displayName")
                         $subKey.Close()
-                        if ($displayName -eq $PRODUCT_DISPLAY_NAME) {
+                        if ($displayName -eq $PRODUCT_DISPLAY_NAME -or $LEGACY_DISPLAY_NAMES -contains $displayName) {
                             $shouldRemove = $true
                         }
                     }

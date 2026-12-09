@@ -1,6 +1,6 @@
 appId: com.aishield.av
 productName: AI Shield AV
-copyright: Copyright © 2024 AI Shield AV
+copyright: Copyright © 2026 AI Shield AV
 
 # Output directory for built artifacts
 directories:
@@ -37,7 +37,7 @@ asarUnpack:
 
 # Windows build target
 win:
-  icon: null
+  icon: assets/icons/icon.ico
   signingHashAlgorithms: null
   forceCodeSigning: false
   sign: null

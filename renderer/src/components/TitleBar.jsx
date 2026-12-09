@@ -1,5 +1,6 @@
 import React from 'react';
-import { ShieldCheck, Minus, Square, X } from 'lucide-react';
+import { Minus, Square, X } from 'lucide-react';
+import logoUrl from '../assets/logo.png';
 
 /**
  * TitleBar — custom frameless window chrome (Requirements 13.1, 13.2).
@@ -33,7 +34,7 @@ export default function TitleBar() {
     >
       {/* Left side — app identity (draggable) */}
       <div className="flex items-center gap-2 pl-4">
-        <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
+        <img src={logoUrl} alt="" className="w-4 h-4 shrink-0" draggable={false} />
         <span className="text-xs font-semibold tracking-wider text-slate-300 uppercase">
           AI Shield AV
         </span>

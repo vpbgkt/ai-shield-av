@@ -121,6 +121,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // window:close — →
   windowClose:      invoke('window:close'),
 
+  // ── App info ───────────────────────────────────────────────────────────────
+  // app:getVersion — → string (e.g. "0.1.0-beta.1")
+  appGetVersion:    invoke('app:getVersion'),
+
   // ── Expiro Protection — invoke channels ────────────────────────────────────
   // expiro:scan-file { filePath } → { success, result }
   expiroScanFile:            invoke('expiro:scan-file'),

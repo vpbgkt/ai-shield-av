@@ -1,0 +1,152 @@
+# Releasing AI Shield AV
+
+How versions are numbered, how a release is built, and what to check before an
+installer goes to anyone.
+
+## Version numbers
+
+The version is set in **one place only: `version` in the root `package.json`**.
+Everything else reads it from there:
+
+| Where it shows | How it gets there |
+|---|---|
+| Sidebar in the app (`v0.1.0-beta.1`) | `app.getVersion()` → `app:getVersion` IPC |
+| Installer file name, Apps & Features, uninstall entry | `scripts/build.js` passes it to Inno Setup (`/DAppVersion`) |
+| File version in Properties → Details (`0.1.0.123`) | `<major>.<minor>.<patch>.<git commit count>` (`/DAppNumVersion`) |
+| `renderer/`, `backend/` packages and lockfiles | copied by `scripts/version.js` |
+
+Never edit these by hand; use `npm run release` (or `node scripts/version.js set …`
+for a manual fix).
+
+The numbers follow [Semantic Versioning](https://semver.org/):
+
+| Version | Meaning |
+|---|---|
+| `0.1.0-beta.1`, `-beta.2`, … | Builds for testers (friends, pilot technicians). Bump for every build you hand out. Real-time protection works without a license. |
+| `0.1.0` | The same features, declared stable after the betas. |
+| `0.1.1` | Bug fixes only. |
+| `0.2.0` | New features. Start with `0.2.0-beta.1` if testers should try it first. |
+| `1.0.0` | Code-signed, ready for the public. |
+
+Between releases, `package.json` holds the last released version, or `0.1.0-beta.0`
+before the first one.
+
+## Day to day
+
+When you make a user-visible change, add a line under `## [Unreleased]` in
+[CHANGELOG.md](CHANGELOG.md) (Added / Changed / Fixed / Removed / Security).
+The release script refuses to run while that section is empty.
+
+## Cutting a release
+
+Requirements: Windows, Node/npm, [Inno Setup 6](https://jrsoftware.org/isdl.php),
+a clean working tree on `main`.
+
+```powershell
+npm run release -- beta --dry-run    # check everything, change nothing
+npm run release -- beta              # 0.1.0-beta.1 → 0.1.0-beta.2
+```
+
+Other forms: `stable` (drop `-beta`), `patch`, `minor`, `major`, or an explicit
+version such as `0.2.0-beta.1`.
+
+The script:
+1. checks branch, clean tree, Inno Setup, changelog and that the tag is free;
+2. runs `npm run test:release`;
+3. sets the new version in every package/lock file;
+4. moves the `[Unreleased]` changelog entries under the new version and date;
+5. builds renderer → `dist/win-unpacked` → `dist/installer/AIShieldAV-Setup-<version>.exe`
+   (reverting the version bump if the build fails);
+6. writes `<installer>.sha256` and `RELEASE_NOTES-<version>.md` next to it;
+7. commits `release: v<version>` and creates the tag `v<version>`;
+8. prints the push and GitHub Release commands. **It never pushes.**
+
+After running the checklist below:
+
+```powershell
+git push origin main --follow-tags
+gh release create v0.1.0-beta.1 "dist/installer/AIShieldAV-Setup-0.1.0-beta.1.exe" `
+  "dist/installer/AIShieldAV-Setup-0.1.0-beta.1.exe.sha256" `
+  --title "AI Shield AV 0.1.0-beta.1" --notes-file "dist/installer/RELEASE_NOTES-0.1.0-beta.1.md" --prerelease
+```
+
+(The script prints these with the right version filled in. Leave out `--prerelease`
+for stable versions.)
+
+To undo a release that has **not** been pushed: `git tag -d v<version>` then
+`git reset --hard HEAD~1`.
+
+## Checklist before sharing a build
+
+Do this on a **fresh Windows VM snapshot**, not on your own machine.
+
+1. **Install:** SmartScreen shows the unsigned warning; the wizard shows the version.
+2. **Defender replaced:** consent dialog appears; afterwards Windows Security lists
+   AI Shield AV and Defender real-time protection is off.
+3. **Scanning:** Quick Scan finishes; an EICAR test file is detected and quarantined;
+   restore and delete from Quarantine work.
+4. **Real-time:** dropping EICAR into Downloads is caught; tray icon turns red, then
+   back to green.
+5. **Version:** sidebar shows `v<version>`; Apps & Features shows the same; the setup
+   exe's Properties → Details shows file version `<x.y.z>.<build>`.
+6. **Upgrade:** install the previous release, add a whitelist entry and change a
+   setting, then install the new one over it. There is still **one** Apps & Features
+   entry and the data survived.
+7. **Uninstall:** Defender real-time protection is back on (check after a restart
+   too); `schtasks /Query /TN AIShield_DefenderWatchdog` reports the task doesn't
+   exist; the "delete user data?" prompt appears.
+
+Only then push and publish.
+
+## Things that must never change
+
+- `AppId` in `installer/setup.iss` and `$PRODUCT_GUID` in
+  `defender/scripts/register-wsc.ps1` / `restore-defender.ps1`. They identify the
+  installed app to Windows; changing them breaks upgrades and uninstall for
+  everyone who has a copy.
+- The data folder name `AIShieldAV` (`%APPDATA%`, `%ProgramData%`): user data lives there.
+
+## Tests
+
+| Command | What it runs |
+|---|---|
+| `npm test` | every suite except the two that change the machine (~1–2 min) |
+| `npm run test:release` | the release gate; `npm test` minus the backend and the spec "bug"/"preservation" suites (see `jest.config.js`) |
+| `npm run test:node` | plain-Node Jest (the database/whitelist suites fail there) |
+
+`better-sqlite3` is compiled for Electron, so the tests run with
+`ELECTRON_RUN_AS_NODE=1 electron …/jest.js` instead of plain Node.
+
+**Machine-changing suites** (`register-wsc.bug.test.js`, `defender/__tests__/preservation.property.test.js`)
+run the real Defender/WSC scripts: they disable Defender and write HKLM. They only
+run with `AISHIELD_SYSTEM_TESTS=1`. Use that only on a throwaway VM, from an
+elevated shell.
+
+The backend suites need `npm --prefix backend install` first.
+
+## Icons
+
+All icons are built from `assets/icons/logo.png` (512×512, transparent) by
+`npm run icons` (`scripts/generate-icons.ps1`):
+
+| File | Used for |
+|---|---|
+| `icon.ico` | app window, taskbar, installer, Apps & Features |
+| `tray-green.ico` | tray: protected (logo as is) |
+| `tray-red.ico` | tray: threat found (logo recolored red) |
+| `tray-gray.ico` | tray: protection off (grayscale) |
+| `installer/images/wizard-large-*.bmp` | installer Welcome/Finish side panel |
+| `installer/images/wizard-small-*.bmp` | installer page header |
+
+The app's sidebar and title bar use `renderer/src/assets/logo.png` (192×192 copy).
+
+To change the logo, replace `assets/icons/logo.png` (and the renderer copy), run
+`npm run icons`, and commit the generated files.
+
+## Later
+
+- GitHub Actions: tests on every push; build and attach the installer on `v*` tags.
+- Download ClamAV signatures at build time instead of committing `.cvd` files
+  (`main.cvd` is 87 MB; GitHub rejects files over 100 MB).
+- Real hashes for the bundled whitelist, code signing, and an in-app update check
+  against GitHub Releases (all needed for 1.0).

@@ -25,6 +25,13 @@ let mainWindow = null;
 // ─── Dev mode detection ────────────────────────────────────────────────────────
 const isDev = process.env.NODE_ENV === 'development';
 
+// ─── Beta builds ───────────────────────────────────────────────────────────────
+// Pre-release versions (e.g. "0.1.0-beta.3", from package.json) are handed to
+// testers without a license, so real-time protection runs regardless of the
+// license gate. Switches off automatically for a stable version ("0.1.0").
+const appVersion = (app && typeof app.getVersion === 'function') ? app.getVersion() : '';
+const BETA_UNLOCK_REALTIME = /-beta\b/.test(appVersion);
+
 // ─── License state (global for access by IPC handlers and feature gates) ──────
 let licenseState = {
   status: 'inactive',  // 'active' | 'grace' | 'inactive'
@@ -196,6 +203,7 @@ function createWindow() {
     frame: false,
     titleBarStyle: 'hidden',
     backgroundColor: '#020617', // Tailwind slate-950
+    icon: path.join(__dirname, '..', 'assets', 'icons', 'icon.ico'), // taskbar/Alt-Tab (also in dev)
     show: false,                // avoid flash of unstyled content
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -259,6 +267,9 @@ function registerWindowIpc() {
   ipcMain.handle('window:close', () => {
     if (mainWindow) mainWindow.hide();
   });
+
+  // app:getVersion → "0.1.0-beta.1" (from package.json via Electron)
+  ipcMain.handle('app:getVersion', () => app.getVersion());
 }
 
 // ─── App lifecycle ─────────────────────────────────────────────────────────────
@@ -410,9 +421,8 @@ app.on('ready', async () => {
     db.close();
 
     // Only start monitor if setting is enabled AND license doesn't disable it
-    // EMERGENCY BYPASS: Allow real-time protection regardless of license during active infections
-    const emergencyBypass = true; // TODO: Remove after infection cleared
-    if (realtimeRow && realtimeRow.value === '1' && (emergencyBypass || !licenseState.gates.realtimeDisabled)) {
+    // (beta builds skip the license gate — see BETA_UNLOCK_REALTIME above)
+    if (realtimeRow && realtimeRow.value === '1' && (BETA_UNLOCK_REALTIME || !licenseState.gates.realtimeDisabled)) {
       // Set the main window reference so the monitor can send IPC events
       monitorModule.setMainWindow(mainWindow);
       

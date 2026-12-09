@@ -15,7 +15,19 @@
 ; ============================================================
 
 #define AppName      "AI Shield AV"
-#define AppVersion   "1.0.0"
+
+; Version is injected by scripts/build.js from package.json:
+;   iscc /DAppVersion=0.1.0-beta.1 /DAppNumVersion=0.1.0.1 installer\setup.iss
+; The defaults below only apply to a manual `iscc installer\setup.iss` run.
+; AppVersion is the display version (may contain "-beta.N"); AppNumVersion is
+; the purely numeric a.b.c.d form Windows requires for file-version resources.
+#ifndef AppVersion
+  #define AppVersion "0.0.0-dev"
+#endif
+#ifndef AppNumVersion
+  #define AppNumVersion "0.0.0.0"
+#endif
+
 #define AppPublisher "AI Shield"
 #define AppURL       "https://aishield.io"
 #define AppExeName   "AI Shield AV.exe"
@@ -48,8 +60,15 @@ AllowNoIcons=yes
 
 ; ---- Output ----
 OutputDir=..\dist\installer
-OutputBaseFilename=AIShieldAV-Setup
-SetupIconFile=..\assets\icons\tray-green.ico
+OutputBaseFilename=AIShieldAV-Setup-{#AppVersion}
+SetupIconFile=..\assets\icons\icon.ico
+
+; ---- Version resource of the setup exe (Properties → Details) ----
+VersionInfoVersion={#AppNumVersion}
+VersionInfoProductVersion={#AppNumVersion}
+VersionInfoProductTextVersion={#AppVersion}
+VersionInfoCompany={#AppPublisher}
+VersionInfoDescription={#AppName} Setup
 
 ; ---- Compression ----
 Compression=zip
@@ -58,6 +77,10 @@ SolidCompression=no
 ; ---- Wizard appearance (Req 22.2) ----
 WizardStyle=modern
 DisableWelcomePage=no
+; Logo images, generated from assets/icons/logo.png by `npm run icons`.
+; Inno Setup picks the best size for the screen DPI from each list.
+WizardImageFile=images\wizard-large-100.bmp,images\wizard-large-200.bmp
+WizardSmallImageFile=images\wizard-small-100.bmp,images\wizard-small-200.bmp
 
 ; ---- License (Req 22.2) ----
 LicenseFile=license.txt
@@ -71,7 +94,11 @@ CreateUninstallRegKey=yes
 ; Written automatically by Inno Setup for the [UninstallDelete] and
 ; [Registry] sections below. The canonical uninstall key path is:
 ;   HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\AIShieldAV
-AppId={{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}}
+;
+; AppId is the app's PERMANENT identity: Inno Setup uses it to detect an
+; existing install for upgrades and uninstall. NEVER change it after the
+; first public build (v0.1.0-beta.1), or upgrades will create a second entry.
+AppId={{B5AC6EA3-5FB2-4AD8-8B85-8114D24D6999}}
 
 ; ---- Misc ----
 ShowLanguageDialog=no
@@ -216,7 +243,9 @@ var
 begin
   if CurUninstallStep = usPostUninstall then
   begin
-    AppDataDir := ExpandConstant('{localappdata}\AIShieldAV');
+    // The app stores its data under app.getPath('appData') = Roaming
+    // (database/init.js), which Inno Setup calls {userappdata}.
+    AppDataDir := ExpandConstant('{userappdata}\AIShieldAV');
 
     // Only prompt if the AppData directory actually exists
     if DirExists(AppDataDir) then

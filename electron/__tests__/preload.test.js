@@ -102,6 +102,7 @@ const INVOKE_CHANNELS = {
   windowMinimize:   'window:minimize',
   windowMaximize:   'window:maximize',
   windowClose:      'window:close',
+  appGetVersion:    'app:getVersion',
 };
 
 /**
@@ -272,9 +273,9 @@ describe('preload.js contextBridge integration', () => {
     });
 
     test('total invoke methods exposed matches contract table count', () => {
-      // 26 invoke channels: 3 scan + 5 whitelist + 4 quarantine + 5 settings +
-      // 1 definitions + 3 license + 1 defender + 1 tray + 3 window = 26
-      expect(Object.keys(INVOKE_CHANNELS).length).toBe(26);
+      // 27 invoke channels: 3 scan + 5 whitelist + 4 quarantine + 5 settings +
+      // 1 definitions + 3 license + 1 defender + 1 tray + 3 window + 1 app = 27
+      expect(Object.keys(INVOKE_CHANNELS).length).toBe(27);
     });
 
     test('total on* push listener methods exposed matches contract table count', () => {

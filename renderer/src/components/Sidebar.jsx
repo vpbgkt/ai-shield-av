@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import logoUrl from '../assets/logo.png';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -28,13 +29,19 @@ const NAV_ITEMS = [
  * Styled with the dark slate-900 / slate-950 palette (Requirement 13.1).
  */
 export default function Sidebar() {
+  // Version comes from package.json via the main process (single source of truth).
+  const [version, setVersion] = useState('');
+  useEffect(() => {
+    window.electronAPI?.appGetVersion?.()
+      .then((v) => setVersion(v || ''))
+      .catch(() => {});
+  }, []);
+
   return (
     <aside className="flex flex-col w-56 shrink-0 bg-slate-900 border-r border-slate-800 pt-10 pb-4 select-none">
       {/* Logo / brand mark */}
       <div className="px-5 mb-8 flex items-center gap-3">
-        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-emerald-600 shrink-0">
-          <ShieldCheck size={18} className="text-white" />
-        </div>
+        <img src={logoUrl} alt="" className="w-9 h-9 shrink-0" draggable={false} />
         <span className="text-sm font-semibold tracking-wide text-slate-100">
           AI Shield AV
         </span>
@@ -64,7 +71,7 @@ export default function Sidebar() {
 
       {/* Version footer */}
       <div className="px-5 pt-4 border-t border-slate-800">
-        <p className="text-xs text-slate-600">v1.0.0</p>
+        <p className="text-xs text-slate-600">{version ? `v${version}` : ''}</p>
       </div>
     </aside>
   );

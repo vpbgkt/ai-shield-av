@@ -192,11 +192,16 @@ describe('initDatabase() — settings seeding', () => {
 
     expect(map.realtime_protection).toBe('1');
     expect(map.auto_quarantine).toBe('1');
-    expect(map.start_with_windows).toBe('0');
+    expect(map.start_with_windows).toBe('1'); // on by default since 3c6179c (AV must auto-start)
     expect(map.telemetry_enabled).toBe('1');
     expect(map.last_sync_at).toBe('');
     expect(map.first_run_complete).toBe('0');
-    expect(map.monitored_paths).toBe('[]');
+    // Since 3c6179c real-time protection watches Downloads/Desktop by default
+    // (whichever exist on this machine).
+    const home = os.homedir();
+    const expectedPaths = [path.join(home, 'Downloads'), path.join(home, 'Desktop')]
+      .filter((p) => fs.existsSync(p));
+    expect(JSON.parse(map.monitored_paths)).toEqual(expectedPaths);
     expect(map.definition_version).toBe('');
     expect(map.last_definition_update).toBe('');
   });

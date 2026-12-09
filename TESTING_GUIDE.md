@@ -454,7 +454,7 @@ node scripts/build.js
 ```
 - [ ] Verify Stage 1 completes: `renderer/dist/` contains built files
 - [ ] Verify Stage 2 completes: `dist/win-unpacked/` directory exists
-- [ ] Verify Stage 3 completes: `output/AIShieldAV-Setup.exe` exists (requires Inno Setup 6)
+- [ ] Verify Stage 3 completes: `output/AIShieldAV-Setup-<version>.exe` exists (requires Inno Setup 6)
 
 **Test 8.2: ASAR Integrity**
 - [ ] Navigate to `dist/win-unpacked/resources/`
@@ -479,7 +479,7 @@ Select-String -Path temp-extract\* -Pattern "activ-" -Recurse
 - [ ] Verify `daily.cvd` exists and is >1 MB
 
 **Test 8.5: Installer Execution**
-- [ ] Run `output/AIShieldAV-Setup.exe` as Administrator
+- [ ] Run `output/AIShieldAV-Setup-<version>.exe` as Administrator
 - [ ] Verify installer wizard completes
 - [ ] Verify app launches successfully after installation
 

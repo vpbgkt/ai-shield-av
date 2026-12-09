@@ -17,7 +17,8 @@ $exitCode = 0
 # -- Fixed, deterministic GUID for AI Shield AV -----------------------------
 # Using a constant GUID ensures idempotent registration: re-running this script
 # updates the existing entry instead of creating duplicates.
-$PRODUCT_GUID = "{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}"
+# PERMANENT from v0.1.0-beta.1 on - must match restore-defender.ps1.
+$PRODUCT_GUID = "{76B5B040-DDC7-4741-BCD8-AAF40CDD9C33}"
 $PRODUCT_KEY_NAME = "Av_$PRODUCT_GUID"
 $PRODUCT_DISPLAY_NAME = "AI Shield AV"
 

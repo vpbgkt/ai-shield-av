@@ -100,6 +100,13 @@ describe('stage3() graceful skip', () => {
 
     const { stage3 } = require(buildPath);
 
+    // Also hide any ISCC.exe installed at a well-known path (Program Files,
+    // %LOCALAPPDATA%\Programs) so the test never compiles a real installer.
+    const realExistsSync = fs.existsSync;
+    const existsSpy = jest.spyOn(require('fs'), 'existsSync').mockImplementation(
+      (p) => (/ISCC\.exe$/i.test(String(p)) ? false : realExistsSync(p))
+    );
+
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {
       throw new Error('process.exit must NOT be called when iscc is absent');
     });
@@ -107,6 +114,7 @@ describe('stage3() graceful skip', () => {
     try {
       expect(() => stage3()).not.toThrow();
     } finally {
+      existsSpy.mockRestore();
       exitSpy.mockRestore();
       jest.resetModules();
       jest.unmock('child_process');

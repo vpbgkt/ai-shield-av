@@ -1,6 +1,6 @@
 {
   "name": "ai-shield-av",
-  "version": "1.0.0",
+  "version": "0.1.0-beta.0",
   "description": "AI Shield AV — Windows antivirus purpose-built for GSM phone repair technicians",
   "private": true,
   "workspaces": [
@@ -21,7 +21,12 @@
     "build:stage3": "node scripts/build.js --stage3",
     "start": "electron .",
     "cli": "node bin/aishield.js",
-    "test": "jest --runInBand"
+    "test": "cross-env ELECTRON_RUN_AS_NODE=1 electron node_modules/jest/bin/jest.js --runInBand",
+    "test:release": "cross-env ELECTRON_RUN_AS_NODE=1 AISHIELD_TEST_PROFILE=release electron node_modules/jest/bin/jest.js --runInBand --forceExit",
+    "test:node": "jest --runInBand",
+    "release": "node scripts/release.js",
+    "version:show": "node scripts/version.js",
+    "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/generate-icons.ps1"
   },
   "bin": {
     "aishield": "./bin/aishield.js"

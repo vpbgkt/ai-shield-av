@@ -1,5 +1,10 @@
 # How to Build the AI Shield AV Installer
 
+> **Making a build for other people?** Use `npm run release` instead. It bumps the
+> version, builds, checksums and tags it; see [RELEASING.md](RELEASING.md). The
+> commands below are for local test builds. They use whatever version
+> `package.json` currently holds.
+
 ## Quick Start
 
 ### Option 1: Build Everything (Recommended)
@@ -9,7 +14,7 @@ node scripts/build.js
 This runs all 3 stages:
 1. **Stage 1**: Builds React UI with Vite → `renderer/dist/`
 2. **Stage 2**: Packages with Electron Builder → `dist/win-unpacked/`
-3. **Stage 3**: Creates installer with Inno Setup → `dist/installer/AIShieldAV-Setup.exe`
+3. **Stage 3**: Creates installer with Inno Setup → `dist/installer/AIShieldAV-Setup-<version>.exe`
 
 ### Option 2: Build Individual Stages
 ```powershell
@@ -88,7 +93,7 @@ dist/win-unpacked/
 ### After Stage 3 (Installer)
 ```
 dist/installer/
-└── AIShieldAV-Setup.exe     ← Final installer (this is what you distribute!)
+└── AIShieldAV-Setup-<version>.exe     ← Final installer (this is what you distribute!)
 ```
 
 ---
@@ -171,7 +176,7 @@ If Inno Setup is installed but not in PATH, run it directly:
 ### Stage 3: Installer Creation
 - **Tool**: Inno Setup 6
 - **Input**: `dist/win-unpacked/` directory
-- **Output**: `dist/installer/AIShieldAV-Setup.exe`
+- **Output**: `dist/installer/AIShieldAV-Setup-<version>.exe`
 - **Creates**: Single-file installer with wizard
 - **Includes**: Uninstaller that restores Windows Defender
 - **Time**: ~5-10 seconds
@@ -180,7 +185,7 @@ If Inno Setup is installed but not in PATH, run it directly:
 
 ## Installer Features
 
-When users run `AIShieldAV-Setup.exe`, they get:
+When users run `AIShieldAV-Setup-<version>.exe`, they get:
 
 1. **Welcome Screen** - with app name and version
 2. **License Agreement** - must accept to continue
@@ -211,7 +216,7 @@ When users run `AIShieldAV-Setup.exe`, they get:
 |-----------|-----------------|
 | renderer/dist/ | ~2 MB |
 | dist/win-unpacked/ | ~150-200 MB |
-| AIShieldAV-Setup.exe | ~100-150 MB (compressed) |
+| AIShieldAV-Setup-<version>.exe | ~100-150 MB (compressed) |
 
 *Sizes depend on ClamAV binaries and virus definitions*
 
@@ -219,7 +224,7 @@ When users run `AIShieldAV-Setup.exe`, they get:
 
 ## Distribution
 
-Once you have `dist/installer/AIShieldAV-Setup.exe`:
+Once you have `dist/installer/AIShieldAV-Setup-<version>.exe`:
 
 1. **Test it first** on a clean VM or test machine
 2. **Sign the installer** (optional but recommended for production)
@@ -227,7 +232,7 @@ Once you have `dist/installer/AIShieldAV-Setup.exe`:
 4. **Provide download link** to users
 
 Users only need to:
-1. Download `AIShieldAV-Setup.exe`
+1. Download `AIShieldAV-Setup-<version>.exe`
 2. Right-click → "Run as Administrator"
 3. Follow the wizard
 4. Launch the app
@@ -265,7 +270,7 @@ node scripts/build.js
 .\dist\win-unpacked\AI Shield AV.exe
 
 # Run installer
-.\dist\installer\AIShieldAV-Setup.exe
+.\dist\installer\AIShieldAV-Setup-<version>.exe
 
 # Clean build (remove all build artifacts)
 Remove-Item -Recurse -Force dist, renderer/dist

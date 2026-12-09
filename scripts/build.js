@@ -11,8 +11,9 @@
  *                        Output: dist/win-unpacked/
  *
  *   Stage 3 (Req 23.3): Compile installer with Inno Setup 6
- *                        iscc installer/setup.iss
- *                        Output: dist/installer/AIShieldAV-Setup.exe
+ *                        iscc /DAppVersion=<ver> /DAppNumVersion=<a.b.c.d> installer/setup.iss
+ *                        Output: dist/installer/AIShieldAV-Setup-<version>.exe
+ *                        (version comes from package.json — see getVersionInfo)
  *
  * CLI flags:
  *   --stage1   Run Stage 1 only
@@ -119,8 +120,15 @@ function stage1() {
  * Requirement 23.2
  */
 function getIsccCmd() {
-  const directPath = 'C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe';
-  if (fs.existsSync(directPath)) return `"${directPath}"`;
+  // Machine-wide installer locations, then the per-user location winget uses.
+  const candidates = [
+    'C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe',
+    'C:\\Program Files\\Inno Setup 6\\ISCC.exe',
+    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs', 'Inno Setup 6', 'ISCC.exe'),
+  ].filter(Boolean);
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return `"${p}"`;
+  }
   if (isOnPath('iscc')) return 'iscc';
   return null;
 }
@@ -157,6 +165,36 @@ function stage2() {
 }
 
 /**
+ * Version info for this build, read from package.json (the single source of
+ * truth — never edit the version anywhere else).
+ *
+ *   version     display version, may be a prerelease: "0.1.0-beta.1"
+ *   numVersion  Windows file version (four 16-bit numbers, no suffix):
+ *               "<major>.<minor>.<patch>.<git commit count>". The commit count
+ *               only ever grows, so each build gets a higher file version.
+ *
+ * @returns {{ version: string, numVersion: string }}
+ */
+function getVersionInfo() {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
+  const version = pkg.version;
+  const m = /^(\d+)\.(\d+)\.(\d+)/.exec(version || '');
+  if (!m) throw new Error(`package.json version "${version}" is not semver`);
+
+  let build = 0;
+  try {
+    build = parseInt(execSync('git rev-list --count HEAD', { cwd: ROOT_DIR, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(), 10) || 0;
+  } catch { /* not a git checkout — fall back to 0 */ }
+
+  return { version, numVersion: `${m[1]}.${m[2]}.${m[3]}.${Math.min(build, 65535)}` };
+}
+
+/** Path of the installer stage 3 produces for the given version. */
+function installerPath(version) {
+  return path.join(ROOT_DIR, 'dist', 'installer', `AIShieldAV-Setup-${version}.exe`);
+}
+
+/**
  * Stage 3 — Compile and verify installer with Inno Setup 6.
  * Uses Inno Setup Compiler from Program Files (x86) or PATH.
  * Requirement 23.3
@@ -164,7 +202,9 @@ function stage2() {
 function stage3() {
   printHeader('Stage 3 — Compile installer (Inno Setup 6)');
 
-  const outputExe = path.join(ROOT_DIR, 'dist', 'installer', 'AIShieldAV-Setup.exe');
+  const { version, numVersion } = getVersionInfo();
+  console.log(`Version: ${version} (file version ${numVersion})\n`);
+  const outputExe = installerPath(version);
   const isccCmd = getIsccCmd();
 
   if (!isccCmd) {
@@ -183,7 +223,7 @@ function stage3() {
     process.exit(1);
   }
 
-  run(`${isccCmd} "${issFile}"`);
+  run(`${isccCmd} /DAppVersion=${version} /DAppNumVersion=${numVersion} "${issFile}"`);
 
   if (fs.existsSync(outputExe)) {
     const stat = fs.statSync(outputExe);
@@ -232,4 +272,4 @@ if (require.main === module) {
 }
 
 // Export stage functions for testing and programmatic use.
-module.exports = { stage1, stage2, stage3, isOnPath, verifyBundledBinaries };
+module.exports = { stage1, stage2, stage3, isOnPath, verifyBundledBinaries, getIsccCmd, getVersionInfo, installerPath };

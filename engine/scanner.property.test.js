@@ -140,7 +140,8 @@ describe('scanner property-based tests', () => {
     const safePathCharsArb = fc
       .string({ minLength: 1, maxLength: 40 })
       .map(s => s.replace(/:/g, '_').replace(/\n/g, '_').replace(/\r/g, '_'))
-      .filter(s => s.trim().length > 0);
+      .map(s => s.trim()) // the parser trims file paths (engine/scanner.js)
+      .filter(s => s.length > 0);
 
     // Threat names must not be empty, must not contain newlines, and must not
     // start or end with a space (to avoid ambiguity with the greedy regex split).
@@ -151,8 +152,8 @@ describe('scanner property-based tests', () => {
     const threatNameArb = fc
       .string({ minLength: 1, maxLength: 30 })
       .map(s => s.replace(/\n/g, '_').replace(/\r/g, '_'))
-      .filter(s => s.trim().length > 0)
-      .filter(s => !s.startsWith(' '))  // no leading space (avoids greedy ambiguity)
+      .map(s => s.trim()) // the parser trims threat names; also avoids the greedy ambiguity
+      .filter(s => s.length > 0)
       .filter(s => !s.includes(': ')); // no ": " inside threat name (avoids split ambiguity)
 
     const foundLineArb = fc

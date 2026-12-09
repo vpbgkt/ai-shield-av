@@ -1,6 +1,6 @@
 {
   "name": "ai-shield-backend",
-  "version": "1.0.0",
+  "version": "0.1.0-beta.0",
   "description": "AI Shield AV cloud backend — Express + PostgreSQL on Railway.app",
   "private": true,
   "main": "server.js",
