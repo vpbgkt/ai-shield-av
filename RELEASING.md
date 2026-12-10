@@ -159,6 +159,23 @@ node scripts/generate-signing-key.js whitelist-2026-1   # writes %USERPROFILE%\w
 Anyone with a private key can whitelist files or push updates to every
 installation, so treat these keys like a bank password.
 
+## Measuring detection (benchmark)
+
+Run before every release and keep the reports to compare releases:
+
+```powershell
+npm run benchmark -- --malware D:\corpus\malware --clean D:\corpus\gsm-tools --label beta2
+```
+
+- `--malware`: known malware samples (only on a test VM with Defender's
+  real-time protection off, or it removes them). Gives the detection rate, what
+  each profile would do, and the list of **missed** samples (the research list).
+- `--clean`: known-good files, above all the real GSM tools technicians use.
+  Gives the false positives each profile would quarantine or hold. For the
+  technician profile this should be zero.
+- Output: `dist/benchmark/<time>-<label>/report.md` and `report.json`. It only
+  reads files; nothing is quarantined.
+
 ## Things that must never change
 
 - `AppId` in `installer/setup.iss` and `$PRODUCT_GUID` in
