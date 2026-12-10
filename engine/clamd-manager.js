@@ -84,6 +84,8 @@ function writeConfig() {
     'MaxScanSize 400M',
     'MaxFileSize 100M',
     'StreamMaxLength 100M',
+    // Also notice new signatures by itself (engine/updater.js sends RELOAD right away).
+    'SelfCheck 600',
     // Report potentially unwanted apps (hacking/cracking tools, adware, packers)
     // and heuristic hits. They are not blocked blindly: engine/policy.js decides
     // per profile (a technician's verified GSM tools are allowed, unknown ones
@@ -153,6 +155,14 @@ async function start() {
   if (_starting) return _starting;
 
   _starting = (async () => {
+    // After an app update the bundled .cvd sits next to freshclam's newer .cld.
+    try {
+      const removed = require('./signature-db').removeDuplicates(resolveClamavDir());
+      if (removed.length) console.log(`[clamd] removed stale signature files: ${removed.join(', ')}`);
+    } catch (err) {
+      console.error(`[clamd] signature cleanup failed: ${err.message}`);
+    }
+
     const exe = clamdExe();
     if (!fs.existsSync(exe)) {
       console.error('[clamd] clamd.exe not found at', exe);
@@ -239,6 +249,24 @@ function getScanInvocation() {
   };
 }
 
+/**
+ * Make the running daemon load new signatures (after freshclam updated them).
+ * clamd keeps serving scans with the old database until the reload finishes.
+ * @returns {Promise<boolean>} true when the daemon acknowledged the reload
+ */
+async function reload() {
+  if (!_ready) return false;
+  try {
+    const resp = await sendCommand('RELOAD', 5000);
+    const ok = /RELOADING/i.test(resp);
+    console.log(`[clamd] reload ${ok ? 'started' : `answered "${resp}"`}`);
+    return ok;
+  } catch (err) {
+    console.error(`[clamd] reload failed: ${err.message}`);
+    return false;
+  }
+}
+
 /** Stop the daemon (called on app quit). */
 function stop() {
   _ready = false;
@@ -251,6 +279,7 @@ function stop() {
 module.exports = {
   start,
   stop,
+  reload,
   isReady,
   getScanInvocation,
   // exposed for diagnostics/tests

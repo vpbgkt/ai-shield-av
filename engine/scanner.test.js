@@ -7,8 +7,11 @@ const { scan, checkDefinitions } = require('./scanner');
 // Mock child_process spawn
 jest.mock('child_process');
 
-// Mock fs for checkDefinitions tests
+// Mock fs (scan tests) and the signature database (checkDefinitions delegates
+// to engine/signature-db.js, which has its own tests with real files).
 jest.mock('fs');
+jest.mock('./signature-db', () => ({ status: jest.fn() }));
+const signatureDb = require('./signature-db');
 
 describe('scanner module', () => {
   beforeEach(() => {
@@ -16,80 +19,16 @@ describe('scanner module', () => {
   });
 
   describe('checkDefinitions', () => {
-    test('should return ok=true when both definition files exist and have size > 0', () => {
-      // Mock fs.statSync to return valid file stats
-      fs.statSync.mockImplementation((filePath) => {
-        if (filePath.includes('main.cvd') || filePath.includes('daily.cvd')) {
-          return {
-            isFile: () => true,
-            size: 1024 * 1024 // 1MB
-          };
-        }
-        throw new Error('File not found');
-      });
-
-      const result = checkDefinitions();
-      
-      expect(result.ok).toBe(true);
-      expect(result.detail).toBe('Virus definitions are valid');
-      expect(fs.statSync).toHaveBeenCalledTimes(2);
+    test('ok when the signature database reports main + daily present (.cvd or .cld)', () => {
+      signatureDb.status.mockReturnValue({ ok: true, detail: 'main 63, daily 28206' });
+      expect(checkDefinitions()).toEqual({ ok: true, detail: 'Virus definitions are valid (main 63, daily 28206)' });
     });
 
-    test('should return ok=false when main.cvd is missing', () => {
-      fs.statSync.mockImplementation((filePath) => {
-        if (filePath.includes('main.cvd')) {
-          throw new Error('ENOENT: no such file or directory');
-        }
-        return {
-          isFile: () => true,
-          size: 1024
-        };
-      });
-
-      const result = checkDefinitions();
-      
-      expect(result.ok).toBe(false);
-      expect(result.detail).toContain('Failed to verify virus definitions');
-    });
-
-    test('should return ok=false when main.cvd has size 0', () => {
-      fs.statSync.mockImplementation((filePath) => {
-        if (filePath.includes('main.cvd')) {
-          return {
-            isFile: () => true,
-            size: 0
-          };
-        }
-        return {
-          isFile: () => true,
-          size: 1024
-        };
-      });
-
-      const result = checkDefinitions();
-      
-      expect(result.ok).toBe(false);
-      expect(result.detail).toContain('main.cvd is missing or empty');
-    });
-
-    test('should return ok=false when daily.cvd has size 0', () => {
-      fs.statSync.mockImplementation((filePath) => {
-        if (filePath.includes('daily.cvd')) {
-          return {
-            isFile: () => true,
-            size: 0
-          };
-        }
-        return {
-          isFile: () => true,
-          size: 1024
-        };
-      });
-
-      const result = checkDefinitions();
-      
-      expect(result.ok).toBe(false);
-      expect(result.detail).toContain('daily.cvd is missing or empty');
+    test('not ok, with the database detail, when definitions are missing', () => {
+      signatureDb.status.mockReturnValue({ ok: false, detail: 'Missing or unreadable virus definitions (daily.cvd/.cld)' });
+      const r = checkDefinitions();
+      expect(r.ok).toBe(false);
+      expect(r.detail).toContain('daily.cvd/.cld');
     });
   });
 
@@ -371,15 +310,7 @@ describe('scanner module', () => {
 
     // Requirement 6.6 — missing main.cvd causes checkDefinitions() to return { ok: false }
     test('missing main.cvd — checkDefinitions() returns { ok: false } with a detail message', () => {
-      // Simulate main.cvd absent; daily.cvd present
-      fs.statSync.mockImplementation((filePath) => {
-        if (filePath.includes('main.cvd')) {
-          const err = new Error('ENOENT: no such file or directory, stat \'' + filePath + '\'');
-          err.code = 'ENOENT';
-          throw err;
-        }
-        return { isFile: () => true, size: 1024 * 1024 };
-      });
+      signatureDb.status.mockReturnValue({ ok: false, detail: 'Missing or unreadable virus definitions (main.cvd/.cld)' });
 
       const result = checkDefinitions();
 

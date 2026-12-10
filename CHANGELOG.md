@@ -62,6 +62,14 @@ First beta for testers.
 - Version is shown in the sidebar and set only in `package.json`.
 
 ### Fixed
+- **Virus signatures were never updated after installation**: the updater was
+  not connected ("Definition updater not available"), freshclam had no
+  configuration, and nothing ran on a schedule, so every install kept the
+  signatures it was built with (the bundled ones were from June 2026). Signatures
+  now update 1 minute after start and every 4 hours (and from Settings), clamd
+  reloads them at once, and the version shown is the real ClamAV daily version.
+- Scans would have stopped with "daily.cvd is missing" after the first
+  incremental signature update (freshclam stores it as daily.cld).
 - The installer shipped the ClamAV engine and signatures twice; it is now about
   206 MB instead of 371 MB (LZMA2 compression plus the duplicate removed).
 - Defender was disabled even when the consent prompt was never answered; now only

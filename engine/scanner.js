@@ -20,40 +20,10 @@ function resolveClamscanPath() {
  * @returns {{ ok: boolean, detail: string }}
  */
 function checkDefinitions() {
-  const resourcesPath = process.resourcesPath || path.join(__dirname, '..', 'assets');
-  const clamavDir = path.join(resourcesPath, 'clamav');
-  const mainCvd = path.join(clamavDir, 'main.cvd');
-  const dailyCvd = path.join(clamavDir, 'daily.cvd');
-
-  try {
-    // Check main.cvd exists and has size > 0
-    const mainStats = fs.statSync(mainCvd);
-    if (!mainStats.isFile() || mainStats.size === 0) {
-      return {
-        ok: false,
-        detail: `main.cvd is missing or empty at ${mainCvd}`
-      };
-    }
-
-    // Check daily.cvd exists and has size > 0
-    const dailyStats = fs.statSync(dailyCvd);
-    if (!dailyStats.isFile() || dailyStats.size === 0) {
-      return {
-        ok: false,
-        detail: `daily.cvd is missing or empty at ${dailyCvd}`
-      };
-    }
-
-    return {
-      ok: true,
-      detail: 'Virus definitions are valid'
-    };
-  } catch (error) {
-    return {
-      ok: false,
-      detail: `Failed to verify virus definitions: ${error.message}`
-    };
-  }
+  // main/daily may be .cvd (as shipped) or .cld (after freshclam applied
+  // incremental updates, which removes the .cvd): see engine/signature-db.js.
+  const s = require('./signature-db').status();
+  return { ok: s.ok, detail: s.ok ? `Virus definitions are valid (${s.detail})` : s.detail };
 }
 
 /**

@@ -1,530 +1,148 @@
-const { describe, test, expect, beforeEach, afterEach } = require('@jest/globals');
-const { spawn } = require('child_process');
-const fs = require('fs');
-const { updateDefinitions } = require('./updater');
-const { getDb } = require('../database');
+'use strict';
 
-// Mock child_process spawn
-jest.mock('child_process');
+/**
+ * engine/updater.js — freshclam run, result handling and scheduling, with a
+ * fake child process and fake signature database (no network, no ClamAV).
+ * Output lines are copied from a real freshclam 1.5.4 run.
+ */
 
-// Mock fs
-jest.mock('fs');
+const { EventEmitter } = require('events');
+const { updateDefinitions, parseProgressLine, startAutoUpdate, stopAutoUpdate } = require('./updater');
 
-// Mock database
-jest.mock('../database');
+function fakeChild() {
+  const child = new EventEmitter();
+  child.stdout = new EventEmitter();
+  child.stderr = new EventEmitter();
+  return child;
+}
 
-describe('updater module', () => {
-  let mockChildProcess;
-  let mockStdout;
-  let mockStderr;
-  let mockDb;
+function makeDeps({ before = 28044, after = 28206, ok = true, integrityOk = true } = {}) {
+  const child = fakeChild();
+  let calls = 0;
+  const statusFor = (daily) => ({ ok, detail: `main 63, daily ${daily}`, main: { version: 63 }, daily: { version: daily }, bytecode: { version: 339 } });
+  const runs = [];
+  const deps = {
+    spawnFn: jest.fn(() => child),
+    verifyExecutable: () => (integrityOk ? { ok: true } : { ok: false, reason: 'hash mismatch' }),
+    getDb: () => ({ prepare: () => ({ run: (k, v) => runs.push([k, v]) }) }),
+    reloadClamd: jest.fn(async () => true),
+    sigDb: {
+      databaseDir: () => 'C:\\AIShield\\resources\\clamav',
+      writeFreshclamConfig: jest.fn(() => 'C:\\AIShield\\resources\\clamav\\freshclam.conf'),
+      status: () => statusFor(calls++ === 0 ? before : after),
+    },
+  };
+  return { child, deps, runs };
+}
 
-  beforeEach(() => {
-    jest.clearAllMocks();
+const REAL_OUTPUT = [
+  'Downloading database patch # 28045...',
+  'Time:    0.2s, ETA:  2m 26s [                         ]   24.02KiB/22.36MiB\r' +
+  'Time:    3.1s, ETA:  0m 02s [==============>          ]   11.18MiB/22.36MiB\r',
+  "Testing database: 'C:\\x\\tmp.b27c00e55d\\daily.cvd' ...",
+  'Database test passed.',
+  'Thu Dec 10 09:48:42 2026 -> daily.cvd updated (version: 28206, sigs: 355835, f-level: 90, builder: svc.clamav-publisher)',
+  'Thu Dec 10 09:48:42 2026 -> main.cvd database is up-to-date (version: 63, sigs: 3287027, f-level: 90, builder: tomjudge)',
+  '',
+].join('\n');
 
-    const { EventEmitter } = require('events');
-    const { Readable } = require('stream');
-    
-    // Create proper stream mocks
-    mockStdout = new Readable({ read() {} });
-    mockStderr = new Readable({ read() {} });
-    
-    // Create mock child process with EventEmitter
-    mockChildProcess = Object.assign(new EventEmitter(), {
-      stdout: mockStdout,
-      stderr: mockStderr,
-      kill: jest.fn(),
-      killed: false
-    });
-
-    spawn.mockReturnValue(mockChildProcess);
-
-    // Mock database
-    mockDb = {
-      prepare: jest.fn().mockReturnValue({
-        run: jest.fn()
-      })
-    };
-    getDb.mockReturnValue(mockDb);
-
-    // Mock fs.statSync to return valid file stats by default
-    fs.statSync.mockImplementation((filePath) => {
-      if (filePath.includes('.cvd')) {
-        return {
-          isFile: () => true,
-          size: 1024 * 1024 // 1MB
-        };
-      }
-      throw new Error('File not found');
-    });
+describe('parseProgressLine()', () => {
+  test.each([
+    ['Time:    3.1s, ETA:  0m 02s [=====>   ]   11.18MiB/22.36MiB', 50],
+    ['Time:    0.2s, ETA:  2m 26s [         ]   24.02KiB/22.36MiB', 0],
+    ["Testing database: 'x\\daily.cvd' ...", 95],
+    ['daily.cvd updated (version: 28206, sigs: 355835)', 100],
+    ['main.cvd database is up-to-date (version: 63)', 100],
+  ])('%s → %i%%', (line, percent) => {
+    expect(parseProgressLine(line).percent).toBe(percent);
   });
 
-  describe('updateDefinitions', () => {
-    test('should spawn freshclam.exe with correct arguments', async () => {
-      setImmediate(() => {
-        mockChildProcess.emit('exit', 0);
-      });
+  test('unrelated lines give nothing', () => {
+    expect(parseProgressLine('Database test passed.')).toBeNull();
+    expect(parseProgressLine('')).toBeNull();
+  });
+});
 
-      await updateDefinitions();
+describe('updateDefinitions()', () => {
+  test('runs freshclam with the generated config, records the real daily version and reloads clamd', async () => {
+    const { child, deps, runs } = makeDeps();
+    const progress = [];
+    const p = updateDefinitions({ onProgress: (x) => progress.push(x) }, deps);
+    child.stdout.emit('data', Buffer.from(REAL_OUTPUT));
+    child.emit('exit', 0);
+    const r = await p;
 
-      expect(spawn).toHaveBeenCalledWith(
-        expect.stringContaining('freshclam.exe'),
-        expect.arrayContaining([
-          '--stdout',
-          expect.stringContaining('--datadir=')
-        ]),
-        { stdio: ['ignore', 'pipe', 'pipe'] }
-      );
-    });
-
-    test('should return success when update completes with exit code 0 and definitions are valid', async () => {
-      setImmediate(() => {
-        mockStdout.push('Downloading main.cvd [100%]\n');
-        mockStdout.push('Database updated\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      const result = await updateDefinitions();
-
-      expect(result.success).toBe(true);
-      expect(result.version).toBeDefined();
-      expect(result.lastUpdate).toBeDefined();
-      expect(mockDb.prepare).toHaveBeenCalledWith('UPDATE settings SET value = ? WHERE key = ?');
-    });
-
-    test('should call onProgress callback with download progress', async () => {
-      const onProgress = jest.fn();
-      
-      setImmediate(() => {
-        mockStdout.push('Downloading main.cvd [25%]\n');
-        mockStdout.push('Downloading main.cvd [50%]\n');
-        mockStdout.push('Downloading main.cvd [75%]\n');
-        mockStdout.push('Downloading main.cvd [100%]\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      await updateDefinitions({ onProgress });
-
-      expect(onProgress).toHaveBeenCalled();
-      expect(onProgress).toHaveBeenCalledWith(
-        expect.objectContaining({
-          status: expect.any(String),
-          percent: expect.any(Number)
-        })
-      );
-    });
-
-    test('should call onProgress with "Testing database" status', async () => {
-      const onProgress = jest.fn();
-      
-      setImmediate(() => {
-        mockStdout.push('Testing database\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      await updateDefinitions({ onProgress });
-
-      expect(onProgress).toHaveBeenCalledWith({
-        status: 'Verifying definitions...',
-        percent: 95
-      });
-    });
-
-    test('should call onProgress when database is already up-to-date', async () => {
-      const onProgress = jest.fn();
-      
-      setImmediate(() => {
-        mockStdout.push('main.cvd is up-to-date\n');
-        mockStdout.push('daily.cvd is up-to-date\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      await updateDefinitions({ onProgress });
-
-      expect(onProgress).toHaveBeenCalledWith({
-        status: 'Definitions already up to date',
-        percent: 100
-      });
-    });
-
-    test('should return failure when freshclam exits with non-zero code', async () => {
-      setImmediate(() => {
-        mockStderr.push('Error: Network connection failed\n');
-        mockStderr.push(null);
-        mockChildProcess.emit('exit', 1);
-      });
-
-      const result = await updateDefinitions();
-
-      expect(result.success).toBe(false);
-      expect(result.error).toBeDefined();
-      expect(result.error).toContain('Network connection failed');
-    });
-
-    test('should return failure when definition verification fails after update', async () => {
-      // Mock fs.statSync to return zero-size files
-      fs.statSync.mockImplementation((filePath) => {
-        if (filePath.includes('.cvd')) {
-          return {
-            isFile: () => true,
-            size: 0 // Zero size = corrupted
-          };
-        }
-        throw new Error('File not found');
-      });
-
-      setImmediate(() => {
-        mockStdout.push('Database updated\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      const result = await updateDefinitions();
-
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('verification failed');
-    });
-
-    test('should retain existing definitions on failure', async () => {
-      // Initial state - definitions exist
-      const initialFsStatSync = fs.statSync.getMockImplementation();
-      
-      setImmediate(() => {
-        mockStderr.push('Error: Network timeout\n');
-        mockStderr.push(null);
-        mockChildProcess.emit('exit', 1);
-      });
-
-      await updateDefinitions();
-
-      // Verify that fs.statSync was not modified (definitions retained)
-      expect(fs.statSync.getMockImplementation()).toBe(initialFsStatSync);
-    });
-
-    test('should handle spawn error gracefully', async () => {
-      const spawnError = new Error('ENOENT: freshclam.exe not found');
-      
-      setImmediate(() => {
-        mockChildProcess.emit('error', spawnError);
-      });
-
-      const result = await updateDefinitions();
-
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('Failed to start updater');
-    });
-
-    test('should update settings.definition_version and settings.last_definition_update on success', async () => {
-      const runMock = jest.fn();
-      mockDb.prepare.mockReturnValue({ run: runMock });
-
-      setImmediate(() => {
-        mockStdout.push('Database updated\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      await updateDefinitions();
-
-      expect(runMock).toHaveBeenCalledWith(expect.any(String), 'definition_version');
-      expect(runMock).toHaveBeenCalledWith(expect.any(String), 'last_definition_update');
-    });
-
-    test('should not update settings when verification fails', async () => {
-      // Mock fs.statSync to simulate missing definition files
-      fs.statSync.mockImplementation(() => {
-        throw new Error('File not found');
-      });
-
-      const runMock = jest.fn();
-      mockDb.prepare.mockReturnValue({ run: runMock });
-
-      setImmediate(() => {
-        mockStdout.push('Database updated\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      await updateDefinitions();
-
-      // Settings should not be updated when verification fails
-      expect(runMock).not.toHaveBeenCalled();
-    });
-
-    test('should handle database update error gracefully', async () => {
-      // Mock database error
-      mockDb.prepare.mockImplementation(() => {
-        throw new Error('Database locked');
-      });
-
-      setImmediate(() => {
-        mockStdout.push('Database updated\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      const result = await updateDefinitions();
-
-      // Should still return success since definitions were downloaded
-      expect(result.success).toBe(true);
-      expect(result.error).toContain('Settings update failed');
-    });
-
-    test('should parse download progress percentages correctly', async () => {
-      const onProgress = jest.fn();
-      
-      setImmediate(() => {
-        mockStdout.push('Downloading daily.cvd [42%]\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      await updateDefinitions({ onProgress });
-
-      expect(onProgress).toHaveBeenCalledWith({
-        status: 'Downloading daily.cvd',
-        percent: 42
-      });
-    });
-
-    test('should handle generic status messages', async () => {
-      const onProgress = jest.fn();
-      
-      setImmediate(() => {
-        mockStdout.push('Resolving dns server...\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      await updateDefinitions({ onProgress });
-
-      expect(onProgress).toHaveBeenCalledWith(
-        expect.objectContaining({
-          status: 'Resolving dns server...'
-        })
-      );
-    });
+    expect(deps.spawnFn).toHaveBeenCalledWith(
+      'C:\\AIShield\\resources\\clamav\\freshclam.exe',
+      ['--stdout', '--config-file=C:\\AIShield\\resources\\clamav\\freshclam.conf', '--datadir=C:\\AIShield\\resources\\clamav'],
+      expect.objectContaining({ windowsHide: true })
+    );
+    expect(r).toMatchObject({ success: true, version: '28206', changed: true });
+    expect(r.date).toBe(r.lastUpdate);
+    expect(runs).toEqual([['definition_version', '28206'], ['last_definition_update', r.date]]);
+    expect(progress.map((x) => x.percent)).toEqual(expect.arrayContaining([0, 50, 95, 100]));
+    await new Promise((res) => setImmediate(res));
+    expect(deps.reloadClamd).toHaveBeenCalled();
   });
 
-  describe('edge-case tests for definition updater', () => {
-    test('network failure returns { success: false } without throwing and existing .cvd files unchanged', async () => {
-      // Simulate existing valid definitions before the failed update
-      const existingMainStats = { isFile: () => true, size: 2048000 };
-      const existingDailyStats = { isFile: () => true, size: 1536000 };
-      
-      fs.statSync.mockImplementation((filePath) => {
-        if (filePath.includes('main.cvd')) {
-          return existingMainStats;
-        }
-        if (filePath.includes('daily.cvd')) {
-          return existingDailyStats;
-        }
-        throw new Error('File not found');
-      });
+  test('already up to date: success, no clamd reload', async () => {
+    const { child, deps } = makeDeps({ before: 28206, after: 28206 });
+    const p = updateDefinitions({}, deps);
+    child.emit('exit', 0);
+    expect(await p).toMatchObject({ success: true, changed: false });
+    await new Promise((res) => setImmediate(res));
+    expect(deps.reloadClamd).not.toHaveBeenCalled();
+  });
 
-      // Simulate network failure - freshclam exits with error code
-      setImmediate(() => {
-        mockStderr.push('ERROR: Connection failed\n');
-        mockStderr.push('ERROR: Can\'t connect to port 80 of host database.clamav.net\n');
-        mockStderr.push(null);
-        mockChildProcess.emit('exit', 1);
-      });
+  test('freshclam failure keeps the old signatures and reports the error', async () => {
+    const { child, deps, runs } = makeDeps();
+    const p = updateDefinitions({}, deps);
+    child.stdout.emit('data', Buffer.from('ERROR: Can\'t connect to database.clamav.net\n'));
+    child.emit('exit', 1);
+    const r = await p;
+    expect(r.success).toBe(false);
+    expect(r.error).toMatch(/Can't connect/);
+    expect(runs).toEqual([]);
+  });
 
-      // Call updateDefinitions and ensure it doesn't throw
-      let threwError = false;
-      let result;
-      
-      try {
-        result = await updateDefinitions();
-      } catch (error) {
-        threwError = true;
-      }
+  test('a tampered freshclam.exe is never started', async () => {
+    const { deps } = makeDeps({ integrityOk: false });
+    const r = await updateDefinitions({}, deps);
+    expect(r).toMatchObject({ success: false, integrityFailure: true });
+    expect(deps.spawnFn).not.toHaveBeenCalled();
+  });
 
-      // Assert: should not throw
-      expect(threwError).toBe(false);
-      
-      // Assert: should return failure result
-      expect(result).toBeDefined();
-      expect(result.success).toBe(false);
-      expect(result.error).toBeDefined();
-      expect(result.error).toContain('Connection failed');
+  test('broken database after the run is a failure', async () => {
+    const { child, deps } = makeDeps({ ok: false });
+    const p = updateDefinitions({}, deps);
+    child.emit('exit', 0);
+    expect((await p).success).toBe(false);
+  });
 
-      // Assert: settings should not be updated (existing definitions retained)
-      expect(mockDb.prepare).not.toHaveBeenCalled();
+  test('concurrent calls share one freshclam run', async () => {
+    const { child, deps } = makeDeps();
+    const a = updateDefinitions({}, deps);
+    const b = updateDefinitions({}, deps);
+    expect(deps.spawnFn).toHaveBeenCalledTimes(1);
+    child.emit('exit', 0);
+    expect(await a).toBe(await b);
+  });
+});
 
-      // Verify that the mock implementation is still returning the original file stats
-      // (in a real scenario, the actual .cvd files on disk would be unchanged)
-      const mainCvdStats = fs.statSync('main.cvd');
-      const dailyCvdStats = fs.statSync('daily.cvd');
-      expect(mainCvdStats.size).toBe(2048000);
-      expect(dailyCvdStats.size).toBe(1536000);
-    });
+describe('startAutoUpdate()', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => { stopAutoUpdate(); jest.useRealTimers(); });
 
-    test('partial download (zero-size output file) is detected by validation step and rejected', async () => {
-      // Simulate a scenario where freshclam reports success but writes zero-byte files
-      // This can happen with interrupted downloads that don't properly fail
-      fs.statSync.mockImplementation((filePath) => {
-        if (filePath.includes('main.cvd')) {
-          return {
-            isFile: () => true,
-            size: 0 // Zero-size = partial/corrupted download
-          };
-        }
-        if (filePath.includes('daily.cvd')) {
-          return {
-            isFile: () => true,
-            size: 0 // Zero-size = partial/corrupted download
-          };
-        }
-        throw new Error('File not found');
-      });
+  test('runs after the first delay and then on every interval', async () => {
+    const results = [];
+    const { child, deps } = makeDeps();
+    deps.spawnFn = jest.fn(() => { setTimeout(() => child.emit('exit', 0), 0); return child; });
+    startAutoUpdate({ onResult: (r) => results.push(r), firstDelayMs: 1000, intervalMs: 5000 }, deps);
 
-      // Freshclam reports success (exit 0) despite partial download
-      setImmediate(() => {
-        mockStdout.push('Downloading main.cvd [100%]\n');
-        mockStdout.push('Database updated\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      const result = await updateDefinitions();
-
-      // Assert: validation should detect zero-size files and reject the update
-      expect(result.success).toBe(false);
-      expect(result.error).toBeDefined();
-      expect(result.error).toContain('verification failed');
-      expect(result.error).toContain('corrupted');
-
-      // Assert: settings should not be updated when verification fails
-      expect(mockDb.prepare).not.toHaveBeenCalled();
-    });
-
-    test('network timeout returns failure without throwing', async () => {
-      // Simulate network timeout scenario
-      setImmediate(() => {
-        mockStderr.push('ERROR: Connection timed out\n');
-        mockStderr.push('ERROR: Update failed\n');
-        mockStderr.push(null);
-        mockChildProcess.emit('exit', 2);
-      });
-
-      let threwError = false;
-      let result;
-      
-      try {
-        result = await updateDefinitions();
-      } catch (error) {
-        threwError = true;
-      }
-
-      expect(threwError).toBe(false);
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('timed out');
-    });
-
-    test('only main.cvd is zero-size is detected and rejected', async () => {
-      // Partial failure: only one file is corrupted
-      fs.statSync.mockImplementation((filePath) => {
-        if (filePath.includes('main.cvd')) {
-          return {
-            isFile: () => true,
-            size: 0 // Corrupted
-          };
-        }
-        if (filePath.includes('daily.cvd')) {
-          return {
-            isFile: () => true,
-            size: 1024000 // Valid
-          };
-        }
-        throw new Error('File not found');
-      });
-
-      setImmediate(() => {
-        mockStdout.push('Database updated\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      const result = await updateDefinitions();
-
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('verification failed');
-    });
-
-    test('only daily.cvd is zero-size is detected and rejected', async () => {
-      // Partial failure: only one file is corrupted
-      fs.statSync.mockImplementation((filePath) => {
-        if (filePath.includes('main.cvd')) {
-          return {
-            isFile: () => true,
-            size: 2048000 // Valid
-          };
-        }
-        if (filePath.includes('daily.cvd')) {
-          return {
-            isFile: () => true,
-            size: 0 // Corrupted
-          };
-        }
-        throw new Error('File not found');
-      });
-
-      setImmediate(() => {
-        mockStdout.push('Database updated\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      const result = await updateDefinitions();
-
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('verification failed');
-    });
-
-    test('DNS resolution failure returns failure without throwing', async () => {
-      // Simulate DNS resolution failure
-      setImmediate(() => {
-        mockStderr.push('ERROR: Can\'t resolve host database.clamav.net\n');
-        mockStderr.push(null);
-        mockChildProcess.emit('exit', 1);
-      });
-
-      let threwError = false;
-      let result;
-      
-      try {
-        result = await updateDefinitions();
-      } catch (error) {
-        threwError = true;
-      }
-
-      expect(threwError).toBe(false);
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('resolve host');
-    });
-
-    test('definition files missing entirely after update attempt is detected and rejected', async () => {
-      // Simulate missing files (not just zero-size)
-      fs.statSync.mockImplementation(() => {
-        throw new Error('ENOENT: no such file or directory');
-      });
-
-      setImmediate(() => {
-        mockStdout.push('Database updated\n');
-        mockStdout.push(null);
-        mockChildProcess.emit('exit', 0);
-      });
-
-      const result = await updateDefinitions();
-
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('verification failed');
-      expect(mockDb.prepare).not.toHaveBeenCalled();
-    });
+    await jest.advanceTimersByTimeAsync(1001);
+    expect(deps.spawnFn).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(deps.spawnFn).toHaveBeenCalledTimes(2);
+    expect(results.length).toBe(2);
   });
 });

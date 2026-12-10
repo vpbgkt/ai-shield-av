@@ -56,3 +56,8 @@ research/testing/eicar/
 # Private signing keys (scripts/generate-signing-key.js): never commit
 *.pem
 *.key
+
+# Written by freshclam / engine/signature-db.js when updating signatures in a dev checkout
+assets/clamav/freshclam.conf
+assets/clamav/freshclam.log
+assets/clamav/*.cld

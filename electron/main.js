@@ -326,7 +326,16 @@ app.on('ready', async () => {
       getDb,
       getMainWindow: () => mainWindow,
       getMonitor: () => monitorInstance, // Returns the live monitor instance
-      getUpdater: () => null, // Implemented in task 6
+      getUpdater: () => require('../engine/updater'), // freshclam (Settings → Update definitions)
+    });
+
+    // Keep virus signatures current: 1 minute after start, then every 4 hours.
+    // (Before this, installed copies only had the signatures they were built with.)
+    require('../engine/updater').startAutoUpdate({
+      onResult: (result) => {
+        if (!result.success || !mainWindow || mainWindow.isDestroyed()) return;
+        mainWindow.webContents.send('definitions:complete', { version: result.version, date: result.date });
+      },
     });
 
     // Register quarantine handlers (task 5.2)
