@@ -15,11 +15,17 @@
  *                        Output: dist/installer/AIShieldAV-Setup-<version>.exe
  *                        (version comes from package.json — see getVersionInfo)
  *
+ * Before Stage 2, the full build refreshes the bundled ClamAV signatures with
+ * freshclam (stageSignatures), so every installer ships current signatures.
+ * The .cvd files are not in git; a fresh checkout gets them the same way
+ * (`npm run signatures`).
+ *
  * CLI flags:
+ *   --signatures  Refresh signatures only
  *   --stage1   Run Stage 1 only
  *   --stage2   Run Stage 2 only
  *   --stage3   Run Stage 3 only
- *   (no flags) Run all three stages in order
+ *   (no flags) Refresh signatures, then run all three stages in order
  *
  * Inno Setup graceful skip:
  *   If `iscc` is not found on PATH, Stage 3 logs a warning and is skipped
@@ -242,24 +248,61 @@ function stage3() {
  * When required by another module (e.g., in tests), it exports the stage
  * functions without running anything.
  */
-function main() {
+/**
+ * Refresh the bundled ClamAV signatures (assets/clamav) with freshclam, so the
+ * installer ships current signatures. Uses the same code the app uses
+ * (engine/updater.js), but never touches the app's settings database.
+ * If the download fails, existing signatures are kept with a loud warning;
+ * with no signatures at all the build stops.
+ */
+async function stageSignatures() {
+  printHeader('Signatures — refresh ClamAV database (freshclam)');
+  const { updateDefinitions } = require('../engine/updater');
+  const signatureDb = require('../engine/signature-db');
+  const noSettingsDb = { prepare: () => ({ run() {} }) };
+  let lastStep = -1;
+  const result = await updateDefinitions(
+    {
+      onProgress: ({ status, percent }) => {
+        const step = Math.floor(percent / 25);
+        if (step !== lastStep) { lastStep = step; console.log(`  ${percent}% ${status}`); }
+      },
+    },
+    { getDb: () => noSettingsDb, reloadClamd: async () => false }
+  );
+  const s = signatureDb.status();
+  if (result.success) {
+    console.log(`\n[Signatures DONE] ${s.detail}\n`);
+  } else if (s.ok) {
+    console.warn(`\n[Signatures WARNING] update failed (${result.error}).`);
+    console.warn(`  Building with the existing signatures: ${s.detail}. Users get current ones after install.\n`);
+  } else {
+    console.error(`\n[BUILD ERROR] No virus signatures and the download failed: ${result.error}`);
+    process.exit(1);
+  }
+}
+
+async function main() {
   const args = process.argv.slice(2);
 
+  const runSignatures = args.includes('--signatures');
   const runStage1 = args.includes('--stage1');
   const runStage2 = args.includes('--stage2');
   const runStage3 = args.includes('--stage3');
-  const runAll = !runStage1 && !runStage2 && !runStage3;
+  const runAll = !runSignatures && !runStage1 && !runStage2 && !runStage3;
 
   console.log('AI Shield AV — Build Pipeline');
   console.log(`Working directory: ${ROOT_DIR}`);
 
   if (runAll) {
-    console.log('Running all three stages...');
+    console.log('Refreshing signatures, then running all three stages...');
+    await stageSignatures();
     stage1();
     stage2();
     stage3();
     printHeader('Build Complete — all stages finished');
   } else {
+    if (runSignatures) await stageSignatures();
     if (runStage1) stage1();
     if (runStage2) stage2();
     if (runStage3) stage3();
@@ -268,8 +311,11 @@ function main() {
 
 // Run only when this file is the entry point, not when required/imported.
 if (require.main === module) {
-  main();
+  main().catch((err) => {
+    console.error('[BUILD ERROR]', err && err.stack ? err.stack : err);
+    process.exit(1);
+  });
 }
 
 // Export stage functions for testing and programmatic use.
-module.exports = { stage1, stage2, stage3, isOnPath, verifyBundledBinaries, getIsccCmd, getVersionInfo, installerPath };
+module.exports = { stageSignatures, stage1, stage2, stage3, isOnPath, verifyBundledBinaries, getIsccCmd, getVersionInfo, installerPath };

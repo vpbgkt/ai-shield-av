@@ -61,3 +61,6 @@ research/testing/eicar/
 assets/clamav/freshclam.conf
 assets/clamav/freshclam.log
 assets/clamav/*.cld
+assets/clamav/*.cvd
+assets/clamav/*.cvd.sign
+assets/clamav/freshclam.dat

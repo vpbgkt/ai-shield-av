@@ -60,6 +60,12 @@ extraResources:
     to: clamav
     filter:
       - "**/*"
+      # freshclam's per-machine state (includes a unique id) and files it
+      # writes in a dev checkout must not ship to every user
+      - "!freshclam.dat"
+      - "!freshclam.conf"
+      - "!freshclam.log"
+      - "!index.js"
 
 # Copy PowerShell scripts to the unpacked app root under resources/scripts/
 # so ps-runner.js can locate them at runtime via process.resourcesPath.

@@ -40,7 +40,14 @@ The release script refuses to run while that section is empty.
 ## Cutting a release
 
 Requirements: Windows, Node/npm, [Inno Setup 6](https://jrsoftware.org/isdl.php),
-a clean working tree on `main`.
+internet access (the build downloads current ClamAV signatures), a clean
+working tree on `main`.
+
+ClamAV signatures (`assets/clamav/*.cvd`) are not in git. Every full build
+refreshes them with freshclam before packaging, so each installer ships
+current signatures. In a fresh checkout, run `npm run signatures` once
+(~110 MB download) before scanning in dev. Installed apps then keep them
+current on their own (every 4 hours).
 
 ```powershell
 npm run release -- beta --dry-run    # check everything, change nothing

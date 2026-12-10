@@ -16,6 +16,7 @@
     "build:electron": "electron-builder --win --x64 --dir",
     "build:dir": "electron-builder --win --x64 --dir",
     "build:full": "node scripts/build.js",
+    "signatures": "node scripts/build.js --signatures",
     "build:stage1": "node scripts/build.js --stage1",
     "build:stage2": "node scripts/build.js --stage2",
     "build:stage3": "node scripts/build.js --stage3",

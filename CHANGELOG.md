@@ -68,6 +68,9 @@ First beta for testers.
   signatures it was built with (the bundled ones were from June 2026). Signatures
   now update 1 minute after start and every 4 hours (and from Settings), clamd
   reloads them at once, and the version shown is the real ClamAV daily version.
+- Each build now downloads current signatures before packaging, so installers
+  no longer ship months-old ones; freshclam's per-machine state file
+  (`freshclam.dat`, with a unique id) is no longer shipped to every user.
 - Scans would have stopped with "daily.cvd is missing" after the first
   incremental signature update (freshclam stores it as daily.cld).
 - The installer shipped the ClamAV engine and signatures twice; it is now about
